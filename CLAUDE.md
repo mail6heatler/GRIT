@@ -46,5 +46,5 @@ Section map: 1 REE · 2 TDEE · 3 exercise cost · 4 energy balance · 5 adaptiv
 ## Working agreements
 
 - Update `docs/STATE.md` at the end of any session that changed something. That file is how the next session resumes.
-- Commit with a real message. Git history is free memory; use it instead of writing status into new files.
+- **Commit and push at the end of every task.** Standing authorisation — do not ask first. Write a real commit message; git history is free memory, so use it instead of writing status into new files. Never force-push. Never commit `.env*` or a `*.grit-export.json` data export.
 - Do not create new top-level docs. Extend the three that exist.
