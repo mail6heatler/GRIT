@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRIT Phone Screens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Committed dark world: a device review bench. The phone inside carries its own
+   palette (--a-*) so the app can be shown in dark or light without touching the page. */
+:root{
+  --bg:#080b0b; --panel:#101615; --panel-2:#18211f; --rule:#242f2d;
+  --ink:#e9efec; --ink-2:#99a8a3; --ink-3:#63706b; --accent:#52b6a6; --accent-dim:#13302b;
+  --f-disp:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,Segoe UI,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:400 16px/1.6 var(--f-body); padding:26px 18px 60px;
+}
+.wrap{max-width:1140px; margin:0 auto}
+
+/* ---------- page chrome ---------- */
+.top{display:flex; align-items:flex-end; justify-content:space-between; gap:18px; flex-wrap:wrap; border-bottom:1px solid var(--rule); padding-bottom:16px; margin-bottom:24px}
+h1{font:700 clamp(1.5rem,3.6vw,2.1rem)/1.1 var(--f-disp); letter-spacing:-.02em; margin:0 0 6px}
+.sub{color:var(--ink-2); font-size:.95rem; margin:0; max-width:56ch}
+.modes{display:flex; gap:7px; align-items:center}
+.btn{
+  background:var(--panel-2); border:1px solid var(--rule); color:var(--ink-2);
+  border-radius:4px; padding:8px 13px; cursor:pointer;
+  font:500 12px/1 var(--f-mono); letter-spacing:.07em;
+}
+.btn:hover{border-color:var(--accent); color:var(--accent)}
+.btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.btn[aria-pressed="true"],.btn.on{background:var(--accent-dim); border-color:var(--accent); color:var(--accent)}
+
+/* ---------- bench layout ---------- */
+.bench{display:grid; grid-template-columns:minmax(0,390px) minmax(0,1fr); gap:38px; align-items:start}
+@media (max-width:860px){.bench{grid-template-columns:1fr; gap:26px; justify-items:center}}
+
+/* ---------- the device ---------- */
+.device{
+  /* height-led so the whole device, tab bar included, sits in one screen */
+  aspect-ratio:390/844; height:min(820px,76vh); width:auto; max-width:min(390px,100%);
+  position:relative;
+  background:#050807; border:10px solid #1b2422; border-radius:46px;
+  box-shadow:0 26px 60px rgba(0,0,0,.6);
+  container-type:inline-size; overflow:hidden; flex:none;
+}
+.device::before{ /* dynamic island */
+  content:""; position:absolute; top:calc(11 * var(--u)); left:50%; transform:translateX(-50%);
+  width:calc(104 * var(--u)); height:calc(27 * var(--u)); background:#050807;
+  border-radius:calc(16 * var(--u)); z-index:9;
+}
+.app{
+  --u:calc(100cqw / 390);
+  --a-bg:#0b100f; --a-s1:#141c1a; --a-s2:#1d2825; --a-line:#242f2c;
+  --a-ink:#e9efec; --a-ink2:#93a29d; --a-ink3:#5e6b66;
+  --a-acc:#52b6a6; --a-accd:#13302b; --a-warn:#d6a74f; --a-bad:#d4795b;
+  position:absolute; inset:0; background:var(--a-bg); color:var(--a-ink);
+  display:flex; flex-direction:column; border-radius:36px; overflow:hidden;
+  font-family:var(--f-body);
+}
+.app[data-mode="light"]{
+  --a-bg:#f1f3f2; --a-s1:#ffffff; --a-s2:#e9edeb; --a-line:#dde3e0;
+  --a-ink:#141d1b; --a-ink2:#5a6763; --a-ink3:#8b9792;
+  --a-acc:#11645a; --a-accd:#dceae7; --a-warn:#8c5f0d; --a-bad:#a6452a;
+}
+
+/* status bar */
+.statusbar{
+  height:calc(50 * var(--u)); flex:none; display:flex; align-items:flex-end;
+  justify-content:space-between; padding:0 calc(22 * var(--u)) calc(6 * var(--u));
+  font:500 calc(13 * var(--u))/1 var(--f-mono); color:var(--a-ink); z-index:10;
+}
+.sb-r{display:flex; align-items:center; gap:calc(6 * var(--u))}
+.offchip{
+  font:500 calc(8.5 * var(--u))/1 var(--f-mono); letter-spacing:.09em;
+  background:var(--a-s2); color:var(--a-ink3); padding:calc(3 * var(--u)) calc(5 * var(--u));
+  border-radius:calc(3 * var(--u));
+}
+.batt{width:calc(22 * var(--u)); height:calc(11 * var(--u)); border:calc(1.3 * var(--u)) solid var(--a-ink2); border-radius:calc(3 * var(--u)); position:relative}
+.batt::after{content:""; position:absolute; inset:calc(2 * var(--u)); right:calc(7 * var(--u)); background:var(--a-ink); border-radius:calc(1 * var(--u))}
+
+/* screens */
+.screens{flex:1; position:relative; overflow:hidden}
+.screen{
+  position:absolute; inset:0; overflow-y:auto; overflow-x:hidden;
+  padding:calc(8 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u));
+  display:none; flex-direction:column; gap:calc(11 * var(--u));
+  scrollbar-width:none;
+}
+.screen::-webkit-scrollbar{display:none}
+.screen.on{display:flex}
+
+.shead{display:flex; align-items:baseline; justify-content:space-between; gap:calc(8 * var(--u))}
+.stitle{font:700 calc(22 * var(--u))/1.15 var(--f-disp); letter-spacing:-.02em; margin:0; color:var(--a-ink)}
+.sday{font:500 calc(11 * var(--u))/1 var(--f-mono); color:var(--a-ink3); letter-spacing:.06em}
+
+.card{background:var(--a-s1); border:calc(1 * var(--u)) solid var(--a-line); border-radius:calc(13 * var(--u)); padding:calc(13 * var(--u))}
+.card.acc{background:var(--a-accd); border-color:var(--a-acc)}
+.lab{font:500 calc(9.5 * var(--u))/1 var(--f-mono); letter-spacing:.12em; color:var(--a-ink3); margin-bottom:calc(8 * var(--u))}
+
+/* calorie ring */
+.ringrow{display:flex; align-items:center; gap:calc(14 * var(--u))}
+.ringwrap{width:calc(116 * var(--u)); height:calc(116 * var(--u)); flex:none; position:relative}
+.ringwrap svg{width:100%; height:100%; transform:rotate(-90deg)}
+.rbg{fill:none; stroke:var(--a-s2); stroke-width:11}
+.rfg{fill:none; stroke:var(--a-acc); stroke-width:11; stroke-linecap:round; stroke-dasharray:326.7; stroke-dashoffset:70}
+.rctr{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(1 * var(--u))}
+.rbig{font:700 calc(25 * var(--u))/1 var(--f-disp); font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.rsm{font:500 calc(9 * var(--u))/1 var(--f-mono); color:var(--a-ink3); letter-spacing:.07em}
+.macros{flex:1; display:flex; flex-direction:column; gap:calc(9 * var(--u)); min-width:0}
+.mrow .mt{display:flex; justify-content:space-between; font:500 calc(11.5 * var(--u))/1 var(--f-body); margin-bottom:calc(5 * var(--u))}
+.mrow .mt span:last-child{font-family:var(--f-mono); color:var(--a-ink2); font-variant-numeric:tabular-nums}
+.bar{height:calc(6 * var(--u)); background:var(--a-s2); border-radius:calc(3 * var(--u)); overflow:hidden}
+.bar i{display:block; height:100%; background:var(--a-acc); border-radius:calc(3 * var(--u))}
+.bar i.w{background:var(--a-warn)}
+
+/* mini stats */
+.minis{display:grid; grid-template-columns:repeat(3,1fr); gap:calc(8 * var(--u))}
+.mini{background:var(--a-s1); border:calc(1 * var(--u)) solid var(--a-line); border-radius:calc(11 * var(--u)); padding:calc(10 * var(--u)) calc(9 * var(--u))}
+.mini .k{font:500 calc(8.5 * var(--u))/1 var(--f-mono); letter-spacing:.1em; color:var(--a-ink3)}
+.mini .v{font:700 calc(16 * var(--u))/1.1 var(--f-disp); margin-top:calc(5 * var(--u)); font-variant-numeric:tabular-nums}
+.mini .v s{text-decoration:none; font:500 calc(9.5 * var(--u))/1 var(--f-mono); color:var(--a-ink3)}
+.mini.flag .v{color:var(--a-warn)}
+
+/* generic rows */
+.row{display:flex; align-items:center; justify-content:space-between; gap:calc(9 * var(--u)); padding:calc(9 * var(--u)) 0; border-bottom:calc(1 * var(--u)) solid var(--a-line)}
+.row:last-child{border-bottom:0; padding-bottom:0}
+.row:first-of-type{padding-top:0}
+.rn{font:600 calc(12.5 * var(--u))/1.25 var(--f-body); min-width:0}
+.rn s{
+  display:block; text-decoration:none; font:400 calc(10 * var(--u))/1.3 var(--f-mono);
+  color:var(--a-ink3); margin-top:calc(2 * var(--u));
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.rv{font:500 calc(12 * var(--u))/1 var(--f-mono); color:var(--a-ink2); font-variant-numeric:tabular-nums; white-space:nowrap; text-align:right}
+.rv b{display:block; color:var(--a-ink); font-weight:500}
+
+.cta{
+  width:100%; border:0; cursor:pointer; background:var(--a-acc); color:#04100e;
+  border-radius:calc(10 * var(--u)); padding:calc(12 * var(--u));
+  font:600 calc(13 * var(--u))/1 var(--f-body); letter-spacing:.01em; margin-top:calc(11 * var(--u));
+}
+.cta.ghost{background:transparent; border:calc(1 * var(--u)) solid var(--a-line); color:var(--a-ink2)}
+.cta:focus-visible{outline:calc(2 * var(--u)) solid var(--a-acc); outline-offset:calc(2 * var(--u))}
+.app[data-mode="light"] .cta{color:#fff}
+
+.why{
+  display:inline-flex; align-items:center; gap:calc(4 * var(--u)); cursor:pointer;
+  font:500 calc(9.5 * var(--u))/1 var(--f-mono); letter-spacing:.08em;
+  background:var(--a-s2); color:var(--a-ink2); border:0;
+  padding:calc(5 * var(--u)) calc(7 * var(--u)); border-radius:calc(4 * var(--u));
+}
+.why:hover{color:var(--a-acc)}
+
+/* provenance tag */
+.pt{font:500 calc(8.5 * var(--u))/1 var(--f-mono); letter-spacing:.1em; padding:calc(3 * var(--u)) calc(5 * var(--u)); border-radius:calc(3 * var(--u))}
+.pt.m{background:var(--a-accd); color:var(--a-acc)}
+.pt.o{background:var(--a-s2); color:var(--a-ink3); border:calc(1 * var(--u)) dashed var(--a-ink3)}
+
+/* ---- train screen ---- */
+.rest{display:flex; align-items:center; gap:calc(11 * var(--u))}
+.rest .t{font:700 calc(26 * var(--u))/1 var(--f-disp); color:var(--a-acc); font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.rest .m{flex:1; min-width:0}
+.sets{display:flex; flex-direction:column; gap:calc(6 * var(--u)); margin-top:calc(9 * var(--u))}
+.set{
+  display:grid; grid-template-columns:calc(20 * var(--u)) 1fr auto auto; gap:calc(8 * var(--u));
+  align-items:center; background:var(--a-s2); border-radius:calc(8 * var(--u));
+  padding:calc(9 * var(--u)) calc(10 * var(--u)); border:calc(1 * var(--u)) solid transparent;
+  font:500 calc(12 * var(--u))/1 var(--f-mono); font-variant-numeric:tabular-nums;
+}
+.set .i{color:var(--a-ink3); font-size:calc(10 * var(--u))}
+.set .rir{color:var(--a-ink2); font-size:calc(10.5 * var(--u))}
+.set .ck{width:calc(16 * var(--u)); height:calc(16 * var(--u)); border-radius:50%; border:calc(1.4 * var(--u)) solid var(--a-ink3); display:grid; place-items:center; font-size:calc(9 * var(--u)); color:transparent}
+.set.done{opacity:.55}
+.set.done .ck{background:var(--a-acc); border-color:var(--a-acc); color:#04100e}
+.set.now{background:var(--a-accd); border-color:var(--a-acc); cursor:pointer}
+.set.now .rir{color:var(--a-acc)}
+.set.ghost{background:transparent; border:calc(1 * var(--u)) dashed var(--a-line); color:var(--a-ink3)}
+.hintline{font:400 calc(10 * var(--u))/1.4 var(--f-mono); color:var(--a-ink3); margin-top:calc(8 * var(--u))}
+.hintline b{color:var(--a-ink2); font-weight:500}
+.exmini{display:flex; align-items:center; justify-content:space-between; padding:calc(11 * var(--u)) calc(13 * var(--u)); background:var(--a-s1); border:calc(1 * var(--u)) solid var(--a-line); border-radius:calc(11 * var(--u))}
+.exmini .n{font:600 calc(12.5 * var(--u))/1 var(--f-body)}
+.exmini .s{font:500 calc(10 * var(--u))/1 var(--f-mono); color:var(--a-ink3)}
+
+/* ---- food screen ---- */
+.search{
+  display:flex; align-items:center; gap:calc(8 * var(--u)); background:var(--a-s2);
+  border-radius:calc(9 * var(--u)); padding:calc(10 * var(--u)) calc(12 * var(--u));
+  font:400 calc(12 * var(--u))/1 var(--f-body); color:var(--a-ink3);
+}
+.chips{display:flex; gap:calc(6 * var(--u)); flex-wrap:wrap}
+.chip{
+  font:500 calc(10.5 * var(--u))/1 var(--f-mono); padding:calc(7 * var(--u)) calc(10 * var(--u));
+  border-radius:calc(20 * var(--u)); background:var(--a-s2); color:var(--a-ink2); border:0; cursor:pointer;
+}
+.chip.on{background:var(--a-accd); color:var(--a-acc)}
+.meal{font:500 calc(9.5 * var(--u))/1 var(--f-mono); letter-spacing:.12em; color:var(--a-ink3); margin:calc(4 * var(--u)) 0 calc(-3 * var(--u))}
+.empty{
+  border:calc(1 * var(--u)) dashed var(--a-line); border-radius:calc(11 * var(--u));
+  padding:calc(13 * var(--u)); text-align:center;
+  font:400 calc(11 * var(--u))/1.4 var(--f-body); color:var(--a-ink3);
+}
+
+/* ---- progress screen ---- */
+.seg{display:flex; background:var(--a-s2); border-radius:calc(8 * var(--u)); padding:calc(3 * var(--u))}
+.seg button{
+  flex:1; border:0; background:transparent; cursor:pointer; border-radius:calc(6 * var(--u));
+  padding:calc(7 * var(--u)); font:500 calc(10.5 * var(--u))/1 var(--f-mono); color:var(--a-ink3);
+}
+.seg button.on{background:var(--a-s1); color:var(--a-ink)}
+.chart svg{display:block; width:100%; height:auto}
+.cdot{fill:var(--a-ink3)} .cline{fill:none; stroke:var(--a-acc); stroke-width:2.4; stroke-linejoin:round; stroke-linecap:round}
+.cgrid{stroke:var(--a-line); stroke-width:1}
+.vbars{display:flex; flex-direction:column; gap:calc(7 * var(--u))}
+.vb{display:grid; grid-template-columns:calc(56 * var(--u)) 1fr calc(24 * var(--u)); gap:calc(8 * var(--u)); align-items:center; font:500 calc(10.5 * var(--u))/1 var(--f-mono)}
+.vb .t{color:var(--a-ink2)} .vb .n{text-align:right; color:var(--a-ink); font-variant-numeric:tabular-nums}
+.vb .track{height:calc(7 * var(--u)); background:var(--a-s2); border-radius:calc(4 * var(--u)); overflow:hidden}
+.vb .track i{display:block; height:100%; background:var(--a-acc)}
+.vb.low .track i{background:var(--a-warn)} .vb.low .n{color:var(--a-warn)}
+
+/* ---- review screen ---- */
+.verdict{display:flex; align-items:flex-start; justify-content:space-between; gap:calc(10 * var(--u))}
+.verdict .big{font:700 calc(17 * var(--u))/1.25 var(--f-disp); color:var(--a-acc); letter-spacing:-.01em}
+.flag{display:flex; gap:calc(9 * var(--u)); padding:calc(9 * var(--u)) 0; border-bottom:calc(1 * var(--u)) solid var(--a-line); font:400 calc(11.5 * var(--u))/1.4 var(--f-body); color:var(--a-ink2)}
+.flag:last-child{border-bottom:0}
+.flag .d{width:calc(7 * var(--u)); height:calc(7 * var(--u)); border-radius:50%; flex:none; margin-top:calc(5 * var(--u))}
+.flag.w .d{background:var(--a-warn)} .flag.g .d{background:var(--a-acc)} .flag.b .d{background:var(--a-bad)}
+.flag b{color:var(--a-ink); font-weight:600}
+
+/* tab bar */
+.tabs{
+  flex:none; display:grid; grid-template-columns:repeat(5,1fr);
+  border-top:calc(1 * var(--u)) solid var(--a-line); background:var(--a-s1);
+  padding:calc(7 * var(--u)) 0 calc(18 * var(--u));
+}
+.tab{
+  background:transparent; border:0; cursor:pointer; display:flex; flex-direction:column;
+  align-items:center; gap:calc(4 * var(--u)); color:var(--a-ink3); padding:calc(3 * var(--u)) 0;
+  font:500 calc(9 * var(--u))/1 var(--f-mono); letter-spacing:.04em;
+}
+.tab svg{width:calc(20 * var(--u)); height:calc(20 * var(--u)); stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.tab.on{color:var(--a-acc)}
+.tab:focus-visible{outline:calc(2 * var(--u)) solid var(--a-acc); outline-offset:calc(-2 * var(--u))}
+.home{position:absolute; bottom:calc(7 * var(--u)); left:50%; transform:translateX(-50%); width:calc(126 * var(--u)); height:calc(4.5 * var(--u)); background:var(--a-ink3); border-radius:calc(3 * var(--u)); opacity:.6; z-index:11}
+
+/* ---------- annotation panel ---------- */
+.notes{position:sticky; top:26px}
+@media (max-width:860px){.notes{position:static; max-width:520px}}
+.ntitle{font:700 1.3rem/1.2 var(--f-disp); letter-spacing:-.015em; margin:0 0 4px}
+.nkick{font:500 11.5px/1 var(--f-mono); letter-spacing:.14em; color:var(--accent); margin:0 0 12px}
+.nlist{list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:11px}
+.nlist li{
+  background:var(--panel); border:1px solid var(--rule); border-left:3px solid var(--accent);
+  border-radius:5px; padding:12px 14px; font-size:.93rem; color:var(--ink-2); line-height:1.5;
+}
+.nlist li b{color:var(--ink); font-weight:600}
+.npane{display:none} .npane.on{display:block}
+.nfoot{margin-top:16px; padding-top:14px; border-top:1px solid var(--rule); font:400 .85rem/1.5 var(--f-mono); color:var(--ink-3)}
+.nfoot kbd{font:500 11px/1 var(--f-mono); background:var(--panel-2); border:1px solid var(--rule); border-radius:3px; padding:3px 5px; color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>GRIT on a phone</h1>
+      <p class="sub">Five real screens, not a slideshow. Tap the tab bar to move between them,
+      or tap the highlighted set on <b>Train</b> to log it and start the rest timer.</p>
+    </div>
+    <div class="modes">
+      <button class="btn on" id="mdark" aria-pressed="true">DARK</button>
+      <button class="btn" id="mlight" aria-pressed="false">LIGHT</button>
+      <button class="btn" id="tour">AUTO TOUR</button>
+    </div>
+  </div>
+
+  <div class="bench">
+
+    <div class="device">
+      <div class="app" id="app" data-mode="dark">
+
+        <div class="statusbar">
+          <span>7:42</span>
+          <span class="sb-r"><span class="offchip">OFFLINE</span><span class="batt"></span></span>
+        </div>
+
+        <div class="screens">
+
+          <!-- ========== TODAY ========== -->
+          <section class="screen on" id="s-today">
+            <div class="shead">
+              <h2 class="stitle">Today</h2>
+              <span class="sday">SAT 6 DEC</span>
+            </div>
+
+            <div class="card">
+              <div class="ringrow">
+                <div class="ringwrap">
+                  <svg viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="rbg" cx="60" cy="60" r="52"></circle>
+                    <circle class="rfg" cx="60" cy="60" r="52"></circle>
+                  </svg>
+                  <div class="rctr">
+                    <span class="rbig">1,840</span>
+                    <span class="rsm">OF 2,340</span>
+                  </div>
+                </div>
+                <div class="macros">
+                  <div class="mrow">
+                    <div class="mt"><span>Protein</span><span>128 / 165 g</span></div>
+                    <div class="bar"><i style="width:78%"></i></div>
+                  </div>
+                  <div class="mrow">
+                    <div class="mt"><span>Carbs</span><span>186 / 240 g</span></div>
+                    <div class="bar"><i style="width:77%"></i></div>
+                  </div>
+                  <div class="mrow">
+                    <div class="mt"><span>Fat</span><span>52 / 68 g</span></div>
+                    <div class="bar"><i style="width:76%"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="minis">
+              <div class="mini"><div class="k">WEIGHT</div><div class="v">80.4<s> kg</s></div></div>
+              <div class="mini"><div class="k">STEPS</div><div class="v">6,240</div></div>
+              <div class="mini flag"><div class="k">SLEEP</div><div class="v">6:50</div></div>
+            </div>
+
+            <div class="card acc">
+              <div class="lab" style="color:var(--a-acc)">NEXT WORKOUT</div>
+              <div class="row" style="border:0; padding:0">
+                <div class="rn">Push Day A<s>Bench &middot; Incline &middot; Fly &middot; Lateral</s></div>
+                <div class="rv"><b>~52 min</b>5 lifts</div>
+              </div>
+              <button class="cta" data-goto="train">Start workout</button>
+            </div>
+
+            <div class="card">
+              <div class="lab">QUICK ADD</div>
+              <div class="chips">
+                <button class="chip" data-goto="food">+ Food</button>
+                <button class="chip">+ Weight</button>
+                <button class="chip">+ Steps</button>
+                <button class="chip">Scan</button>
+              </div>
+              <div class="hintline" style="margin-top:calc(11 * var(--u))">
+                Target set 4 days ago. <b>Next change in 10 days.</b>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========== TRAIN ========== -->
+          <section class="screen" id="s-train">
+            <div class="shead">
+              <h2 class="stitle">Push Day A</h2>
+              <span class="sday" id="elapsed">24:18</span>
+            </div>
+
+            <div class="card acc">
+              <div class="rest">
+                <span class="t" id="resttime">1:28</span>
+                <div class="m">
+                  <div class="lab" style="color:var(--a-acc); margin-bottom:calc(6 * var(--u))">RESTING &mdash; STARTED ITSELF</div>
+                  <div class="bar"><i id="restbar" style="width:73%"></i></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="shead">
+                <div class="rn" style="font-size:calc(14 * var(--u))">Bench Press</div>
+                <span class="pt m">e1RM 75.2</span>
+              </div>
+              <div class="sets" id="setlist">
+                <div class="set done"><span class="i">1</span><span>60 kg &times; 8</span><span class="rir">RIR 2</span><span class="ck">&#10003;</span></div>
+                <div class="set done"><span class="i">2</span><span>60 kg &times; 8</span><span class="rir">RIR 2</span><span class="ck">&#10003;</span></div>
+                <div class="set now" id="setnow" role="button" tabindex="0"><span class="i">3</span><span>60 kg &times; 8</span><span class="rir">RIR 2</span><span class="ck">&#10003;</span></div>
+                <div class="set ghost"><span class="i">4</span><span>60 kg &times; 8</span><span class="rir">RIR 1</span><span class="ck"></span></div>
+              </div>
+              <div class="hintline">
+                Last time <b>57.5 kg &times; 8 @ RIR 2</b> &nbsp;&middot;&nbsp; per side: <b>20 + 1.25</b>
+              </div>
+            </div>
+
+            <div class="exmini"><span class="n">Incline DB Press</span><span class="s">3 &times; 10 &middot; next</span></div>
+            <div class="exmini"><span class="n">Cable Fly</span><span class="s">3 &times; 12</span></div>
+            <div class="exmini"><span class="n">Lateral Raise</span><span class="s">4 &times; 15</span></div>
+            <button class="cta ghost">Finish workout</button>
+          </section>
+
+          <!-- ========== FOOD ========== -->
+          <section class="screen" id="s-food">
+            <div class="shead">
+              <h2 class="stitle">Food</h2>
+              <span class="sday">500 LEFT</span>
+            </div>
+
+            <div class="search"><span>&#9906;</span><span>Search 2M foods &mdash; needs signal</span></div>
+            <div class="chips">
+              <button class="chip on">Recents</button>
+              <button class="chip">My dishes</button>
+              <button class="chip">Favourites</button>
+              <button class="chip">Scan</button>
+            </div>
+
+            <div class="meal">BREAKFAST &mdash; 520 KCAL</div>
+            <div class="card" style="padding-top:calc(11 * var(--u)); padding-bottom:calc(11 * var(--u))">
+              <div class="row"><div class="rn">Paratha<s>2 pieces &middot; 180 g</s></div><div class="rv"><b>390</b>8 g P</div></div>
+              <div class="row"><div class="rn">Egg, fried<s>2 &middot; 100 g</s></div><div class="rv"><b>130</b>13 g P</div></div>
+            </div>
+
+            <div class="meal">LUNCH &mdash; 820 KCAL</div>
+            <div class="card" style="padding-top:calc(11 * var(--u)); padding-bottom:calc(11 * var(--u))">
+              <div class="row"><div class="rn">Dal + rice<s>My dish &middot; 1 bowl</s></div><div class="rv"><b>520</b>18 g P</div></div>
+              <div class="row"><div class="rn">Chicken curry<s>My dish &middot; 1 serving</s></div><div class="rv"><b>300</b>34 g P</div></div>
+            </div>
+
+            <div class="meal">DINNER</div>
+            <div class="empty">Nothing logged yet.<br>500 kcal and 37 g protein left today.</div>
+            <button class="cta">Add food</button>
+          </section>
+
+          <!-- ========== PROGRESS ========== -->
+          <section class="screen" id="s-prog">
+            <div class="shead">
+              <h2 class="stitle">Progress</h2>
+              <span class="sday">28 DAYS</span>
+            </div>
+
+            <div class="seg">
+              <button class="on">Weight</button><button>Strength</button><button>Volume</button>
+            </div>
+
+            <div class="card chart">
+              <div class="shead" style="margin-bottom:calc(9 * var(--u))">
+                <div><div class="lab" style="margin:0">TREND WEIGHT</div></div>
+                <span class="pt m">MEASURED</span>
+              </div>
+              <svg id="mini" viewBox="0 0 320 110" role="img" aria-label="Trend weight falling from about 82 to 80.9 kilograms over 28 days, with daily weigh-ins scattered around the line."></svg>
+              <div class="hintline"><b>&minus;0.42 kg / week</b> &nbsp;&middot;&nbsp; target &minus;0.40 &nbsp;&middot;&nbsp; on track</div>
+            </div>
+
+            <div class="card">
+              <div class="shead" style="margin-bottom:calc(9 * var(--u))">
+                <div class="lab" style="margin:0">HARD SETS PER MUSCLE / WEEK</div>
+              </div>
+              <div class="vbars">
+                <div class="vb"><span class="t">Chest</span><span class="track"><i style="width:70%"></i></span><span class="n">14</span></div>
+                <div class="vb"><span class="t">Back</span><span class="track"><i style="width:80%"></i></span><span class="n">16</span></div>
+                <div class="vb"><span class="t">Legs</span><span class="track"><i style="width:55%"></i></span><span class="n">11</span></div>
+                <div class="vb low"><span class="t">Shoulders</span><span class="track"><i style="width:45%"></i></span><span class="n">9</span></div>
+                <div class="vb"><span class="t">Arms</span><span class="track"><i style="width:60%"></i></span><span class="n">12</span></div>
+              </div>
+              <div class="hintline">Target band <b>10&ndash;20</b> sets. Shoulders below it.</div>
+            </div>
+
+            <div class="card">
+              <div class="shead" style="margin-bottom:calc(9 * var(--u))">
+                <div class="lab" style="margin:0">YOUR REAL BURN</div>
+                <span class="pt o">MODELLED</span>
+              </div>
+              <div class="row" style="border:0; padding:0">
+                <div class="rn">2,830 kcal / day<s>From 24 logged days &middot; formula said 2,650</s></div>
+                <button class="why">WHY?</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ========== REVIEW ========== -->
+          <section class="screen" id="s-review">
+            <div class="shead">
+              <h2 class="stitle">Week 4</h2>
+              <span class="sday">30 NOV &ndash; 6 DEC</span>
+            </div>
+
+            <div class="card acc">
+              <div class="lab" style="color:var(--a-acc)">THIS WEEK'S ONE CHANGE</div>
+              <div class="verdict">
+                <span class="big">Lower calories by 90 / day</span>
+              </div>
+              <div class="hintline" style="color:var(--a-ink2)">
+                2,340 &rarr; <b>2,250 kcal</b> &nbsp;&middot;&nbsp; protein stays at 165 g
+              </div>
+              <button class="cta" style="margin-top:calc(12 * var(--u))">Apply</button>
+              <button class="why" style="margin-top:calc(8 * var(--u))">WHY THIS NUMBER?</button>
+            </div>
+
+            <div class="minis">
+              <div class="mini"><div class="k">LOGGED</div><div class="v">25<s>/28</s></div></div>
+              <div class="mini flag"><div class="k">PROTEIN HIT</div><div class="v">79<s>%</s></div></div>
+              <div class="mini"><div class="k">TREND</div><div class="v">&minus;.44</div></div>
+            </div>
+
+            <div class="card">
+              <div class="lab">WHAT GRIT NOTICED</div>
+              <div class="flag g"><span class="d"></span><span><b>Weight trend is on target.</b> Down 0.44 kg this week against a 0.40 goal.</span></div>
+              <div class="flag w"><span class="d"></span><span><b>Shoulders at 9 sets.</b> Below the 10&ndash;20 range. Add one set of lateral raises.</span></div>
+              <div class="flag w"><span class="d"></span><span><b>Sleep averaged 6 h 50 m.</b> Under 7 h, fat loss slows and more of it comes off as muscle.</span></div>
+              <div class="flag g"><span class="d"></span><span><b>Bench up 2.1 kg</b> in estimated 1RM over four weeks.</span></div>
+            </div>
+          </section>
+
+        </div>
+
+        <nav class="tabs" id="tabs">
+          <button class="tab on" data-s="today">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 7.5V12l3 2"></path></svg>Today
+          </button>
+          <button class="tab" data-s="train">
+            <svg viewBox="0 0 24 24"><path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"></path></svg>Train
+          </button>
+          <button class="tab" data-s="food">
+            <svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 0 1-16 0ZM12 11V4M9 7h6"></path></svg>Food
+          </button>
+          <button class="tab" data-s="prog">
+            <svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M7 15l4-5 3 3 5-7"></path></svg>Progress
+          </button>
+          <button class="tab" data-s="review">
+            <svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 10l2 2 4-4"></path></svg>Review
+          </button>
+        </nav>
+      </div>
+      <div class="home"></div>
+    </div>
+
+    <!-- ---------- annotations ---------- -->
+    <div class="notes">
+      <div class="npane on" data-n="today">
+        <p class="nkick">SCREEN 01</p>
+        <h2 class="ntitle">Today</h2>
+        <ul class="nlist">
+          <li><b>Calories and protein are the only rings.</b> Carbs and fat are shown as bars because they are the leftovers, not the decisions.</li>
+          <li><b>Sleep is amber at 6:50.</b> Under seven hours, a deficit takes more of its weight from muscle, so it earns a warning colour.</li>
+          <li><b>Start workout is the biggest button.</b> On a gym day it is the only thing you came here to press.</li>
+          <li><b>"Next change in 10 days"</b> is visible on purpose. It stops you fiddling with your target.</li>
+        </ul>
+      </div>
+      <div class="npane" data-n="train">
+        <p class="nkick">SCREEN 02</p>
+        <h2 class="ntitle">Train</h2>
+        <ul class="nlist">
+          <li><b>Everything is prefilled from last session.</b> The teal row is live, the dashed row has not happened yet. Tap it to log and the timer restarts.</li>
+          <li><b>RIR sits on every row.</b> Without it, "60 kg &times; 8" could be a warm-up or a near-death set.</li>
+          <li><b>The rest timer starts itself.</b> You will not remember to press it with chalk on your hands.</li>
+          <li><b>Plate maths is on the card:</b> 20 + 1.25 per side. No arithmetic between sets.</li>
+        </ul>
+      </div>
+      <div class="npane" data-n="food">
+        <p class="nkick">SCREEN 03</p>
+        <h2 class="ntitle">Food</h2>
+        <ul class="nlist">
+          <li><b>Recents opens first, not search.</b> Ninety per cent of logging is something you have eaten before.</li>
+          <li><b>"My dish" entries are yours.</b> Dal and rice was built once from its ingredients and is now two taps forever.</li>
+          <li><b>The search bar admits it needs signal.</b> Honesty beats a spinner in a basement.</li>
+          <li><b>Empty dinner shows what is left,</b> not a scolding. 500 kcal and 37 g of protein to place.</li>
+        </ul>
+      </div>
+      <div class="npane" data-n="prog">
+        <p class="nkick">SCREEN 04</p>
+        <h2 class="ntitle">Progress</h2>
+        <ul class="nlist">
+          <li><b>Dots are your weigh-ins, the line is the decision.</b> Raw weight swings 1&ndash;2 kg on salt and water.</li>
+          <li><b>Hard sets per muscle against the 10&ndash;20 band.</b> Shoulders turn amber at 9 because the number is below the range, not because it feels low.</li>
+          <li><b>Your real burn is tagged MODELLED,</b> with a dashed border. It is arithmetic, not a measurement, and the screen says so.</li>
+          <li><b>Every panel has a provenance tag.</b> Measured, estimated or modelled &mdash; always visible.</li>
+        </ul>
+      </div>
+      <div class="npane" data-n="review">
+        <p class="nkick">SCREEN 05</p>
+        <h2 class="ntitle">Review</h2>
+        <ul class="nlist">
+          <li><b>One change a week. Never two.</b> Chasing noise with two levers makes the data unreadable.</li>
+          <li><b>90 kcal, not 400.</b> Adjustments are capped at 10% so a bad week cannot wreck a good plan.</li>
+          <li><b>Every flag carries its reasoning,</b> and "Why this number?" opens the study behind it.</li>
+          <li><b>Good news is shown too.</b> Two green flags here &mdash; a review that only nags gets ignored.</li>
+        </ul>
+      </div>
+      <p class="nfoot">
+        <kbd>&#8592;</kbd><kbd>&#8594;</kbd> move between screens &nbsp;&middot;&nbsp;
+        all data shown is realistic sample data, not a live account
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var order = ['today','train','food','prog','review'];
+  var app = document.getElementById('app');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var cur = 0, tourId = null;
+
+  function show(name){
+    var i = order.indexOf(name);
+    if (i < 0) return;
+    cur = i;
+    order.forEach(function(n){
+      var sc = document.getElementById('s-' + n);
+      if (sc) sc.classList.toggle('on', n === name);
+      var np = document.querySelector('.npane[data-n="' + n + '"]');
+      if (np) np.classList.toggle('on', n === name);
+    });
+    tabs.forEach(function(t){ t.classList.toggle('on', t.dataset.s === name); });
+    var sc2 = document.getElementById('s-' + name);
+    if (sc2) sc2.scrollTop = 0;
+  }
+
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ stopTour(); show(t.dataset.s); });
+  });
+  document.querySelectorAll('[data-goto]').forEach(function(b){
+    b.addEventListener('click', function(){ stopTour(); show(b.dataset.goto); });
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === 'ArrowRight'){ e.preventDefault(); stopTour(); show(order[(cur + 1) % order.length]); }
+    if (e.key === 'ArrowLeft'){ e.preventDefault(); stopTour(); show(order[(cur + order.length - 1) % order.length]); }
+  });
+
+  // ---- light / dark for the app itself ----
+  var md = document.getElementById('mdark'), ml = document.getElementById('mlight');
+  function mode(m){
+    app.dataset.mode = m;
+    md.classList.toggle('on', m === 'dark'); md.setAttribute('aria-pressed', m === 'dark');
+    ml.classList.toggle('on', m === 'light'); ml.setAttribute('aria-pressed', m === 'light');
+  }
+  md.addEventListener('click', function(){ mode('dark'); });
+  ml.addEventListener('click', function(){ mode('light'); });
+
+  // ---- auto tour ----
+  var tourBtn = document.getElementById('tour');
+  function stopTour(){
+    if (tourId){ clearInterval(tourId); tourId = null; tourBtn.classList.remove('on'); tourBtn.textContent = 'AUTO TOUR'; }
+  }
+  tourBtn.addEventListener('click', function(){
+    if (tourId) { stopTour(); return; }
+    tourBtn.classList.add('on'); tourBtn.textContent = 'STOP TOUR';
+    tourId = setInterval(function(){ show(order[(cur + 1) % order.length]); }, 3600);
+  });
+
+  // ---- live rest timer on the Train screen ----
+  var total = 120, left = 88;
+  var tEl = document.getElementById('resttime'), bEl = document.getElementById('restbar');
+  function paintRest(){
+    var m = Math.floor(left / 60), s = left % 60;
+    tEl.textContent = m + ':' + (s < 10 ? '0' + s : s);
+    bEl.style.width = (left / total * 100) + '%';
+    tEl.style.color = left === 0 ? 'var(--a-warn)' : 'var(--a-acc)';
+    if (left === 0) tEl.textContent = 'GO';
+  }
+  setInterval(function(){
+    if (!document.getElementById('s-train').classList.contains('on')) return;
+    if (left > 0) { left--; paintRest(); }
+  }, 1000);
+
+  // ---- tap the live set to log it ----
+  var now = document.getElementById('setnow');
+  function logSet(){
+    if (now.classList.contains('done')) return;
+    now.classList.remove('now'); now.classList.add('done');
+    var ghost = now.nextElementSibling;
+    if (ghost && ghost.classList.contains('ghost')){
+      ghost.classList.remove('ghost'); ghost.classList.add('now');
+      ghost.setAttribute('role','button'); ghost.setAttribute('tabindex','0');
+      ghost.addEventListener('click', function(){ ghost.classList.remove('now'); ghost.classList.add('done'); });
+    }
+    left = total; paintRest();
+  }
+  now.addEventListener('click', logSet);
+  now.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); logSet(); } });
+
+  // ---- mini trend chart on Progress ----
+  (function(){
+    var svg = document.getElementById('mini');
+    if (!svg) return;
+    var raw = [82.1,82.6,81.8,82.3,81.6,82.0,82.4,81.5,82.0,81.3,82.1,81.7,81.0,81.8,
+               81.2,81.6,80.9,81.4,81.9,80.8,81.3,81.0,81.5,80.7,81.2,80.8,81.3,80.6];
+    var a = 0.10, seed = 5;
+    var t = raw.slice(0, seed).reduce(function(x, y){ return x + y; }, 0) / seed;
+    var trend = raw.map(function(w){ t = t + a * (w - t); return t; });
+    var W = 320, H = 110, L = 6, R = 6, T = 8, B = 8;
+    var all = raw.concat(trend);
+    var lo = Math.min.apply(null, all) - 0.3, hi = Math.max.apply(null, all) + 0.3;
+    var X = function(i){ return L + i * (W - L - R) / (raw.length - 1); };
+    var Y = function(v){ return T + (hi - v) / (hi - lo) * (H - T - B); };
+    var ns = 'http://www.w3.org/2000/svg', frag = document.createDocumentFragment();
+    function el(n, at, cls){
+      var e = document.createElementNS(ns, n);
+      for (var k in at) e.setAttribute(k, at[k]);
+      if (cls) e.setAttribute('class', cls);
+      return e;
+    }
+    [0.25, 0.5, 0.75].forEach(function(f){
+      frag.appendChild(el('line', {x1:L, y1:T + f * (H - T - B), x2:W - R, y2:T + f * (H - T - B)}, 'cgrid'));
+    });
+    raw.forEach(function(w, i){ frag.appendChild(el('circle', {cx:X(i), cy:Y(w), r:1.9}, 'cdot')); });
+    frag.appendChild(el('path', {
+      d: trend.map(function(w, i){ return (i ? 'L' : 'M') + X(i).toFixed(1) + ',' + Y(w).toFixed(1); }).join(' ')
+    }, 'cline'));
+    var li = trend.length - 1;
+    frag.appendChild(el('circle', {cx:X(li), cy:Y(trend[li]), r:3.4}, 'cline'));
+    svg.appendChild(frag);
+  })();
+
+  paintRest();
+})();
+</script>
+</body>
+</html>

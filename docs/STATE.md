@@ -21,9 +21,14 @@ Repo: https://github.com/mail6heatler/GRIT — `main`, pushed.
 | `docs/ARCHITECTURE.md` | Stack, three-tier food cache, Dexie schema v1, build order |
 | `site/index.html` | Published plain-English overview page (documentation, not app code) |
 | `site/promo.html` | Published animated promo reel, 10 timed scenes (documentation, not app code) |
+| `site/ui.html` | Published phone-screen mockup: 5 interactive app screens, dark and light (documentation, not app code) |
 
 Published overview: https://claude.ai/artifact/B8g9ZBb816FWwrGKcHFGjE
 Published promo reel: https://claude.ai/artifact/CfqV2yxRomx8FmrKBjn3Ns
+Published phone screens: https://claude.ai/artifact/5eS3h9cEZMZZpPsRJUJRny
+
+The phone mockup is the reference for Stage 2 UI work: screen layouts, the tab bar,
+the provenance tags and the dark/light app palettes are all settled there.
 
 ## Next action
 
