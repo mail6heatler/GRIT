@@ -20,8 +20,10 @@ Repo: https://github.com/mail6heatler/GRIT — `main`, pushed.
 | `docs/EVIDENCE.md` | ~45 primary sources + every formula, in 13 numbered sections |
 | `docs/ARCHITECTURE.md` | Stack, three-tier food cache, Dexie schema v1, build order |
 | `site/index.html` | Published plain-English overview page (documentation, not app code) |
+| `site/promo.html` | Published animated promo reel, 10 timed scenes (documentation, not app code) |
 
 Published overview: https://claude.ai/artifact/B8g9ZBb816FWwrGKcHFGjE
+Published promo reel: https://claude.ai/artifact/CfqV2yxRomx8FmrKBjn3Ns
 
 ## Next action
 
