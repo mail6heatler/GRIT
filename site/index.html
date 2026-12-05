@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRIT Build Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a physiology-lab spec sheet. Numbered sections, hairline rules,
+   mono labels, tabular figures. Accent = the "measured" teal, because trusting
+   measured data over guesses is the whole product. */
+:root{
+  --bg:#eceeec; --surface:#f8f9f8; --sunk:#e2e6e3;
+  --ink:#15201d; --ink-2:#4a5651; --ink-3:#7b8782; --rule:#ccd3cf;
+  --accent:#11645a; --accent-sf:#d7e4e1;
+  --measured:#11645a; --estimated:#8c5f0d; --modeled:#5c6b7a;
+  --f-disp:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Sans 3",system-ui,-apple-system,Segoe UI,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#101514; --surface:#181f1d; --sunk:#0b100f;
+    --ink:#e5eae7; --ink-2:#a4b0ab; --ink-3:#76827d; --rule:#2c3735;
+    --accent:#52b6a6; --accent-sf:#15302c;
+    --measured:#52b6a6; --estimated:#d4a44c; --modeled:#8d9ba9;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101514; --surface:#181f1d; --sunk:#0b100f;
+  --ink:#e5eae7; --ink-2:#a4b0ab; --ink-3:#76827d; --rule:#2c3735;
+  --accent:#52b6a6; --accent-sf:#15302c;
+  --measured:#52b6a6; --estimated:#d4a44c; --modeled:#8d9ba9;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:400 17px/1.62 var(--f-body);
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 20px 88px}
+.measure{max-width:66ch}
+h1,h2,h3{font-family:var(--f-disp); text-wrap:balance; margin:0}
+h1{font-weight:700; font-size:clamp(2.1rem,6vw,3.4rem); line-height:1.04; letter-spacing:-.022em}
+h2{font-weight:600; font-size:clamp(1.3rem,3.4vw,1.72rem); line-height:1.16; letter-spacing:-.012em}
+h3{font-weight:600; font-size:1.03rem; line-height:1.3; letter-spacing:-.004em}
+p{margin:0 0 .85em}
+a{color:var(--accent)}
+strong{font-weight:600; color:var(--ink)}
+.mono{font-family:var(--f-mono); font-variant-numeric:tabular-nums}
+
+/* ---- masthead ---- */
+header.top{padding:52px 0 34px; border-bottom:2px solid var(--ink)}
+.eyebrow{
+  font:500 12px/1 var(--f-mono); letter-spacing:.16em; color:var(--accent);
+  margin:0 0 20px
+}
+header.top .lead{font-size:clamp(1.05rem,2.4vw,1.24rem); color:var(--ink-2); margin:22px 0 0; max-width:60ch}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin:28px 0 0; padding:0; list-style:none}
+.chips li{
+  font:500 12.5px/1 var(--f-mono);
+  padding:8px 11px; border:1px solid var(--rule); border-radius:3px;
+  background:var(--surface); color:var(--ink-2)
+}
+.chips li b{color:var(--accent); font-weight:500}
+
+/* ---- sections ---- */
+section{padding:46px 0 0}
+.shead{display:flex; align-items:baseline; gap:14px; border-bottom:1px solid var(--rule); padding-bottom:11px; margin-bottom:26px}
+.sno{font:500 12.5px/1 var(--f-mono); color:var(--ink-3); flex:none; padding-top:3px}
+.sub{color:var(--ink-2); font-size:.96rem; margin:-14px 0 24px; max-width:66ch}
+
+/* ---- cards / grids ---- */
+.grid{display:grid; gap:14px; margin:0 0 4px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(214px,1fr))}
+.card{
+  background:var(--surface); border:1px solid var(--rule); border-radius:4px;
+  padding:17px 18px 18px; display:flex; flex-direction:column; gap:7px; min-width:0
+}
+.card h3{margin-bottom:1px}
+.card p{margin:0; font-size:.93rem; color:var(--ink-2); line-height:1.55}
+.card .why{
+  font-size:.88rem; color:var(--ink-3); border-top:1px solid var(--rule);
+  padding-top:9px; margin-top:auto
+}
+.card.hi{border-color:var(--accent); background:var(--accent-sf)}
+.card.hi p,.card.hi .why{color:var(--ink-2)}
+.tag{
+  font:500 11px/1 var(--f-mono); letter-spacing:.09em; color:var(--ink-3);
+  display:block; margin-bottom:5px
+}
+.gh{margin:30px 0 13px}
+
+/* ---- loops ---- */
+dl{margin:0}
+.loop{display:grid; grid-template-columns:118px 1fr; gap:0 20px; border-top:1px solid var(--rule); padding:17px 0}
+.loop.last{border-bottom:1px solid var(--rule)}
+.loop dt{font:500 13px/1.35 var(--f-mono); color:var(--accent); padding-top:2px}
+.loop dt small{display:block; color:var(--ink-3); margin-top:4px; font-size:11.5px}
+.loop dd{margin:0; font-size:.95rem; color:var(--ink-2)}
+.loop dd b{color:var(--ink)}
+
+/* ---- tables ---- */
+.scroll{overflow-x:auto; border:1px solid var(--rule); border-radius:4px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; min-width:620px; font-size:.91rem}
+th,td{text-align:left; padding:11px 14px; border-bottom:1px solid var(--rule); vertical-align:top}
+thead th{
+  font:500 11.5px/1.3 var(--f-mono); letter-spacing:.07em; color:var(--ink-3);
+  background:var(--sunk); white-space:nowrap
+}
+tbody tr:last-child td{border-bottom:0}
+td:first-child{font-family:var(--f-mono); font-size:.86rem; color:var(--ink); white-space:nowrap}
+td.w{white-space:normal}
+.free{color:var(--measured); font-family:var(--f-mono); font-size:.84rem}
+
+/* ---- tiers ---- */
+.tier{
+  display:grid; grid-template-columns:86px 1fr auto; gap:4px 18px; align-items:start;
+  background:var(--surface); border:1px solid var(--rule); border-left:4px solid var(--rule);
+  border-radius:4px; padding:15px 17px; margin-bottom:10px
+}
+.tier h3{grid-column:2; margin:0}
+.tier .t-no{font:500 12px/1.5 var(--f-mono); color:var(--ink-3); grid-row:1/span 2}
+.tier p{grid-column:2; margin:5px 0 0; font-size:.92rem; color:var(--ink-2)}
+.tier .net{
+  grid-column:3; grid-row:1; font:500 11px/1 var(--f-mono); letter-spacing:.06em;
+  padding:6px 9px; border-radius:3px; white-space:nowrap
+}
+.t0{border-left-color:var(--measured)} .t0 .net{background:var(--accent-sf); color:var(--measured)}
+.t1{border-left-color:var(--estimated)} .t1 .net{background:var(--sunk); color:var(--estimated)}
+.t2{border-left-color:var(--modeled)} .t2 .net{background:var(--sunk); color:var(--modeled)}
+
+/* ---- provenance ---- */
+.prov{display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(248px,1fr))}
+.pcard{background:var(--surface); border:1px solid var(--rule); border-radius:4px; padding:16px 17px}
+.pcard .pill{
+  display:inline-block; font:500 11.5px/1 var(--f-mono); letter-spacing:.09em;
+  padding:6px 10px; border-radius:3px; margin-bottom:11px
+}
+.pcard p{font-size:.92rem; color:var(--ink-2); margin:0 0 .5em}
+.pcard p:last-child{margin:0}
+.pcard .ex{font-family:var(--f-mono); font-size:.82rem; color:var(--ink-3)}
+.p-m{border-top:3px solid var(--measured)} .p-m .pill{background:var(--accent-sf); color:var(--measured)}
+.p-e{border-top:3px solid var(--estimated)} .p-e .pill{background:var(--sunk); color:var(--estimated)}
+.p-o{border-top:3px dashed var(--modeled)} .p-o .pill{background:var(--sunk); color:var(--modeled)}
+
+/* ---- callouts ---- */
+.note{
+  border:1px solid var(--accent); border-left-width:4px; background:var(--accent-sf);
+  border-radius:4px; padding:18px 20px; margin:22px 0 0
+}
+.note h3{color:var(--accent); margin-bottom:7px}
+.note p{font-size:.95rem; color:var(--ink-2); margin:0 0 .6em}
+.note p:last-child{margin:0}
+.calc{
+  font-family:var(--f-mono); font-variant-numeric:tabular-nums; font-size:.87rem;
+  line-height:1.95; background:var(--surface); border:1px solid var(--rule);
+  border-radius:4px; padding:15px 17px; margin:16px 0; overflow-x:auto;
+  white-space:pre; color:var(--ink)
+}
+.calc b{color:var(--accent); font-weight:500}
+.warn{border:1px solid var(--estimated); border-left-width:4px; border-radius:4px; padding:18px 20px; margin:22px 0 0; background:var(--surface)}
+.warn h3{color:var(--estimated); margin-bottom:7px}
+.warn p{font-size:.95rem; color:var(--ink-2); margin:0}
+
+/* ---- bugs ---- */
+.bug{border-top:1px solid var(--rule); padding:18px 0; display:grid; grid-template-columns:auto 1fr; gap:0 16px}
+.bug.last{border-bottom:1px solid var(--rule)}
+.bug .x{font:500 13px/1.4 var(--f-mono); color:var(--estimated)}
+.bug h3{margin:0 0 5px}
+.bug p{margin:0; font-size:.94rem; color:var(--ink-2)}
+.bug p+p{margin-top:.5em}
+.bug .fix{color:var(--measured)}
+
+/* ---- stages ---- */
+.stage{display:grid; grid-template-columns:34px 1fr; gap:0 14px; border-top:1px solid var(--rule); padding:14px 0}
+.stage.last{border-bottom:1px solid var(--rule)}
+.stage .n{font:500 13px/1.6 var(--f-mono); color:var(--ink-3)}
+.stage b{font-weight:600}
+.stage p{margin:3px 0 0; font-size:.91rem; color:var(--ink-3)}
+.stage.ship{background:var(--accent-sf); border-radius:3px; border-top-color:transparent; padding:14px 12px}
+.stage.ship .n,.stage.ship p{color:var(--accent)}
+
+/* ---- no-list ---- */
+.no{list-style:none; padding:0; margin:0; display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(252px,1fr))}
+.no li{
+  background:var(--surface); border:1px solid var(--rule); border-radius:4px;
+  padding:13px 15px; font-size:.92rem; color:var(--ink-2)
+}
+.no li b{display:block; color:var(--ink); font-weight:600; margin-bottom:3px; font-family:var(--f-disp)}
+
+/* ---- figure ---- */
+figure{margin:0}
+.figscroll{overflow-x:auto; background:var(--surface); border:1px solid var(--rule); border-radius:4px; padding:18px 16px}
+.figscroll svg{display:block; min-width:680px; width:100%; height:auto}
+figcaption{font-size:.88rem; color:var(--ink-3); margin-top:11px; max-width:72ch}
+.dbox{fill:var(--surface); stroke:var(--rule); stroke-width:1}
+.dhdr{fill:var(--sunk)}
+.dcore{fill:var(--accent-sf); stroke:var(--accent); stroke-width:1.5}
+.dcoreh{fill:var(--accent-sf)}
+.dh{font:500 12.5px var(--f-mono); fill:var(--ink-3); letter-spacing:.08em}
+.dha{font:500 12.5px var(--f-mono); fill:var(--accent); letter-spacing:.08em}
+.dt{font:400 13px var(--f-body); fill:var(--ink-2)}
+.dta{font:400 13px var(--f-body); fill:var(--ink)}
+.dl{font:400 12px var(--f-mono); fill:var(--ink-3)}
+.dln{stroke:var(--ink-3); stroke-width:1.25; fill:none}
+.dash{stroke:var(--ink-3); stroke-width:1; fill:none; stroke-dasharray:4 3}
+.dashbox{fill:none; stroke:var(--ink-3); stroke-width:1; stroke-dasharray:4 3}
+.dfb{stroke:var(--accent); stroke-width:1.5; fill:none}
+.ah{fill:var(--ink-3)} .aha{fill:var(--accent)}
+
+footer{margin-top:62px; padding-top:22px; border-top:2px solid var(--ink); color:var(--ink-3); font-size:.89rem}
+footer .mono{color:var(--ink-2)}
+@media (max-width:520px){
+  .loop{grid-template-columns:1fr; gap:6px}
+  .tier{grid-template-columns:1fr auto}
+  .tier .t-no{grid-row:auto; grid-column:1}
+  .tier h3,.tier p{grid-column:1/-1}
+  .bug{grid-template-columns:1fr; gap:4px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">PERSONAL GYM TRACKER &nbsp;/&nbsp; PLAN v1 &nbsp;/&nbsp; 5 DEC 2026</p>
+  <h1>GRIT: what we are building</h1>
+  <p class="lead">A free app for one person &mdash; you. It records your lifts, your food and your weight.
+  Then it works out your <em>real</em> calorie needs from your own data, instead of guessing from a table.</p>
+  <ul class="chips">
+    <li><b>Built with</b> Next.js + TypeScript</li>
+    <li><b>Runs as</b> an installable phone app</li>
+    <li><b>Data lives</b> on your phone only</li>
+    <li><b>Food</b> full database + barcode</li>
+    <li><b>Cost</b> $0, for ever</li>
+  </ul>
+</header>
+
+<section>
+  <div class="shead"><span class="sno">01</span><h2>The main idea, in one page</h2></div>
+  <div class="measure">
+    <p>Every fitness app tells you how many calories you burned in the gym. <strong>None of them can
+    actually know.</strong> They look up a table: &ldquo;1 hour of weights = 300 calories&rdquo;. That number
+    is an average for an average person. For lifting it can be wrong by more than 100 calories a session,
+    and a smartwatch is worse, because your heart rate climbs when you hold your breath under a bar, not
+    because you used more oxygen.</p>
+    <p>So GRIT does it <strong>backwards</strong>. It does not guess what you burned. It measures it from
+    what already happened to your body.</p>
+    <p>If you ate roughly the same amount for four weeks and your weight moved, then the amount your body
+    used is simple arithmetic:</p>
+  </div>
+
+  <div class="calc">You ate, on average        2,500 kcal a day
+Your weight trend went     down 1.2 kg over 28 days
+Fat and muscle hold        about 7,700 kcal per kg
+
+  2,500 + (1.2 x 7,700 / 28)  =  <b>2,830 kcal a day</b>
+
+The standard formula had guessed 2,650.
+Your real number is about 180 kcal higher.</div>
+
+  <div class="measure">
+    <p>That is the whole product. After about one month of logging, GRIT knows <strong>your</strong> body
+    better than any formula can, and it keeps re-checking every week. This is the feature paid apps charge
+    roughly $70 a year for. It is around 300 lines of code.</p>
+  </div>
+
+  <div class="warn">
+    <h3>One honest rule built into the maths</h3>
+    <p>If the sum says your body needs something very low &mdash; more than 25% below the formula &mdash;
+    GRIT will <strong>not</strong> cut your food. The far more likely answer is that you forgot to log
+    something. In studies, people under-record what they eat by 20&ndash;30%, and that is completely
+    normal. So GRIT says so plainly and asks you for one careful week, instead of quietly starving you.
+    Most apps do the opposite.</p>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><span class="sno">02</span><h2>The pipeline: what happens to your data</h2></div>
+  <p class="sub">Five steps and one loop. Read it left to right. The teal box in the middle is the part
+  that makes GRIT different from a notebook.</p>
+
+  <figure>
+    <div class="figscroll">
+      <svg viewBox="0 0 1000 392" role="img" aria-label="Data flow diagram. You log sets, food, weight and steps. Everything saves to a Dexie database on your phone. A pure maths engine reads it to smooth your weight, find your real TDEE, set macros and track strength. Rules then set one weekly target, capped at ten percent, citing a study. The screens show it with why buttons. The new target loops back and changes what you log next week. USDA and Open Food Facts are reached only when you add a food GRIT has never seen.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="8" markerHeight="7" orient="auto">
+            <polygon class="ah" points="0,0 10,4 0,8"></polygon>
+          </marker>
+          <marker id="ara" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="8" markerHeight="7" orient="auto">
+            <polygon class="aha" points="0,0 10,4 0,8"></polygon>
+          </marker>
+        </defs>
+
+        <rect class="dashbox" x="240" y="10" width="240" height="46" rx="3"></rect>
+        <text class="dt" x="360" y="38" text-anchor="middle">USDA &nbsp;&middot;&nbsp; Open Food Facts</text>
+        <path class="dash" d="M300,56 L300,80" marker-end="url(#ar)"></path>
+        <text class="dl" x="316" y="72">only for a food GRIT has never seen</text>
+
+        <rect class="dbox" x="16" y="84" width="165" height="212" rx="3"></rect>
+        <rect class="dhdr" x="16" y="84" width="165" height="28"></rect>
+        <text class="dh" x="28" y="103">YOU LOG</text>
+        <text class="dt" x="28" y="138">Sets &middot; reps &middot; RIR</text>
+        <text class="dt" x="28" y="162">Food</text>
+        <text class="dt" x="28" y="186">Morning weight</text>
+        <text class="dt" x="28" y="210">Steps &middot; sleep</text>
+        <text class="dl" x="28" y="248">60 seconds</text>
+        <text class="dl" x="28" y="268">a day</text>
+
+        <rect class="dbox" x="221" y="84" width="150" height="212" rx="3"></rect>
+        <rect class="dhdr" x="221" y="84" width="150" height="28"></rect>
+        <text class="dh" x="233" y="103">ON YOUR PHONE</text>
+        <text class="dt" x="233" y="138">Dexie database</text>
+        <text class="dt" x="233" y="162">No signal needed</text>
+        <text class="dt" x="233" y="186">Nothing sent out</text>
+        <text class="dl" x="233" y="248">this is the</text>
+        <text class="dl" x="233" y="268">only copy</text>
+
+        <rect class="dcore" x="411" y="84" width="190" height="212" rx="3"></rect>
+        <rect class="dcoreh" x="411" y="84" width="190" height="28"></rect>
+        <text class="dha" x="423" y="103">THE ENGINE</text>
+        <text class="dta" x="423" y="138">trend &rarr; smooth weight</text>
+        <text class="dta" x="423" y="162">adaptive &rarr; real TDEE</text>
+        <text class="dta" x="423" y="186">macros &rarr; protein first</text>
+        <text class="dta" x="423" y="210">strength &rarr; e1RM</text>
+        <text class="dl" x="423" y="248">pure maths,</text>
+        <text class="dl" x="423" y="268">fully tested</text>
+
+        <rect class="dbox" x="641" y="84" width="172" height="212" rx="3"></rect>
+        <rect class="dhdr" x="641" y="84" width="172" height="28"></rect>
+        <text class="dh" x="653" y="103">THE RULES</text>
+        <text class="dt" x="653" y="138">Trend vs your goal</text>
+        <text class="dt" x="653" y="162">One change / 2 weeks</text>
+        <text class="dt" x="653" y="186">Capped at &plusmn;10%</text>
+        <text class="dt" x="653" y="210">Cites a study</text>
+        <text class="dl" x="653" y="248">no AI guessing</text>
+
+        <rect class="dbox" x="853" y="84" width="131" height="212" rx="3"></rect>
+        <rect class="dhdr" x="853" y="84" width="131" height="28"></rect>
+        <text class="dh" x="865" y="103">YOU SEE</text>
+        <text class="dt" x="865" y="138">Today rings</text>
+        <text class="dt" x="865" y="162">Progress charts</text>
+        <text class="dt" x="865" y="186">Weekly review</text>
+        <text class="dt" x="865" y="210">&ldquo;Why?&rdquo; buttons</text>
+
+        <path class="dln" d="M183,190 L216,190" marker-end="url(#ar)"></path>
+        <text class="dl" x="200" y="181" text-anchor="middle">saves</text>
+        <path class="dln" d="M373,190 L406,190" marker-end="url(#ar)"></path>
+        <text class="dl" x="390" y="181" text-anchor="middle">reads</text>
+        <path class="dln" d="M603,190 L636,190" marker-end="url(#ar)"></path>
+        <text class="dl" x="620" y="181" text-anchor="middle">feeds</text>
+        <path class="dln" d="M815,190 L848,190" marker-end="url(#ar)"></path>
+        <text class="dl" x="832" y="181" text-anchor="middle">shows</text>
+
+        <path class="dfb" d="M727,296 L727,352 Q727,366 713,366 L112,366 Q98,366 98,352 L98,302" marker-end="url(#ara)"></path>
+        <text class="dl" x="412" y="358" text-anchor="middle">new calorie + protein target &rarr; changes what you log next week</text>
+      </svg>
+    </div>
+    <figcaption>The loop is the point: your log sets the target, and the target changes your next log.
+    The dashed arrow at the top is the only moment GRIT needs the internet &mdash; and only for a food it
+    has never seen before.</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="shead"><span class="sno">03</span><h2>Four loops, not a feature list</h2></div>
+  <p class="sub">Everything in GRIT belongs to one of these four rhythms. If a feature fits none of them,
+  it does not get built.</p>
+  <dl>
+    <div class="loop">
+      <dt>DAILY<small>under 60 sec</small></dt>
+      <dd>Log your sets, log your food, step on the scale once in the morning. <b>That is all.</b> This
+      loop has to be fast or you will stop using the app by week three &mdash; which is the real reason
+      personal fitness apps die, not missing features.</dd>
+    </div>
+    <div class="loop">
+      <dt>WEEKLY<small>2 min to read</small></dt>
+      <dd>GRIT compares your weight trend to your goal, then changes your calories <b>once</b>, by at most
+      10%. It also checks hard sets per muscle against the 10&ndash;20 range, whether your lifts are still
+      going up, how often you hit your protein, and your average sleep.</dd>
+    </div>
+    <div class="loop">
+      <dt>MONTHLY<small>5 min</small></dt>
+      <dd>Tape measurements, waist-to-height ratio, progress photos side by side, and your resting calorie
+      need recalculated at your new weight. Plus a <b>deload check</b>: if a lift has been flat for three
+      weeks and feels harder, take an easy week.</dd>
+    </div>
+    <div class="loop last">
+      <dt>QUARTERLY<small>once</small></dt>
+      <dd>One question: <b>is the goal still the goal?</b> Cutting, gaining and maintaining all want
+      different numbers, and switching is normal. GRIT should ask instead of assuming.</dd>
+    </div>
+  </dl>
+</section>
+
+<section>
+  <div class="shead"><span class="sno">04</span><h2>Features, grouped by screen</h2></div>
+  <p class="sub">Written as what you will actually do, with the reason underneath. The teal card in each
+  group is the one that matters most.</p>
+
+  <h3 class="gh">A &mdash; The workout logger</h3>
+  <div class="grid g3">
+    <div class="card hi">
+      <span class="tag">PREFILLED</span>
+      <h3>Last time, already there</h3>
+      <p>Open a lift and your last session is filled in: weight, reps, effort. You change a number and move
+      on. Two taps a set.</p>
+      <p class="why">Logging speed is the single thing that decides whether you still use this in March.</p>
+    </div>
+    <div class="card">
+      <span class="tag">EFFORT</span>
+      <h3>RIR on every set</h3>
+      <p>RIR means &ldquo;reps in reserve&rdquo; &mdash; how many more you could have done before failing.
+      Pick 0 to 4 with one tap.</p>
+      <p class="why">Without it, &ldquo;60&nbsp;kg x 8&rdquo; tells you nothing. It could have been easy, or
+      your hardest set ever.</p>
+    </div>
+    <div class="card">
+      <span class="tag">TIMER</span>
+      <h3>Rest timer that starts itself</h3>
+      <p>Finish a set and the clock starts. Two minutes by default on the big lifts, because that is what
+      the research supports.</p>
+      <p class="why">You will not remember to press start. The app should not need you to.</p>
+    </div>
+    <div class="card">
+      <span class="tag">MATHS</span>
+      <h3>Plate calculator</h3>
+      <p>Tells you what to load on each side for the weight you want, using the plates your gym actually
+      owns.</p>
+      <p class="why">Small thing. Removes a little friction forty times a week.</p>
+    </div>
+    <div class="card">
+      <span class="tag">PROGRESS</span>
+      <h3>Estimated 1RM per lift</h3>
+      <p>Your one-rep max worked out from normal sets, so you never have to test a true max to see whether
+      you are getting stronger.</p>
+      <p class="why">One honest strength line per lift, instead of a wall of numbers.</p>
+    </div>
+    <div class="card">
+      <span class="tag">VOLUME</span>
+      <h3>Hard sets per muscle, per week</h3>
+      <p>Counts your working sets by muscle group and shows them against the 10&ndash;20 range the research
+      points to for growth.</p>
+      <p class="why">Most people train chest four ways and legs barely at all. A number makes that
+      visible.</p>
+    </div>
+  </div>
+
+  <h3 class="gh">B &mdash; The food logger</h3>
+  <div class="grid g3">
+    <div class="card hi">
+      <span class="tag">YOUR DISHES</span>
+      <h3>Build your own dishes once</h3>
+      <p>Enter &ldquo;mum&rsquo;s dal, one bowl&rdquo; from its ingredients a single time. After that it is
+      a two-tap entry forever.</p>
+      <p class="why">Food databases cover packets well and home cooking badly. For rice-and-curry style
+      meals this is not a nice extra &mdash; it is the only way the app works at all.</p>
+    </div>
+    <div class="card">
+      <span class="tag">SCAN</span>
+      <h3>Barcode scanner</h3>
+      <p>Point the camera at a packet. GRIT looks it up in Open Food Facts, which holds over three million
+      products.</p>
+      <p class="why">The fastest possible entry for anything that came in a wrapper.</p>
+    </div>
+    <div class="card">
+      <span class="tag">SEARCH</span>
+      <h3>Two million foods</h3>
+      <p>Full search of the US government food database, with lab-measured nutrient values rather than
+      crowd-typed guesses.</p>
+      <p class="why">You asked for the complete database, so you get it &mdash; just not on the fast
+      path.</p>
+    </div>
+    <div class="card">
+      <span class="tag">OFFLINE</span>
+      <h3>Scan with no signal</h3>
+      <p>If the kitchen or gym has no bars, GRIT saves the barcode and the weight now, then fills in the
+      nutrition when you are back online.</p>
+      <p class="why">You should never lose a log because of a dead zone.</p>
+    </div>
+    <div class="card">
+      <span class="tag">LAZY MODE</span>
+      <h3>Quick-add</h3>
+      <p>Calories and protein only, no food record at all. For restaurant meals and days you cannot be
+      bothered.</p>
+      <p class="why">A rough log beats an empty day. The engine needs about 21 days out of 28.</p>
+    </div>
+    <div class="card">
+      <span class="tag">TARGETS</span>
+      <h3>Protein decided first</h3>
+      <p>Protein is set before anything else, then fat gets a safe minimum, and carbs take whatever
+      calories are left over.</p>
+      <p class="why">Protein decides whether you keep muscle. It should not be the leftover.</p>
+    </div>
+  </div>
+
+  <h3 class="gh">C &mdash; Body and progress</h3>
+  <div class="grid g3">
+    <div class="card hi">
+      <span class="tag">SMOOTHING</span>
+      <h3>Trend weight, not scale weight</h3>
+      <p>Your weight swings 1&ndash;2&nbsp;kg on salt, water and food still inside you. GRIT draws a
+      smoothed line through the dots and makes every decision from that line.</p>
+      <p class="why">Judging progress from one morning&rsquo;s number is how people quit a plan that was
+      working.</p>
+    </div>
+    <div class="card">
+      <span class="tag">BETTER THAN BMI</span>
+      <h3>Waist-to-height ratio</h3>
+      <p>Your waist divided by your height. Under 0.5 is the target. BMI is shown too, with a note that it
+      punishes muscular people.</p>
+      <p class="why">A better health signal than BMI, and it will not call a strong person obese.</p>
+    </div>
+    <div class="card">
+      <span class="tag">TAPE</span>
+      <h3>Body fat, with its error</h3>
+      <p>Worked out from neck, waist and height. Always shown as a range of about &plusmn;4%, never a
+      single confident number.</p>
+      <p class="why">Honest about being a trend tool rather than a measurement.</p>
+    </div>
+    <div class="card">
+      <span class="tag">CHARTS</span>
+      <h3>Four charts that matter</h3>
+      <p>Weight trend, strength per lift, sets per muscle per week, and your real calorie need settling
+      down over time.</p>
+      <p class="why">Not twenty charts. Four you will actually read.</p>
+    </div>
+    <div class="card">
+      <span class="tag">PRIVATE</span>
+      <h3>Progress photos</h3>
+      <p>Side by side across months. The files never leave your phone, because there is nowhere for them
+      to go.</p>
+      <p class="why">Photos show what the scale hides when you gain muscle and lose fat at once.</p>
+    </div>
+    <div class="card">
+      <span class="tag">SLEEP</span>
+      <h3>Sleep gets logged too</h3>
+      <p>One number a day. GRIT flags it when your weekly average drops below seven hours.</p>
+      <p class="why">In one study, short sleep on the same diet meant <strong>55% less fat lost</strong> and
+      more muscle lost. Not a wellness extra &mdash; it changes the result.</p>
+    </div>
+  </div>
+
+  <h3 class="gh">D &mdash; Review and safety</h3>
+  <div class="grid g3">
+    <div class="card hi">
+      <span class="tag">EXPLAINS ITSELF</span>
+      <h3>Every suggestion has a &ldquo;Why?&rdquo;</h3>
+      <p>Tap any piece of advice and get one plain sentence plus the study it came from. No tips from
+      nowhere.</p>
+      <p class="why">If GRIT cannot say why, GRIT should not say it.</p>
+    </div>
+    <div class="card">
+      <span class="tag">FLOORS</span>
+      <h3>Limits it will not cross</h3>
+      <p>The app refuses to suggest calories below a safe floor, or protein and fat below their minimums,
+      however impatient you are.</p>
+      <p class="why">A tool that optimises past safety is not a tool, it is a hazard.</p>
+    </div>
+    <div class="card">
+      <span class="tag">AUDIT</span>
+      <h3>Full history of every target</h3>
+      <p>Old targets are never overwritten. You can always see what your calories were in March and which
+      rule changed them.</p>
+      <p class="why">You will want to know why you are eating what you are eating.</p>
+    </div>
+    <div class="card">
+      <span class="tag">BACKUP</span>
+      <h3>One-tap export</h3>
+      <p>Your whole history as a single file you can read without GRIT existing. A reminder appears if you
+      have not backed up for two weeks.</p>
+      <p class="why">Data on one phone and nowhere else is one cracked screen from gone.</p>
+    </div>
+    <div class="card">
+      <span class="tag">DELOAD</span>
+      <h3>Notices when you are cooked</h3>
+      <p>Flat lifts, rising effort, poor sleep and a raised resting heart rate together trigger a suggested
+      easy week.</p>
+      <p class="why">Marked clearly as a rule of thumb &mdash; this part of the science is genuinely
+      thin.</p>
+    </div>
+    <div class="card">
+      <span class="tag">LIMITS</span>
+      <h3>Knows what it is not</h3>
+      <p>No disease advice, no medication, no supplement shop. If the pattern starts to look unhealthy,
+      GRIT says see a professional instead of congratulating you.</p>
+      <p class="why">It is a logbook with good maths, not a doctor.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><span class="sno">05</span><h2>How &ldquo;full database&rdquo; and &ldquo;works offline&rdquo; are both true</h2></div>
+  <p class="sub">You asked for the complete food database. The gym has no signal. These are not a
+  contradiction, because <strong>your diet is finite</strong>. Three tiers, with the fast one as the
+  screen that opens.</p>
+
+  <div class="tier t0">
+    <span class="t-no">TIER 0</span>
+    <h3>Recents, favourites, your dishes, quick-add</h3>
+    <span class="net">INSTANT</span>
+    <p>The default screen. The last thirty things you ate, your pinned items, and the dishes you built
+    yourself. This is where 90% of your logging happens.</p>
+  </div>
+  <div class="tier t1">
+    <span class="t-no">TIER 1</span>
+    <h3>Everything you have ever logged, kept forever</h3>
+    <span class="net">OFFLINE</span>
+    <p>Any food you use once is written into your phone permanently. Searchable with no connection, for as
+    long as you own the app.</p>
+  </div>
+  <div class="tier t2">
+    <span class="t-no">TIER 2</span>
+    <h3>USDA search and barcode lookup</h3>
+    <span class="net">NEEDS SIGNAL</span>
+    <p>The full two-million-food database and the scanner. Used to discover something new, which happens at
+    home, not in the middle of a set. Whatever you find drops into Tier 1 on first use.</p>
+  </div>
+
+  <div class="note">
+    <h3>Why this works</h3>
+    <p>Most people eat perhaps 60&ndash;100 different things in a month. After two weeks of logging, nearly
+    everything you eat is already saved on your phone &mdash; so the app is effectively offline for normal
+    days, while still having the whole database behind it when you need it.</p>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><span class="sno">06</span><h2>Three labels on every number</h2></div>
+  <p class="sub">The signature feature, and it is about twenty lines of code. Every figure GRIT shows you
+  carries a tag saying how much to trust it. No app I know of does this.</p>
+  <div class="prov">
+    <div class="pcard p-m">
+      <span class="pill">MEASURED</span>
+      <p>Something real happened and was recorded. Trust it fully.</p>
+      <p class="ex">your scale &middot; the weight on the bar &middot; reps you did</p>
+    </div>
+    <div class="pcard p-e">
+      <span class="pill">ESTIMATED &plusmn;</span>
+      <p>Close, but with a known error. Always shown together with its range.</p>
+      <p class="ex">food entries &middot; body fat from tape &middot; portion sizes</p>
+    </div>
+    <div class="pcard p-o">
+      <span class="pill">MODELLED</span>
+      <p>Worked out by maths from other numbers. Useful for direction, not for certainty.</p>
+      <p class="ex">calories burned &middot; your TDEE &middot; &ldquo;75&nbsp;kg by April&rdquo;</p>
+    </div>
+  </div>
+  <div class="note">
+    <h3>The code makes it impossible to mix these up</h3>
+    <p>Instead of passing plain numbers around, GRIT passes a small object carrying the value, the unit,
+    which of the three tiers it belongs to, and its error range. TypeScript then <strong>refuses to
+    build</strong> a screen that shows a modelled estimate as if it were a scale reading. The honesty is
+    enforced by the code, not left to discipline.</p>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><span class="sno">07</span><h2>Three bugs GRIT will not ship</h2></div>
+  <p class="sub">I would bet money the free apps you have tried are doing at least one of these. All three
+  are avoided by design rather than by being careful.</p>
+
+  <div class="bug">
+    <span class="x">01</span>
+    <div>
+      <h3>Counting your workout twice</h3>
+      <p>When you pick &ldquo;moderately active&rdquo; at sign-up, that setting <strong>already
+      includes</strong> your gym sessions. Many apps then add the logged workout on top, so your target
+      rises by 300 calories you never burned.</p>
+      <p class="fix">Fix: GRIT adds up the real parts instead &mdash; resting burn, digestion, daily walking
+      about, then your actual sessions. There is no multiplier left to double up with.</p>
+    </div>
+  </div>
+  <div class="bug">
+    <span class="x">02</span>
+    <div>
+      <h3>Showing total burn instead of extra burn</h3>
+      <p>The standard activity formula includes the calories you would have burned just sitting there.
+      Those are already counted in your resting number, so counting them again is free imaginary credit
+      &mdash; about 70 calories a session.</p>
+      <p class="fix">Fix: subtract the resting part, every time. The function that returns the inflated
+      figure does not exist in the codebase, so nobody can call it by accident.</p>
+    </div>
+  </div>
+  <div class="bug last">
+    <span class="x">03</span>
+    <div>
+      <h3>&ldquo;3,500 calories = 1 pound of fat&rdquo;</h3>
+      <p>Roughly fine for one week. Badly wrong for a year. As you get lighter you burn less, so the deficit
+      shrinks on its own. The old rule predicts about <strong>twice</strong> the weight loss you will
+      really get, which is why apps start to look broken by month three.</p>
+      <p class="fix">Fix: use the proper model for long predictions, and show a range rather than one
+      confident date.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><span class="sno">08</span><h2>The tools, and what each one is for</h2></div>
+  <p class="sub">Everything below is free, and none of it expires or asks for a card.</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Tool</th><th>What it is, in plain words</th><th>Why this one</th></tr></thead>
+      <tbody>
+        <tr><td>Next.js 15</td><td class="w">The framework that turns your code into a working website and app.</td><td class="w">Your stack already. Also lets us hide the USDA key without running a server.</td></tr>
+        <tr><td>TypeScript</td><td class="w">JavaScript that catches your mistakes before the code runs.</td><td class="w">Finds the kg-versus-pounds class of bug while you type.</td></tr>
+        <tr><td>Tailwind CSS v4</td><td class="w">Styling written straight into the markup, no long stylesheets.</td><td class="w">Fast way to build a dense, dark, one-thumb interface.</td></tr>
+        <tr><td>Dexie 4</td><td class="w">A small database that lives <em>inside</em> your phone&rsquo;s browser.</td><td class="w">The heart of &ldquo;offline and private&rdquo;. It holds the real copy of your data.</td></tr>
+        <tr><td>dexie-react-hooks</td><td class="w">Makes the screen update by itself when the database changes.</td><td class="w">Removes a whole layer of state-juggling code.</td></tr>
+        <tr><td>Zustand</td><td class="w">Holds small temporary things, like the running rest timer.</td><td class="w">Tiny. Only for what does not need saving.</td></tr>
+        <tr><td>Serwist</td><td class="w">Makes the app installable on your home screen and usable with no internet.</td><td class="w">The maintained choice. The popular older one is abandoned.</td></tr>
+        <tr><td>Recharts</td><td class="w">Draws the charts.</td><td class="w">Quickest route to five good charts.</td></tr>
+        <tr><td>date-fns</td><td class="w">Handles dates and times properly.</td><td class="w">Stops an 11&nbsp;pm meal landing on tomorrow&rsquo;s total.</td></tr>
+        <tr><td>Vitest</td><td class="w">Runs automatic tests on the maths.</td><td class="w">You are going to trust these numbers with your body. They get tested.</td></tr>
+        <tr><td>Vercel / Cloudflare</td><td class="w">Puts the app online so your phone can install it.</td><td class="w">Free tier, no expiry, no card.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="gh">Free data we build on</h3>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Source</th><th>What we get</th><th>Terms</th></tr></thead>
+      <tbody>
+        <tr><td>USDA FoodData Central</td><td class="w">About two million foods with lab-measured nutrient data.</td><td><span class="free">free key &middot; public domain</span></td></tr>
+        <tr><td>Open Food Facts</td><td class="w">Over three million barcoded products, worldwide.</td><td><span class="free">free &middot; credit required</span></td></tr>
+        <tr><td>2024 Adult Compendium</td><td class="w">The published calorie cost of hundreds of activities.</td><td><span class="free">free &middot; cite the paper</span></td></tr>
+        <tr><td>free-exercise-db</td><td class="w">800+ exercises with muscle groups and images.</td><td><span class="free">public domain</span></td></tr>
+        <tr><td>Health Connect</td><td class="w">Steps, sleep and heart rate your Android phone already records.</td><td><span class="free">free</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <div class="shead"><span class="sno">09</span><h2>Build order</h2></div>
+  <p class="sub">Each stage is useful on its own. Nothing from stage 5 onward starts until stages
+  0&ndash;3 are in daily use, because the adaptive engine needs about three weeks of your real data before
+  it can switch on at all.</p>
+  <div class="stage"><span class="n">0</span><div><b>Set-up</b> &mdash; repo, database shape, installable empty app<p>One sitting.</p></div></div>
+  <div class="stage"><span class="n">1</span><div><b>The maths engine, with tests</b> &mdash; plus sign-up questions and your first targets<p>No screens yet. Pure numbers, checked against the textbook values.</p></div></div>
+  <div class="stage"><span class="n">2</span><div><b>The workout logger</b> &mdash; 800 exercises loaded, RIR, rest timer, works offline<p>The hard part. Built early so you use it for real and tell me what annoys you.</p></div></div>
+  <div class="stage ship"><span class="n">3</span><div><b>Weight log and trend charts</b><p>Stages 0&ndash;3 are already a genuinely useful app. Ship here and start living in it.</p></div></div>
+  <div class="stage"><span class="n">4</span><div><b>Food</b> &mdash; your dishes, recipe builder, USDA search, barcode<p>The biggest single piece of work.</p></div></div>
+  <div class="stage ship"><span class="n">5</span><div><b>Adaptive TDEE switches on</b><p>Needs roughly 21 logged days. This is where GRIT beats an app you would pay for.</p></div></div>
+  <div class="stage"><span class="n">6</span><div><b>Weekly and monthly review</b> &mdash; the rules engine with its citations<p>Where it stops being a notebook and starts being a coach.</p></div></div>
+  <div class="stage"><span class="n">7</span><div><b>Export, import, backup reminder</b><p>Moves earlier the moment you have real history worth losing.</p></div></div>
+  <div class="stage last"><span class="n">8</span><div><b>Extras</b> &mdash; Health Connect, progress photos, deload detection<p>Polish, once the core is boring and reliable.</p></div></div>
+</section>
+
+<section>
+  <div class="shead"><span class="sno">10</span><h2>What GRIT will deliberately not do</h2></div>
+  <ul class="no">
+    <li><b>No account or login</b>There is no server to log in to. Nothing to leak, nothing to pay for.</li>
+    <li><b>No cloud sync at first</b>Your phone holds the only copy, so export is a real feature rather than a settings footnote.</li>
+    <li><b>No medical advice</b>No disease, no medication, no clinical claims. A logbook with good arithmetic.</li>
+    <li><b>No streak guilt</b>No flames, no broken-chain shame. Missing a day is normal and the maths handles gaps.</li>
+    <li><b>No supplement shop</b>Only the few things with real position-stand evidence. No fat burners, no testosterone boosters.</li>
+    <li><b>No AI inventing numbers</b>Fixed rules decide, and the maths is written down and tested. A made-up calorie target is worse than none.</li>
+    <li><b>Not a social app</b>No feed, no friends, no sharing. One user: you.</li>
+    <li><b>No feature that adds daily taps</b>The 60-second budget beats any good idea that breaks it.</li>
+  </ul>
+  <div class="warn">
+    <h3>The honest risk</h3>
+    <p>The most likely way GRIT fails is not a bug. It is that you stop logging around week three. That is
+    why the fast path, quick-add, your own dish library and the 60-second rule are all treated as
+    architecture rather than nice-to-haves. Capability is not the constraint here &mdash; sticking with it
+    is.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Every number in this plan traces back to a named source. The full evidence base sits in the repo as
+  <span class="mono">docs/EVIDENCE.md</span> &mdash; around 45 primary references, including
+  Mifflin&ndash;St&nbsp;Jeor for resting burn, the 2024 Compendium for activity cost, Morton&rsquo;s 2018
+  meta-analysis for protein, Schoenfeld&rsquo;s dose-response work for training volume, and the Hall model
+  for weight change over time. The build decisions sit in
+  <span class="mono">docs/ARCHITECTURE.md</span>.</p>
+  <p class="mono">GRIT &middot; plan v1 &middot; reviewed 5 December 2026 &middot; not medical advice</p>
+</footer>
+
+</div>
+</body>
+</html>

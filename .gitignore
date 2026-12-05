@@ -1,0 +1,26 @@
+# deps / build
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+
+# env — never commit the USDA key
+.env
+.env.local
+.env*.local
+
+# tooling leftovers
+.playwright-mcp/
+*.png
+!public/**/*.png
+!site/**/*.png
+
+# os
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# personal data — never commit a real export
+*.grit-export.json
+/backups/
