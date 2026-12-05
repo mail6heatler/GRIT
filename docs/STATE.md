@@ -10,6 +10,8 @@ it is cheap context, not a changelog. Git history holds the detail.
 **Stage 0 — not started.** Planning complete, no code written yet.
 Last updated: 2026-12-06
 
+Repo: https://github.com/mail6heatler/GRIT — `main`, pushed.
+
 ## What exists
 
 | Path | What it is |
@@ -54,7 +56,12 @@ Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
 
 ## Housekeeping
 
-- Not a git repo yet. `git init` would make commit messages serve as free session memory.
-- Leftover from a Playwright screenshot check, safe to delete:
-  `grit-diagram.png`, `grit-pipeline.png`, `.playwright-mcp/`
-- A local `python -m http.server` may still be running on port 8731.
+- Git is live. Use `git log --oneline -20` to recover session history cheaply
+  (~200 tokens) instead of re-reading docs.
+- `.gitignore` already excludes `node_modules/`, `.next/`, `.env*`, loose `*.png`
+  and any `*.grit-export.json`. **Never commit a real data export** — it is personal
+  health data.
+- `.gitattributes` normalises line endings to LF in the repo. Do not remove it on
+  Windows or every file will show as fully rewritten.
+- The USDA API key goes in `.env.local` and is read only by a server-side route
+  handler. It must never reach the client bundle or a commit.
