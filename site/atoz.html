@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRIT A to Z</title>
+<meta name="claude:search" content="A planning page for GRIT, a personal gym and nutrition tracker moving to an online-first design that keeps an offline copy on the phone. It has a clickable phone mock-up with three UI directions and a no-signal switch, data-flow diagrams, an A to Z list of 26 features, a tools table, build stages, an AI cost calculator and a form for recording decisions. It reads like a product spec or project proposal set in the style of a nutrition label.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a proposal to approve, edited to be scanned, with a working phone mock-up at the top
+   IDEA a Nutrition Facts panel: heavy bars between sections, hairline rows, bold figures set right
+   PICTURE the live phone: three UI directions, five screens from one day, a signal switch that shows the offline copy working
+   COLOUR GRIT's own: white or near-black ground, green-black ink, GRIT teal for choices, amber only for waiting and warnings
+   TYPE Archivo 800, a touch wide, for display; Source Sans 3 for text; IBM Plex Mono for figures
+   LAYOUT laptop: title beside its summary, then phone left and options right; phone: title, phone, options, notes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b100f);--ink:light-dark(#101816,#e9efec);--ink2:light-dark(#44514d,#aab7b2);--ink3:light-dark(#5d6a66,#8d9a95);--line:light-dark(#d8dfdc,#28332f);--panel:light-dark(#f2f5f4,#131b19);--acc:light-dark(#0f6b60,#52b6a6);--accbg:light-dark(#dcebe7,#12302a);--onacc:light-dark(#ffffff,#04100e);--warn:light-dark(#8a5d0c,#d9ad5a);--warnbg:light-dark(#f7eedb,#2d2310);--f-d:"Archivo","Helvetica Neue",Arial,sans-serif;--f-b:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;--f-m:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--f-b);overflow-x:clip}
+a{color:var(--acc)}
+.in{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band+.band>.in{border-top:6px solid var(--ink);padding-top:16px}
+h1,h2,h3,h4{font-family:var(--f-d);color:var(--ink);text-wrap:balance}
+h1{font-size:clamp(2.4rem,5.4vw,3.3rem);font-weight:800;font-stretch:108%;line-height:1.02;letter-spacing:-.025em;margin:0}
+h2{font-size:clamp(1.7rem,3vw,2.2rem);font-weight:800;font-stretch:104%;line-height:1.08;letter-spacing:-.02em;margin:0 0 10px}
+h3{font-size:1.2rem;font-weight:700;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 12px}
+.intro{max-width:68ch;color:var(--ink2);margin-bottom:24px}
+.small{font-size:14px;color:var(--ink3)}
+button:focus-visible,a:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* header and section links */
+.top{padding:clamp(26px,4vw,52px) max(5vw,16px) clamp(18px,2.5vw,28px);border-bottom:12px solid var(--ink)}
+.top .in{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(16px,4vw,56px);align-items:end}
+.lede{font-size:clamp(17px,1.6vw,19px);margin:0 0 10px;max-width:62ch}
+.top .small{margin:0}
+@media(max-width:600px){.top .in{grid-template-columns:minmax(0,1fr)}}
+.toc{border-bottom:1px solid var(--line);background:var(--bg);padding:0 max(5vw,16px)}
+.toc .in{display:flex;gap:4px 22px;overflow-x:auto;white-space:nowrap}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font:600 15px/1 var(--f-b);padding:15px 0 12px;border-bottom:3px solid transparent}
+.toc a:hover{border-bottom-color:var(--acc);color:var(--acc)}
+@media(min-width:900px){.toc{position:sticky;top:0;z-index:20}}
+
+/* bench: phone + options */
+.bench{--pw:min(390px,max(300px,calc(86vh * 390 / 844)));display:grid;grid-template-columns:var(--pw) minmax(0,1fr);gap:clamp(22px,3.5vw,48px);align-items:start}
+@supports (height:1svh){.bench{--pw:min(390px,max(300px,calc(86svh * 390 / 844)))}}
+.device{position:relative;width:100%;aspect-ratio:390/844;border:10px solid #1c2523;border-radius:50px;background:#000;box-shadow:0 22px 48px rgb(0 0 0/.26);container-type:inline-size;overflow:hidden}
+@media(max-width:860px){.bench{grid-template-columns:minmax(0,1fr);justify-items:center}.side{width:100%;max-width:620px}.device{width:min(390px,100%)}}
+.side{display:flex;flex-direction:column;gap:16px}
+.side h2,.side .intro{margin:0}
+.opts{display:grid;gap:10px}
+.opt{display:grid;gap:4px;text-align:left;width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px 16px;font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--acc)}
+.opt[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.oh{display:flex;align-items:center;gap:10px;font:800 19px/1.2 var(--f-d)}
+.ltr{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:800 15px/1 var(--f-d);flex:none}
+.opt[aria-pressed=true] .ltr{background:var(--acc);color:var(--onacc)}
+.badge{margin-left:auto;font:700 13px/1 var(--f-b);color:var(--acc);border:1.5px solid var(--acc);border-radius:99px;padding:5px 9px;white-space:nowrap}
+.od{font-size:15.5px}
+.gw{font-size:14.5px;color:var(--ink2)}
+.gw b{color:var(--ink)}
+.segs{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px}
+.seg button{min-height:40px;padding:0 13px;border:0;border-radius:7px;background:transparent;color:var(--ink2);font:600 15px/1 var(--f-b);cursor:pointer}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.18)}
+.sig button[data-off="1"][aria-pressed=true]{background:var(--warnbg);color:var(--warn)}
+.nh{font-size:1rem;margin:4px 0 0}
+.notes{list-style:none;margin:0;padding:0;border-top:3px solid var(--ink)}
+.notes li{padding:9px 0;border-bottom:1px solid var(--line);font-size:15.5px;color:var(--ink2)}
+
+/* the app inside the phone: sizes scale with the device via --u */
+.app{--u:calc(100cqw / 390);--a-r:calc(14 * var(--u));position:absolute;inset:0;display:flex;flex-direction:column;background:var(--a-bg);color:var(--a-ink);font-family:var(--f-b);border-radius:40px;overflow:hidden}
+.app[data-dir=a]{--a-bg:#0b100f;--a-s1:#141c1a;--a-s2:#1d2825;--a-line:#26322f;--a-ink:#e9efec;--a-ink2:#a0aea9;--a-ink3:#76847f;--a-acc:#52b6a6;--a-accd:#13302b;--a-on:#04100e;--a-warn:#d6a74f;--a-r:calc(12 * var(--u))}
+.app[data-dir=b]{--a-bg:#eef2f1;--a-s1:#ffffff;--a-s2:#e4eae8;--a-line:#d9e1de;--a-ink:#111a18;--a-ink2:#4d5a56;--a-ink3:#65726e;--a-acc:#0f6b60;--a-accd:#d9ebe6;--a-on:#ffffff;--a-warn:#8a5d0c;--a-r:calc(18 * var(--u))}
+.app[data-dir=c]{--a-bg:#111614;--a-s1:#1a211f;--a-s2:#232c29;--a-line:#2c3633;--a-ink:#edf2f0;--a-ink2:#a6b3ae;--a-ink3:#7d8b86;--a-acc:#6fcbb9;--a-accd:#163a33;--a-on:#06140f;--a-warn:#e2b55f;--a-r:calc(20 * var(--u))}
+.isl{position:absolute;top:calc(11 * var(--u));left:50%;transform:translateX(-50%);width:calc(100 * var(--u));height:calc(28 * var(--u));background:#000;border-radius:calc(14 * var(--u));z-index:11}
+.sbar{flex:none;height:calc(50 * var(--u));display:flex;align-items:flex-end;justify-content:space-between;padding:0 calc(24 * var(--u)) calc(7 * var(--u));font:700 calc(14 * var(--u))/1 var(--f-b);position:relative;z-index:10}
+.sync{font:700 calc(10.5 * var(--u))/1 var(--f-b);padding:calc(4 * var(--u)) calc(7 * var(--u));border-radius:calc(5 * var(--u));background:var(--a-accd);color:var(--a-acc)}
+.app[data-off="1"] .sync{background:color-mix(in srgb,var(--a-warn) 20%,transparent);color:var(--a-warn)}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:calc(10 * var(--u)) calc(16 * var(--u)) calc(16 * var(--u));display:flex;flex-direction:column;gap:calc(11 * var(--u));scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.app button{font-family:var(--f-b)}
+.app button:focus-visible,.app .set.now:focus-visible{outline:calc(2 * var(--u)) solid var(--a-acc);outline-offset:calc(2 * var(--u))}
+.sh{display:flex;align-items:baseline;justify-content:space-between;gap:calc(8 * var(--u))}
+.st{margin:0;font:800 calc(25 * var(--u))/1.1 var(--f-d);letter-spacing:-.02em;color:var(--a-ink)}
+.sd{font:600 calc(12 * var(--u))/1 var(--f-b);color:var(--a-ink3);white-space:nowrap}
+.card{background:var(--a-s1);border:calc(1 * var(--u)) solid var(--a-line);border-radius:var(--a-r);padding:calc(14 * var(--u))}
+.card.acc{background:var(--a-accd);border-color:var(--a-acc)}
+.lab{font:700 calc(11.5 * var(--u))/1.2 var(--f-b);color:var(--a-ink3);margin:0 0 calc(8 * var(--u))}
+.card.acc .lab{color:var(--a-acc)}
+.app[data-dir=a] .lab,.app[data-dir=a] .sd{font:500 calc(10 * var(--u))/1.2 var(--f-m);letter-spacing:.11em;text-transform:uppercase}
+.ringrow{display:flex;align-items:center;gap:calc(14 * var(--u))}
+.ring{width:calc(112 * var(--u));aspect-ratio:1;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:11}
+.ring .b{stroke:var(--a-s2)}
+.ring .f{stroke:var(--a-acc);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:70}
+.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:calc(3 * var(--u))}
+.rbig{font:800 calc(25 * var(--u))/1 var(--f-d);font-variant-numeric:tabular-nums}
+.rsm{font:600 calc(10.5 * var(--u))/1.2 var(--f-b);color:var(--a-ink3)}
+.macros{flex:1;display:grid;gap:calc(9 * var(--u))}
+.mt{display:flex;justify-content:space-between;gap:calc(6 * var(--u));font:600 calc(12.5 * var(--u))/1 var(--f-b);margin-bottom:calc(5 * var(--u))}
+.mt span+span{font:500 calc(11.5 * var(--u))/1 var(--f-m);color:var(--a-ink2);white-space:nowrap}
+.bar{height:calc(7 * var(--u));background:var(--a-s2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--a-acc);border-radius:99px}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(8 * var(--u))}
+.mini{background:var(--a-s1);border:calc(1 * var(--u)) solid var(--a-line);border-radius:var(--a-r);padding:calc(10 * var(--u))}
+.mini .k{font:600 calc(10.5 * var(--u))/1 var(--f-b);color:var(--a-ink3)}
+.mini .v{font:800 calc(18 * var(--u))/1.1 var(--f-d);margin-top:calc(5 * var(--u));font-variant-numeric:tabular-nums}
+.mini .v small{font:600 calc(11 * var(--u)) var(--f-b);color:var(--a-ink3)}
+.mini.fl .v{color:var(--a-warn)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:calc(10 * var(--u));padding:calc(9 * var(--u)) 0;border-bottom:calc(1 * var(--u)) solid var(--a-line)}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row.nb{border:0;padding:0}
+.rn{font:600 calc(14 * var(--u))/1.25 var(--f-b);min-width:0}
+.rn s{display:block;text-decoration:none;font:400 calc(11.5 * var(--u))/1.35 var(--f-b);color:var(--a-ink3);margin-top:calc(2 * var(--u))}
+.rv{font:500 calc(11.5 * var(--u))/1.3 var(--f-m);color:var(--a-ink2);text-align:right;white-space:nowrap}
+.rv b{display:block;color:var(--a-ink);font-weight:600;font-size:calc(13 * var(--u))}
+.row.wait .rv,.row.wait .rv b,.row.wait s{color:var(--a-warn)}
+.cta{display:block;width:100%;border:0;cursor:pointer;background:var(--a-acc);color:var(--a-on);border-radius:calc(10 * var(--u));padding:calc(13 * var(--u));font:700 calc(14.5 * var(--u))/1 var(--f-b);margin-top:calc(11 * var(--u))}
+.cta.gh{background:transparent;border:calc(1 * var(--u)) solid var(--a-line);color:var(--a-ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:calc(6 * var(--u))}
+.chip{border:0;cursor:pointer;background:var(--a-s2);color:var(--a-ink2);border-radius:99px;padding:calc(8 * var(--u)) calc(12 * var(--u));font:600 calc(12 * var(--u))/1 var(--f-b)}
+.chip.on{background:var(--a-accd);color:var(--a-acc)}
+.hint{margin:calc(8 * var(--u)) 0 0;font:400 calc(12 * var(--u))/1.45 var(--f-b);color:var(--a-ink3)}
+.hint b{color:var(--a-ink);font-weight:600}
+.hint.c{text-align:center;margin:0}
+.hint.up,.hint.up b{color:var(--a-acc)}
+.why{border:0;cursor:pointer;background:var(--a-s2);color:var(--a-ink2);border-radius:calc(6 * var(--u));padding:calc(6 * var(--u)) calc(9 * var(--u));font:700 calc(11 * var(--u))/1 var(--f-b);margin-top:calc(8 * var(--u))}
+.pt{font:700 calc(10 * var(--u))/1 var(--f-b);padding:calc(4 * var(--u)) calc(6 * var(--u));border-radius:calc(4 * var(--u));white-space:nowrap;color:var(--a-ink2)}
+.pt.m{background:var(--a-accd);color:var(--a-acc)}
+.pt.e{border:calc(1 * var(--u)) solid var(--a-ink3)}
+.pt.o{border:calc(1 * var(--u)) dashed var(--a-ink3)}
+.pt.ai{background:var(--a-s2)}
+.app[data-dir=a] .pt{font:500 calc(9 * var(--u))/1 var(--f-m);letter-spacing:.08em;text-transform:uppercase}
+.huge{font:800 calc(58 * var(--u))/1 var(--f-d);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.huge small{font:700 calc(18 * var(--u)) var(--f-d);color:var(--a-ink3);letter-spacing:0}
+.big{font:800 calc(20 * var(--u))/1.2 var(--f-d);color:var(--a-acc)}
+.sub{margin:calc(4 * var(--u)) 0 calc(12 * var(--u));font:400 calc(13 * var(--u))/1.4 var(--f-b);color:var(--a-ink2)}
+.lg,.duo{display:flex;justify-content:space-between;gap:calc(8 * var(--u))}
+.lg{font:600 calc(12 * var(--u))/1 var(--f-b);margin-top:calc(7 * var(--u))}
+.duo{font:500 calc(11 * var(--u))/1 var(--f-m);color:var(--a-ink3);margin-top:calc(10 * var(--u))}
+.inp{display:flex;align-items:center;gap:calc(8 * var(--u));background:var(--a-s1);border:calc(1.5 * var(--u)) solid var(--a-acc);border-radius:var(--a-r);padding:calc(11 * var(--u)) calc(12 * var(--u))}
+.inp .tx{flex:1;font:500 calc(13.5 * var(--u))/1.35 var(--f-b)}
+.ics{display:flex;gap:calc(8 * var(--u));color:var(--a-ink2)}
+.app svg.i{width:calc(19 * var(--u));height:calc(19 * var(--u));fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tot{display:flex;justify-content:space-between;gap:calc(8 * var(--u));font:700 calc(13.5 * var(--u))/1.2 var(--f-b);padding-top:calc(10 * var(--u));margin-top:calc(9 * var(--u));border-top:calc(2 * var(--u)) solid var(--a-ink)}
+.btns{display:grid;grid-template-columns:2fr 1fr;gap:calc(8 * var(--u))}
+.rest{display:flex;align-items:center;gap:calc(12 * var(--u))}
+.rest .t{font:800 calc(30 * var(--u))/1 var(--f-d);color:var(--a-acc);font-variant-numeric:tabular-nums;min-width:calc(72 * var(--u))}
+.rest .m{flex:1}
+.sets{display:grid;gap:calc(6 * var(--u));margin-top:calc(10 * var(--u))}
+.set{display:grid;grid-template-columns:calc(16 * var(--u)) 1fr auto calc(18 * var(--u));gap:calc(8 * var(--u));align-items:center;background:var(--a-s2);border:calc(1 * var(--u)) solid transparent;border-radius:calc(9 * var(--u));padding:calc(10 * var(--u)) calc(11 * var(--u));font:500 calc(13 * var(--u))/1 var(--f-m);font-variant-numeric:tabular-nums}
+.set .i{color:var(--a-ink3);font-size:calc(11 * var(--u))}
+.set .r{color:var(--a-ink2);font-size:calc(11.5 * var(--u))}
+.set .k{width:calc(18 * var(--u));height:calc(18 * var(--u));border-radius:50%;border:calc(1.5 * var(--u)) solid var(--a-ink3);display:grid;place-items:center;font-size:calc(10 * var(--u));color:transparent}
+.set.done{opacity:.6}
+.set.done .k{background:var(--a-acc);border-color:var(--a-acc);color:var(--a-on)}
+.set.now{background:var(--a-accd);border-color:var(--a-acc);cursor:pointer}
+.set.now .r{color:var(--a-acc)}
+.set.gh{background:transparent;border:calc(1 * var(--u)) dashed var(--a-line);color:var(--a-ink3)}
+.ex{display:flex;justify-content:space-between;align-items:center;gap:calc(8 * var(--u));background:var(--a-s1);border:calc(1 * var(--u)) solid var(--a-line);border-radius:var(--a-r);padding:calc(12 * var(--u)) calc(14 * var(--u));font:600 calc(13.5 * var(--u))/1.2 var(--f-b)}
+.ex span{font:500 calc(11.5 * var(--u))/1 var(--f-m);color:var(--a-ink3);white-space:nowrap}
+.seg2{display:flex;background:var(--a-s2);border-radius:calc(9 * var(--u));padding:calc(3 * var(--u))}
+.seg2 button{flex:1;border:0;background:transparent;border-radius:calc(7 * var(--u));padding:calc(8 * var(--u)) 0;font:600 calc(12 * var(--u))/1 var(--f-b);color:var(--a-ink3);cursor:pointer}
+.seg2 button.on{background:var(--a-s1);color:var(--a-ink)}
+.ch svg{display:block;width:100%;height:auto}
+.cd{fill:var(--a-ink3)}
+.cl{fill:none;stroke:var(--a-acc);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.cg{stroke:var(--a-line);stroke-width:1}
+.vbs{display:grid;gap:calc(8 * var(--u))}
+.vb{display:grid;grid-template-columns:calc(66 * var(--u)) 1fr calc(22 * var(--u));gap:calc(8 * var(--u));align-items:center;font:600 calc(12 * var(--u))/1 var(--f-b);color:var(--a-ink2)}
+.vb b{font:600 calc(12 * var(--u))/1 var(--f-m);text-align:right;color:var(--a-ink)}
+.vb.lo i{background:var(--a-warn)}
+.vb.lo b{color:var(--a-warn)}
+.prose{margin:0;font:400 calc(13.5 * var(--u))/1.5 var(--f-b)}
+.flag{display:flex;gap:calc(9 * var(--u));padding:calc(9 * var(--u)) 0;border-bottom:calc(1 * var(--u)) solid var(--a-line);font:400 calc(12.5 * var(--u))/1.4 var(--f-b);color:var(--a-ink2)}
+.flag:last-child{border-bottom:0;padding-bottom:0}
+.flag i{width:calc(8 * var(--u));height:calc(8 * var(--u));border-radius:50%;flex:none;margin-top:calc(5 * var(--u));background:var(--a-warn)}
+.flag.g i{background:var(--a-acc)}
+.flag b{color:var(--a-ink);font-weight:600}
+.pill{display:flex;justify-content:space-between;gap:calc(8 * var(--u));background:var(--a-accd);color:var(--a-acc);border-radius:99px;padding:calc(11 * var(--u)) calc(15 * var(--u));font:700 calc(13 * var(--u))/1 var(--f-b)}
+.pill span{font-weight:600}
+.fi{display:grid;grid-template-columns:calc(42 * var(--u)) minmax(0,1fr) auto;gap:calc(10 * var(--u));padding:calc(10 * var(--u)) 0;border-bottom:calc(1 * var(--u)) solid var(--a-line);align-items:baseline}
+.tm{font:500 calc(11.5 * var(--u))/1 var(--f-m);color:var(--a-ink3)}
+.bub{border-radius:var(--a-r);padding:calc(12 * var(--u)) calc(14 * var(--u));font:400 calc(13.5 * var(--u))/1.45 var(--f-b);max-width:90%}
+.bub.me{align-self:flex-end;background:var(--a-acc);color:var(--a-on);border-bottom-right-radius:calc(5 * var(--u))}
+.bub.gr{align-self:flex-start;background:var(--a-s1);border:calc(1 * var(--u)) solid var(--a-line);border-bottom-left-radius:calc(5 * var(--u))}
+.who{font:700 calc(11.5 * var(--u))/1 var(--f-b);color:var(--a-acc);margin-bottom:calc(-5 * var(--u))}
+.nav{flex:none;background:var(--a-s1);border-top:calc(1 * var(--u)) solid var(--a-line);padding:calc(7 * var(--u)) calc(8 * var(--u)) calc(24 * var(--u))}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center}
+.tab{border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:calc(4 * var(--u));color:var(--a-ink3);font:700 calc(10.5 * var(--u))/1 var(--f-b);padding:calc(4 * var(--u)) 0}
+.tab.on{color:var(--a-acc)}
+.fab{justify-self:center;width:calc(58 * var(--u));height:calc(58 * var(--u));border-radius:50%;border:0;background:var(--a-acc);color:var(--a-on);display:grid;place-items:center;cursor:pointer;margin-top:calc(-28 * var(--u));box-shadow:0 calc(6 * var(--u)) calc(14 * var(--u)) rgb(0 0 0/.22)}
+.app .fab svg.i{width:calc(26 * var(--u));height:calc(26 * var(--u));stroke-width:2.4}
+.ask{display:flex;align-items:center;gap:calc(10 * var(--u));width:100%;border:calc(1 * var(--u)) solid var(--a-line);background:var(--a-s2);color:var(--a-ink2);border-radius:99px;padding:calc(11 * var(--u)) calc(14 * var(--u));margin-bottom:calc(8 * var(--u));cursor:pointer;font:500 calc(13.5 * var(--u))/1 var(--f-b)}
+.ask span{flex:1;text-align:left}
+.home{position:absolute;bottom:calc(8 * var(--u));left:50%;transform:translateX(-50%);width:calc(130 * var(--u));height:calc(5 * var(--u));border-radius:99px;background:var(--a-ink);opacity:.35;z-index:12}
+
+/* online: before/after */
+.dg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px clamp(20px,4vw,48px);margin:0 0 28px}
+@media(max-width:700px){.dg{grid-template-columns:minmax(0,1fr)}}
+.dg figure{margin:0;border-top:3px solid var(--ink);padding-top:10px}
+.dg figcaption{font-size:15.5px;color:var(--ink2);margin-bottom:8px}
+.dg figcaption b{color:var(--ink)}
+.dg svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto;color:var(--ink)}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;font-family:var(--f-b)}
+.sa{stroke:var(--acc)}
+.fa{fill:var(--acc)}
+.sw{stroke:var(--warn)}
+.fw{fill:var(--warn)}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.rules{margin:0 0 14px;padding-left:2.2em}
+.rules li{margin-bottom:12px;color:var(--ink2)}
+.rules li b{display:block;color:var(--ink);font-family:var(--f-d)}
+
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th{text-align:left;font:700 14px/1.3 var(--f-b);border-bottom:3px solid var(--ink);padding:6px 12px 8px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--line);padding:9px 12px 9px 0;vertical-align:top;color:var(--ink2)}
+td:first-child{font-weight:600;color:var(--ink)}
+tr.grp td{font:800 17px/1.2 var(--f-d);color:var(--ink);border-bottom:2px solid var(--ink);padding-top:20px}
+td.n{white-space:nowrap}
+@media(max-width:600px){table{font-size:14.5px}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--ink3);font-weight:600;font-size:13.5px}.stack tr.grp{border-bottom:2px solid var(--ink)}.stack tr.grp td{padding-inline-start:0}.stack tr.grp td::before{content:none}}
+
+/* pipelines */
+.hrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 20px;margin:0 0 12px}
+.hrow h3{margin:0}
+.stns{list-style:none;margin:0 0 36px;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 14px}
+.stn{position:relative;border-top:6px solid var(--ink);padding:12px 20px 6px 0}
+.stn::after{content:"\2192";position:absolute;right:0;top:10px;font:700 20px/1 var(--f-d);color:var(--ink3)}
+.stn:last-child::after{content:none}
+.stn b{display:block;font:800 19px/1.2 var(--f-d)}
+.wh{display:inline-block;margin:6px 0 8px;font:700 13px/1 var(--f-b);padding:4px 7px;border-radius:4px;background:var(--panel);color:var(--ink2)}
+.stn.cl{border-top-color:var(--acc)}
+.stn.cl .wh{background:var(--accbg);color:var(--acc)}
+.stn p{font-size:15px;color:var(--ink2);margin:0 0 8px}
+.stn .offn{display:none;color:var(--warn);font-weight:700}
+.stns.off .offn{display:block}
+.stns.off .stn.cl{border-top-style:dashed;border-top-color:var(--warn)}
+@media(max-width:1060px){.stns{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.stn:nth-child(3)::after{content:none}}
+@media(max-width:600px){.stns{grid-template-columns:minmax(0,1fr)}.stn::after,.stn:nth-child(3)::after{content:"\2193"}.stn:last-child::after{content:none}}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.label{border:2px solid var(--ink);padding:8px 14px 12px;font-size:15.5px;background:var(--bg)}
+.label h3{font-size:clamp(1.6rem,3vw,2rem);font-weight:800;font-stretch:96%;line-height:1;margin:0;letter-spacing:-.02em}
+.lsub{font-size:14.5px;color:var(--ink2);margin:4px 0 0;padding-bottom:6px;border-bottom:12px solid var(--ink)}
+.label .r{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:6px 0;border-bottom:1px solid var(--ink)}
+.label .r b{font:600 15px/1.2 var(--f-m);white-space:nowrap;font-variant-numeric:tabular-nums}
+.label .r.thick{border-bottom-width:6px}
+.label .r.big span{font-weight:700;font-size:17px}
+.label .r.big b{font-size:17px}
+.label .r.ok b{color:var(--acc)}
+.lfoot{font-size:14.5px;color:var(--ink2);margin:10px 0 0}
+.ship{list-style:none;margin:0 0 28px;padding:0 0 0 24px;position:relative}
+.ship::before{content:"";position:absolute;left:6px;top:8px;bottom:14px;width:4px;background:var(--acc);border-radius:2px}
+.ship li{position:relative;padding:0 0 12px;font-size:15.5px;color:var(--ink2)}
+.ship li::before{content:"";position:absolute;left:-23px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+.ship li b{color:var(--ink);font-family:var(--f-d);margin-right:6px}
+
+/* A to Z */
+.filt{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.filt button{min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font:600 15px/1 var(--f-b);cursor:pointer}
+.filt button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.az{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));column-gap:28px;border-top:3px solid var(--ink)}
+.az li{display:grid;grid-template-columns:2.5rem minmax(0,1fr);column-gap:12px;padding:14px 0 16px;border-bottom:1px solid var(--line)}
+.L{grid-row:1/4;font:800 42px/.9 var(--f-d)}
+.az li.new .L{color:var(--acc)}
+.az h3{font-size:17.5px;margin:2px 0 4px}
+.az p{font-size:15px;color:var(--ink2);margin:0 0 8px}
+.az p.tgs{display:flex;flex-wrap:wrap;gap:5px;margin:0}
+.tg{font:700 13px/1 var(--f-b);padding:4px 7px;border-radius:4px;background:var(--panel);color:var(--ink2)}
+.tg.k{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+.az li.new .tg.k{background:var(--accbg);color:var(--acc);box-shadow:none}
+.az li.re .tg.k{background:var(--warnbg);color:var(--warn);box-shadow:none}
+
+/* tools */
+.th{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 8px}
+.th h3{margin:0}
+pre{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font:500 14px/1.6 var(--f-m);overflow-x:auto}
+.copy{min-height:44px;padding:0 15px;border:1.5px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink);font:700 15px/1 var(--f-b);cursor:pointer}
+.copy.p{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+
+/* steps */
+.stg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px)}
+@media(max-width:860px){.stg2{grid-template-columns:minmax(0,1fr)}}
+.stg2 h3{padding-bottom:8px;border-bottom:6px solid var(--ink);margin:0}
+.stages{list-style:none;margin:0 0 22px;padding:0}
+.stg{display:grid;grid-template-columns:3rem minmax(0,1fr);column-gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.stg .n{grid-row:1/5;font:800 46px/.85 var(--f-d)}
+.stg h4{font-size:18px;font-weight:700;line-height:1.2;margin:0 0 4px}
+.stg p{margin:0 0 6px;font-size:15.5px;color:var(--ink2)}
+.stg p.dn{color:var(--ink)}
+.stg p.sz{font-size:14px;color:var(--ink3);margin:0}
+.stg.wait .n{color:var(--warn)}
+
+/* cost */
+.cost{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.cost{grid-template-columns:minmax(0,1fr)}}
+.sl{display:grid;gap:2px;margin:0 0 10px}
+.sl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:16px}
+.sl output{font:600 16px/1.2 var(--f-m);color:var(--acc);white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 10px;border-top:6px solid var(--ink);padding-top:12px}
+.res div{display:grid;gap:2px;align-content:start}
+.rl{font-size:14.5px;color:var(--ink2)}
+.res b{font:800 clamp(2rem,4.4vw,2.9rem)/1 var(--f-d);font-variant-numeric:tabular-nums}
+.res div:first-child b{color:var(--acc)}
+.rs{font-size:14px;color:var(--ink3)}
+.brk{font-size:14.5px;color:var(--ink2)}
+
+/* limits, decisions, footer */
+.lists{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+@media(max-width:860px){.lists{grid-template-columns:minmax(0,1fr)}}
+.lists h3{padding-bottom:8px;border-bottom:6px solid var(--ink);margin:0}
+.ll{list-style:none;margin:0 0 20px;padding:0}
+.ll li{padding:11px 0;border-bottom:1px solid var(--line);font-size:15.5px;color:var(--ink2)}
+.ll li b{color:var(--ink)}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px clamp(24px,4vw,56px)}
+@media(max-width:760px){.qs{grid-template-columns:minmax(0,1fr)}}
+.q h3{font-size:18px;margin:0 0 10px}
+.ch{display:flex;flex-wrap:wrap;gap:8px}
+.ch button{min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:600 15px/1.2 var(--f-b);cursor:pointer;text-align:left}
+.ch button:hover{border-color:var(--acc)}
+.ch button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.ch button small{font-weight:400;font-size:13px;margin-left:6px}
+.pickbox{margin-top:30px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.pickbox{grid-template-columns:minmax(0,1fr)}}
+.picks{border:2px solid var(--ink);padding:10px 14px 14px}
+.picks h3{margin:0;padding-bottom:6px;border-bottom:8px solid var(--ink)}
+#picktext{display:block;white-space:pre-wrap;font:500 15px/1.6 var(--f-m);margin:10px 0 12px;user-select:all;-webkit-user-select:all}
+.pbtns{display:flex;flex-wrap:wrap;gap:8px}
+.pmsg{font-size:14.5px;color:var(--ink2);margin:8px 0 0;min-height:1.5em}
+.goes{margin:0;padding-left:1.3em}
+.goes li{margin-bottom:10px;color:var(--ink2)}
+.goes li b{color:var(--ink)}
+.foot{padding:24px max(5vw,16px) 44px;border-top:12px solid var(--ink)}
+.foot p{max-width:84ch;font-size:14.5px;color:var(--ink2);margin:0 auto 6px}
+.foot .in p{margin-left:0}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <h1>GRIT, A to Z</h1>
+  <div>
+    <p class="lede">GRIT moves online. Your logs live in a cloud database and follow you to any device, and the phone keeps a copy of everything you've saved, so the gym still works at zero signal. Below is the whole plan: three ways the app could look, how data moves, all 26 features, the tools, the build steps and the cost. <strong>Nothing gets built until you say go.</strong></p>
+    <p class="small">Proposal of 9 December 2026. Once you approve it, it replaces the offline-only plan of 5 December. Phone screens and figures are sample data from a made-up week ending Sunday 6 December.</p>
+  </div>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="in">
+  <a href="#look">Look</a><a href="#online">Online</a><a href="#pipelines">Pipelines</a><a href="#features">A to Z</a><a href="#tools">Tools</a><a href="#steps">Steps</a><a href="#cost">Cost</a><a href="#limits">Limits</a><a href="#decide">Your call</a>
+</div></nav>
+
+<section class="band" id="look"><div class="in">
+  <div class="bench">
+    <div class="device">
+      <div class="app" id="app" data-dir="b" data-off="0">
+        <div class="isl"></div>
+        <div class="sbar"><span id="clock">17:05</span><span class="sync" id="sync">Synced</span></div>
+        <div class="scr" id="scr"></div>
+        <div id="navw"></div>
+        <div class="home"></div>
+      </div>
+    </div>
+
+    <div class="side">
+      <h2>Three ways it could look</h2>
+      <p class="intro">Same app, same data, three ideas for the screens. Pick one, walk through a day with the screen buttons or the phone's own tabs, then switch the signal off.</p>
+      <div class="opts">
+        <button class="opt" data-dir="a" aria-pressed="false">
+          <span class="oh"><span class="ltr">A</span>Logbook</span>
+          <span class="od">Today's design, refined. Dark, dense, five tabs, every number on show.</span>
+          <span class="gw"><b>Good for</b> people who like data, and dim gyms. <b>Watch</b> food logging sits a tab away, and it's a lot for a beginner.</span>
+        </button>
+        <button class="opt" data-dir="b" aria-pressed="true">
+          <span class="oh"><span class="ltr">B</span>One button<span class="badge">My pick</span></span>
+          <span class="od">Light and roomy. Four tabs and a big Log button in the middle that opens type, talk, snap or scan.</span>
+          <span class="gw"><b>Good for</b> the 60-second rule: logging is one tap from any screen. <b>Watch</b> less on the Today screen; details live in Progress.</span>
+        </button>
+        <button class="opt" data-dir="c" aria-pressed="false">
+          <span class="oh"><span class="ltr">C</span>Ask GRIT</span>
+          <span class="od">Your day as a chat. One bar to type or talk; GRIT logs it and answers.</span>
+          <span class="gw"><b>Good for</b> food, when you have signal. It feels like texting. <b>Watch</b> weakest offline, and typing between sets is slow.</span>
+        </button>
+      </div>
+      <div class="segs">
+        <div class="seg" id="scrSeg" role="group" aria-label="Screen">
+          <button data-s="today" aria-pressed="true">Today</button><button data-s="train" aria-pressed="false">Train</button><button data-s="food" aria-pressed="false">Food</button><button data-s="prog" aria-pressed="false">Progress</button><button data-s="coach" aria-pressed="false">Coach</button>
+        </div>
+        <div class="seg sig" role="group" aria-label="Signal">
+          <button data-off="0" aria-pressed="true">Online</button><button data-off="1" aria-pressed="false">No signal</button>
+        </div>
+      </div>
+      <h3 class="nh">On this screen</h3>
+      <ul class="notes" id="notes"></ul>
+      <p class="small">Each direction comes in dark and light; each is shown in one of them here. My pick is B, with A's dense Train screen kept as it is.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="online"><div class="in">
+  <h2>The cloud keeps the truth, the phone keeps a copy</h2>
+  <p class="intro">The 5 December plan kept everything on the phone. That has two weak spots: lose the phone and you lose your data, and nothing works on a second device. Going online fixes both, and opens the door to AI logging and reminders. The gym path doesn't change: every tap still saves on the phone first.</p>
+
+  <div class="dg">
+    <figure>
+      <figcaption><b>Before:</b> one copy, on one phone.</figcaption>
+      <svg viewBox="0 0 360 300" role="img" aria-label="Before: the phone holds the only copy of your data in IndexedDB. Backups are a file exported by hand, and food search goes through a small USDA proxy.">
+        <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="105" y="12" width="150" height="150" rx="20"/>
+          <rect x="122" y="52" width="116" height="34" rx="6"/>
+          <rect class="sw" x="122" y="96" width="116" height="50" rx="6"/>
+          <rect x="18" y="228" width="140" height="58" rx="8"/>
+          <rect x="202" y="228" width="140" height="58" rx="8" stroke-dasharray="5 4"/>
+          <path d="M140 162L100 224" marker-end="url(#m1)"/>
+          <path d="M220 162L262 224" marker-end="url(#m1)" stroke-dasharray="5 4"/>
+        </g>
+        <g fill="currentColor" font-size="13" text-anchor="middle">
+          <text x="180" y="38" font-weight="700" font-size="15">Phone</text>
+          <text x="180" y="74">App</text>
+          <text class="fw" x="180" y="117" font-weight="700">IndexedDB</text>
+          <text class="fw" x="180" y="135">the only copy</text>
+          <text x="88" y="252" font-weight="700">Export file</text>
+          <text x="88" y="271">saved by hand</text>
+          <text x="272" y="252" font-weight="700">USDA search</text>
+          <text x="272" y="271">through a proxy</text>
+          <text x="112" y="196" text-anchor="end">every 14 days</text>
+          <text x="248" y="196" text-anchor="start">search only</text>
+        </g>
+      </svg>
+    </figure>
+    <figure>
+      <figcaption><b>After:</b> the cloud holds the truth; every device keeps a copy and syncs.</figcaption>
+      <svg viewBox="0 0 360 330" role="img" aria-label="After: Supabase in the cloud holds the truth. The phone and the laptop each keep a copy and sync both ways. The cloud calls Claude to read meals, the food databases to search, and Web Push to send reminders.">
+        <defs>
+          <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+          <marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="8" y="10" width="104" height="34" rx="6"/>
+          <rect x="128" y="10" width="104" height="34" rx="6"/>
+          <rect x="248" y="10" width="104" height="34" rx="6"/>
+          <path d="M100 92L62 48" marker-end="url(#m2)"/>
+          <path d="M180 92L180 48" marker-end="url(#m2)"/>
+          <path d="M260 92L298 48" marker-end="url(#m2)"/>
+          <rect x="14" y="226" width="150" height="96" rx="18"/>
+          <rect x="200" y="226" width="146" height="62" rx="10"/>
+        </g>
+        <g fill="none" class="sa" stroke-width="2.4">
+          <rect x="40" y="92" width="280" height="84" rx="14"/>
+          <path d="M92 224L122 180" marker-start="url(#m3)" marker-end="url(#m3)"/>
+          <path d="M268 224L240 180" marker-start="url(#m3)" marker-end="url(#m3)"/>
+        </g>
+        <g fill="currentColor" font-size="13" text-anchor="middle">
+          <text x="60" y="32" font-weight="700">Claude AI</text>
+          <text x="180" y="32" font-weight="700">Food data</text>
+          <text x="300" y="32" font-weight="700">Web Push</text>
+          <text x="76" y="76" text-anchor="end">read meals</text>
+          <text x="186" y="76" text-anchor="start">search</text>
+          <text x="288" y="80" text-anchor="start">remind</text>
+          <text class="fa" x="180" y="118" font-weight="700" font-size="15">Cloud: Supabase</text>
+          <text x="180" y="140">Postgres holds the truth</text>
+          <text x="180" y="160">sign-in, photos, scheduled jobs</text>
+          <text x="89" y="250" font-weight="700" font-size="15">Phone</text>
+          <text x="89" y="272">App and saved copy</text>
+          <text class="fw" x="89" y="298">Outbox: 3 waiting</text>
+          <text x="273" y="252" font-weight="700">Laptop, tablet</text>
+          <text x="273" y="274">same data</text>
+          <text class="fa" x="100" y="206" text-anchor="end">sync</text>
+          <text class="fa" x="262" y="206" text-anchor="start">sync</text>
+        </g>
+      </svg>
+    </figure>
+  </div>
+
+  <div class="two">
+    <div class="tw">
+      <table class="stack">
+        <thead><tr><th>Topic</th><th>5 December plan</th><th>New plan</th></tr></thead>
+        <tbody>
+          <tr><td>Where data lives</td><td>Only on the phone (IndexedDB)</td><td>Supabase Postgres in the cloud; the phone keeps a copy</td></tr>
+          <tr><td>Accounts</td><td>None</td><td>One: yours. Public sign-ups switched off.</td></tr>
+          <tr><td>Devices</td><td>One phone</td><td>Phone, laptop and tablet, same data</td></tr>
+          <tr><td>Backup</td><td>Export by hand, reminder after 14 days</td><td>Nightly automatic backup, plus one-tap export</td></tr>
+          <tr><td>Food search</td><td>Live USDA calls through a proxy</td><td>GRIT's own food index in Postgres, then USDA and Open Food Facts</td></tr>
+          <tr><td>AI</td><td>None</td><td>Optional: photo, voice and text logging, weekly plain-words summary</td></tr>
+          <tr><td>Reminders</td><td>None</td><td>Opt-in push notifications</td></tr>
+          <tr><td>Running cost</td><td>$0</td><td>$0 to host; AI paid per use, with a cap</td></tr>
+          <tr><td>The 11 rules</td><td>In force</td><td>All 11 stay, plus the three on the right</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Three new rules</h3>
+      <ol class="rules" start="12">
+        <li><b>The daily path never waits for the network.</b> Every write lands on the phone first and syncs afterwards. This is what keeps the 60-second rule safe.</li>
+        <li><b>AI identifies, the engine calculates.</b> A model may name foods and guess grams. Calories and macros always come from food data through <code>engine/</code>, and nothing saves until you confirm.</li>
+        <li><b>Every row is yours alone.</b> Each table carries <code>user_id</code> behind row-level security. Secret keys (Supabase service key, USDA, Anthropic) live only on the server.</li>
+      </ol>
+      <p class="small">Rules 5 and 6 get stronger too: the database itself refuses edits to old targets (insert-only), and meal entries keep their macro snapshot on the server as well.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="pipelines"><div class="in">
+  <h2>How data moves</h2>
+  <div class="hrow">
+    <h3>One log, from tap to review</h3>
+    <div class="seg sig" role="group" aria-label="Signal for the diagram">
+      <button data-off="0" aria-pressed="true">Online</button><button data-off="1" aria-pressed="false">No signal</button>
+    </div>
+  </div>
+  <ol class="stns" id="flow">
+    <li class="stn"><b>Capture</b><span class="wh">Phone</span><p>Tap, type, talk, snap or scan.</p></li>
+    <li class="stn"><b>Understand</b><span class="wh">Phone, then cloud</span><p>Your saved foods first. Then the food index, AI and barcode lookups.</p><p class="offn">Offline: saved foods only. Photos and new foods queue.</p></li>
+    <li class="stn"><b>Calculate</b><span class="wh">Phone</span><p><code>engine/</code> turns foods and grams into calories and macros, each tagged measured, estimated or modeled.</p></li>
+    <li class="stn"><b>Save</b><span class="wh">Phone</span><p>Written to the phone copy at once, with a line in the outbox. No spinner, ever.</p></li>
+    <li class="stn cl"><b>Sync</b><span class="wh">Cloud</span><p>The outbox uploads to Postgres; changes from your other devices come down.</p><p class="offn">Offline: waits, then catches up by itself.</p></li>
+    <li class="stn cl"><b>Learn</b><span class="wh">Cloud</span><p>Nightly and weekly jobs: trend, real burn, review, reminders.</p><p class="offn">Offline: results arrive next time you're online.</p></li>
+  </ol>
+
+  <div class="pgrid">
+    <div class="label">
+      <h3>Weekly brain</h3>
+      <p class="lsub">Runs Sunday at 21:00. Shown with the sample week's numbers.</p>
+      <div class="r thick"><span>Days with weigh-ins and food logs</span><b>25 of 28</b></div>
+      <div class="r"><span>Trend slope, smoothed (&alpha; 0.10)</span><b>&minus;0.31 kg/wk</b></div>
+      <div class="r"><span>Your goal</span><b>&minus;0.40 kg/wk</b></div>
+      <div class="r"><span>Average intake</span><b>2,340 kcal</b></div>
+      <div class="r"><span>Real burn: 2,340 + 0.31 &times; 7,700 &divide; 7</span><b>2,680 kcal</b></div>
+      <div class="r"><span>The formula said</span><b>2,780 kcal</b></div>
+      <div class="r thick"><span>Blend: 25/28 your data, 3/28 formula</span><b>2,690 kcal</b></div>
+      <div class="r big"><span>New target: 2,690 &minus; 440 for &minus;0.40 kg/wk</span><b>2,250 kcal</b></div>
+      <div class="r thick"><span>Change</span><b>&minus;90 kcal/day</b></div>
+      <div class="r ok"><span>Last change 18 days ago (14 minimum)</span><b>pass</b></div>
+      <div class="r ok"><span>Within &plusmn;10% (&plusmn;234 kcal)</span><b>pass</b></div>
+      <div class="r ok"><span>Above your calorie, protein and fat floors</span><b>pass</b></div>
+      <div class="r ok"><span>Gap to formula 4% (stops above 25%)</span><b>pass</b></div>
+      <p class="lfoot">You tap Apply and a new dated target row is added with this reasoning; the old row stays. AI then writes the plain-words summary from these numbers. It can't change them.</p>
+    </div>
+    <div>
+      <h3>From code to your phone</h3>
+      <ol class="ship">
+        <li><b>Write</b>Claude Code and you, on a branch.</li>
+        <li><b>Pull request</b>on GitHub.</li>
+        <li><b>Checks</b>types, lint, engine tests and an offline test. A red check blocks the merge.</li>
+        <li><b>Preview</b>a Vercel link to try on your phone.</li>
+        <li><b>Merge</b>to main.</li>
+        <li><b>Migrate</b>database changes applied by the Supabase CLI.</li>
+        <li><b>Live</b>the phone picks up the new version next time it opens.</li>
+      </ol>
+      <h3>Background jobs</h3>
+      <div class="tw">
+        <table class="stack">
+          <thead><tr><th>Job</th><th>When</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>Food index</td><td>Once, then monthly</td><td>Loads USDA Foundation, SR Legacy and survey foods into Postgres with a typo-tolerant index.</td></tr>
+            <tr><td>Barcode cache</td><td>First scan of a packet</td><td>Asks Open Food Facts once and keeps the answer for good.</td></tr>
+            <tr><td>Catch-up</td><td>When the phone reconnects</td><td>Uploads the outbox, then fills in scans and new foods logged with no signal.</td></tr>
+            <tr><td>Weekly brain</td><td>Sunday 21:00, your time</td><td>Trend, real burn, one proposed change, AI summary, push.</td></tr>
+            <tr><td>Reminders</td><td>When you set them</td><td>Morning weigh-in, review ready.</td></tr>
+            <tr><td>Backup</td><td>Nightly, 03:00</td><td>Encrypted copy of the database, stored outside Supabase.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="features"><div class="in">
+  <h2>Every feature, A to Z</h2>
+  <p class="intro">Sixteen come from the existing plan, two are re-scoped for online, and eight are new ideas of mine, with their letters in teal. The stage numbers match the build steps further down.</p>
+  <div class="filt" id="filt" role="group" aria-label="Filter features"></div>
+  <ul class="az" id="az"></ul>
+</div></section>
+
+<section class="band" id="tools"><div class="in">
+  <h2>The tools, and why each one</h2>
+  <p class="intro">Everything from the 5 December stack stays. The cloud, sync and AI rows are new.</p>
+  <div class="tw">
+    <table class="stack">
+      <thead><tr><th>Job</th><th>Tool</th><th>Why this one</th><th>Cost</th></tr></thead>
+      <tbody>
+        <tr class="grp"><td colspan="4" data-l="">App</td></tr>
+        <tr><td>Framework</td><td>Next.js 15, App Router, TypeScript strict</td><td>Your known stack; server routes keep API keys off the phone</td><td class="n">Free</td></tr>
+        <tr><td>Styling</td><td>Tailwind CSS v4</td><td>Builds the settled phone design quickly</td><td class="n">Free</td></tr>
+        <tr><td>Sheets and dialogs</td><td>Radix UI, Vaul</td><td>Accessible bottom sheet for the Log button</td><td class="n">Free</td></tr>
+        <tr><td>Install, offline shell</td><td>Serwist</td><td>Home-screen install; the app opens with zero signal</td><td class="n">Free</td></tr>
+        <tr><td>Charts</td><td>Recharts</td><td>Trend, e1RM and volume charts</td><td class="n">Free</td></tr>
+        <tr><td>Dates</td><td>date-fns</td><td>Local day keys, so rule 7 holds</td><td class="n">Free</td></tr>
+        <tr><td>Screen state</td><td>Zustand</td><td>Active workout, rest timer, open sheet</td><td class="n">Free</td></tr>
+        <tr class="grp"><td colspan="4" data-l="">Cloud (new)</td></tr>
+        <tr><td>Database</td><td>Supabase Postgres</td><td>The source of truth; SQL makes trend queries easy</td><td class="n">Free tier</td></tr>
+        <tr><td>Sign-in</td><td>Supabase Auth</td><td>Google or email link, with sign-ups switched off</td><td class="n">Free tier</td></tr>
+        <tr><td>Photos</td><td>Supabase Storage, private bucket</td><td>Progress photos. Meal photos are deleted once they're read.</td><td class="n">Free tier</td></tr>
+        <tr><td>Jobs</td><td>Supabase Cron, Edge Functions</td><td>Weekly brain, reminders, clean-up</td><td class="n">Free tier</td></tr>
+        <tr><td>Hosting</td><td>Vercel Hobby</td><td>A preview link for every change</td><td class="n">Free, personal use</td></tr>
+        <tr><td>Off-site backup</td><td>GitHub Actions, Cloudflare R2</td><td>Encrypted nightly dump kept outside Supabase</td><td class="n">Free tier</td></tr>
+        <tr class="grp"><td colspan="4" data-l="">Offline and sync</td></tr>
+        <tr><td>Phone copy</td><td>Dexie 4 (IndexedDB)</td><td>Instant reads and the outbox queue</td><td class="n">Free</td></tr>
+        <tr><td>Sync</td><td>GRIT's own sync module</td><td>Pull changes since last time, push the outbox. A paid sync engine is overkill for one person on two devices.</td><td class="n">Free</td></tr>
+        <tr class="grp"><td colspan="4" data-l="">Food and exercise data</td></tr>
+        <tr><td>Generic foods</td><td>USDA FoodData Central</td><td>Public domain; bulk-loaded into Postgres</td><td class="n">Free key</td></tr>
+        <tr><td>Packets</td><td>Open Food Facts</td><td>Millions of barcoded products; needs attribution (ODbL)</td><td class="n">Free</td></tr>
+        <tr><td>Fuzzy search</td><td>Postgres pg_trgm</td><td>"chiken curry" still finds chicken curry</td><td class="n">Free</td></tr>
+        <tr><td>Barcode camera</td><td>BarcodeDetector, zxing-wasm on iPhone</td><td>Safari has no built-in barcode reader</td><td class="n">Free</td></tr>
+        <tr><td>Exercises</td><td>free-exercise-db</td><td>800+ exercises with pictures, public domain</td><td class="n">Free</td></tr>
+        <tr class="grp"><td colspan="4" data-l="">AI (optional)</td></tr>
+        <tr><td>Meals and summaries</td><td>Claude API, Claude Opus 5.5 by default</td><td>Reads plate photos; structured outputs return exact JSON for the engine</td><td class="n">Pay per use</td></tr>
+        <tr><td>Voice</td><td>The phone's speech recognition, or the keyboard's mic</td><td>No extra service to run</td><td class="n">Free</td></tr>
+        <tr class="grp"><td colspan="4" data-l="">Quality</td></tr>
+        <tr><td>Engine tests</td><td>Vitest</td><td>Every formula checked against textbook values</td><td class="n">Free</td></tr>
+        <tr><td>End-to-end tests</td><td>Playwright</td><td>Log with no signal, reconnect, check the cloud has it</td><td class="n">Free</td></tr>
+        <tr><td>Checks</td><td>GitHub Actions</td><td>Runs everything on each pull request</td><td class="n">Free</td></tr>
+        <tr><td>Crash reports</td><td>Sentry, optional</td><td>Errors only, with health data stripped</td><td class="n">Free tier</td></tr>
+        <tr><td>Notifications</td><td>Web Push</td><td>Android, and iPhone once GRIT is on the home screen</td><td class="n">Free</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="th"><h3>Where the code will live</h3><button class="copy" id="copytree">Copy</button></div>
+  <pre id="tree">grit/
+├─ src/app/              screens, plus server routes /api/food and /api/ai
+├─ src/lib/engine/       every formula: pure, tested, the only place maths lives
+├─ src/lib/sync/         outbox, pull since cursor, the later-edit-wins rule
+├─ src/lib/db/           Dexie tables, the phone copy
+├─ src/lib/ai/           prompts, JSON schemas, monthly spending cap
+├─ supabase/migrations/  SQL schema and row-level security
+├─ scripts/food-import/  USDA files into Postgres
+└─ tests/e2e/            Playwright offline scenarios</pre>
+  <p class="small" style="margin-top:10px">Every table gains four columns: <code>id</code> (a UUID made on the phone, so rows created offline never clash), <code>user_id</code>, <code>updated_at</code> and <code>deleted_at</code> (a soft delete, so other devices hear about it). New tables: <code>food_catalog</code> (shared, read-only), <code>ai_calls</code> (what each call cost) and <code>push_subscriptions</code>.</p>
+</div></section>
+
+<section class="band" id="steps"><div class="in">
+  <h2>Build steps, in order</h2>
+  <p class="intro">Stages 0 to 4 give you an app for daily use. Stage 6 needs about 21 days of your own logs, so it can't switch on before then. A session means one working session with Claude Code, as in the original plan.</p>
+  <div class="stg2">
+    <div>
+      <h3>Stages 0–4: an app you use every day</h3>
+      <ol class="stages">
+        <li class="stg"><span class="n">0</span><h4>Foundations</h4><p>Next.js app, Supabase project, sign-in for you only, database v1 with row-level security, phone copy and outbox, installable shell, checks, nightly backup, first deploy.</p><p class="dn"><b>Done when</b> GRIT installs on your phone, you sign in, and a row made in airplane mode reaches the cloud after you reconnect.</p><p class="sz">About 2 sessions</p></li>
+        <li class="stg"><span class="n">1</span><h4>Engine and onboarding</h4><p>Every formula in <code>engine/</code> with its tests. Onboarding asks body stats, goal, equipment and training days, then sets first targets with reasons.</p><p class="dn"><b>Done when</b> all formula tests pass and your first target row explains itself.</p><p class="sz">About 2 sessions</p></li>
+        <li class="stg"><span class="n">2</span><h4>Workout logger</h4><p>Exercise library, routine builder, the active workout screen, rest timer, plates per side, next-session targets.</p><p class="dn"><b>Done when</b> you train a real session in airplane mode and see it on your laptop afterwards.</p><p class="sz">About 3 sessions</p></li>
+        <li class="stg"><span class="n">3</span><h4>Body log and progress</h4><p>Weight, waist and daily check-in; trend line; progress charts.</p><p class="dn"><b>Done when</b> a week of weigh-ins draws the same trend on phone and laptop.</p><p class="sz">About 2 sessions</p></li>
+        <li class="stg"><span class="n">4</span><h4>Food</h4><p>Food index import, search, recents, my dishes, quick add, barcode scanning.</p><p class="dn"><b>Done when</b> logging a normal day takes under 60 seconds.</p><p class="sz">About 3 sessions</p></li>
+      </ol>
+    </div>
+    <div>
+      <h3>Stages 5–9: the smart layer</h3>
+      <ol class="stages">
+        <li class="stg"><span class="n">5</span><h4>AI logging</h4><p>Text and voice first, then photos. A confirm screen, and a monthly spending cap.</p><p class="dn"><b>Done when</b> "1 roti, chicken curry, some salad" becomes three correct entries in under 10 seconds.</p><p class="sz">About 2 sessions</p></li>
+        <li class="stg wait"><span class="n">6</span><h4>Adaptive burn</h4><p>Real burn from your data, blended with the formula, shown with its range and its "why".</p><p class="dn"><b>Done when</b> it switches itself on after 21 logged days.</p><p class="sz">About 1 session, then it waits for your data</p></li>
+        <li class="stg"><span class="n">7</span><h4>Weekly coach</h4><p>The rules engine, the AI summary and reminders.</p><p class="dn"><b>Done when</b> a review arrives on Sunday at 21:00 with one change you can apply.</p><p class="sz">About 2 sessions</p></li>
+        <li class="stg"><span class="n">8</span><h4>Data you own</h4><p>Export, import, delete everything, and a backup restore drill.</p><p class="dn"><b>Done when</b> an export restores into a fresh account.</p><p class="sz">About 1 session</p></li>
+        <li class="stg"><span class="n">9</span><h4>Extras</h4><p>Strava, Withings, year in review, share cards, a native wrapper if you want Health data.</p><p class="dn"><b>Done when</b> you say so. Each one is optional.</p><p class="sz">As you want them</p></li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="cost"><div class="in">
+  <h2>What it costs a month</h2>
+  <p class="intro">Hosting and data stay free. AI is the only bill, and you choose how big it is.</p>
+  <div class="cost">
+    <div class="label">
+      <h3>Fixed costs</h3>
+      <p class="lsub">For one person, on free tiers.</p>
+      <div class="r"><span>Hosting, Vercel Hobby</span><b>$0</b></div>
+      <div class="r"><span>Database, sign-in, photos and jobs, Supabase Free</span><b>$0</b></div>
+      <div class="r"><span>Food and exercise data</span><b>$0</b></div>
+      <div class="r"><span>Off-site backup, Cloudflare R2</span><b>$0</b></div>
+      <div class="r thick"><span>Domain name, optional, about $12 a year</span><b>$1</b></div>
+      <div class="r big"><span>Total before AI</span><b>$0&ndash;1</b></div>
+      <p class="lfoot">If you ever outgrow Supabase Free, its Pro plan is $25 a month. One person's logs should take years to get near the free limits, because meal photos are deleted once they're read.</p>
+    </div>
+    <div>
+      <h3>AI at your usage</h3>
+      <div class="sl"><label for="c-ph">Meal photos a day <output id="v-ph">3</output></label><input type="range" id="c-ph" min="0" max="6" step="1" value="3"></div>
+      <div class="sl"><label for="c-tx">Typed or spoken meals a day <output id="v-tx">4</output></label><input type="range" id="c-tx" min="0" max="8" step="1" value="4"></div>
+      <div class="sl"><label for="c-qa">Coach questions a month <output id="v-qa">20</output></label><input type="range" id="c-qa" min="0" max="60" step="5" value="20"></div>
+      <div class="res">
+        <div><span class="rl">Claude Opus 5.5, the default</span><b id="o-opus">$4.61</b><span class="rs">a month</span></div>
+        <div><span class="rl">Claude Haiku 5.5, the cheaper option</span><b id="o-haiku">$0.12</b><span class="rs">a month</span></div>
+      </div>
+      <p class="brk" id="brk">With Opus 5.5: photos $1.87, typed meals $1.68, weekly summaries $0.09, questions $0.96.</p>
+      <p class="small">Assumes about 2,200 input and 600 output tokens per meal photo, 1,500 and 400 per typed meal, 3,000 and 500 per weekly summary, and 8,000 and 800 per question, thinking included. Prices per million tokens: Opus 5.5 $4 in and $20 out; Haiku 5.5 $0.10 in and $0.50 out. Stage 5 measures the real numbers, and a monthly cap you set (default $5) switches AI off until the month ends.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="limits"><div class="in">
+  <h2>Honest limits, and ideas I'd skip</h2>
+  <div class="lists">
+    <div>
+      <h3>Limits we'll design around</h3>
+      <ul class="ll">
+        <li><b>Apple Health and Health Connect.</b> A web app can't read them. Steps and sleep stay manual, or arrive through Strava and Withings, unless GRIT gets a Capacitor wrapper later. That's free on Android; iPhone needs Apple's developer account at $99 a year.</li>
+        <li><b>Barcodes on iPhone.</b> Safari has no built-in barcode reader, so GRIT ships one (zxing-wasm). It's a little slower to lock on.</li>
+        <li><b>Rest timer with the screen locked.</b> Web apps can't keep timers running in the background. GRIT keeps the screen awake during a workout and, with signal, sends a push when rest ends.</li>
+        <li><b>The free database naps.</b> Supabase Free pauses a project after about a week with no activity. Daily logging keeps it awake; after a long break you wake it with one click, and the phone copy works meanwhile.</li>
+        <li><b>AI portions are guesses.</b> They can be well off, so they're tagged Estimated and shown for you to fix. Saved dishes and weighed portions stay more accurate.</li>
+        <li><b>Health data in the cloud.</b> Row-level security, no analytics, a private photo bucket. The AI gets food words and plate photos only, never your name, weight or body stats. Export or delete everything at any time.</li>
+        <li><b>Two devices offline at once.</b> For the same row, the later edit wins. Sets and meals are always new rows, so they never collide.</li>
+        <li><b>Free tiers change.</b> The limits on this page are from memory and get checked at setup.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Ideas I'd skip</h3>
+      <ul class="ll">
+        <li><b>Streaks, badges, leaderboards.</b> They turn a missed day into failure, and the plan's own risk register names quitting by week 3 as the real danger.</li>
+        <li><b>A social feed.</b> Noise and a privacy cost for a one-person app.</li>
+        <li><b>Letting AI do the calorie maths.</b> Models can make numbers up; the engine is tested. That's rule 13.</li>
+        <li><b>Gross exercise calories, or an activity multiplier on top of logged workouts.</b> Rules 1 and 2 still stand.</li>
+        <li><b>Native apps first.</b> Store fees and two codebases. A wrapper later, only if Health data matters to you.</li>
+        <li><b>Firebase.</b> Offline is built in, but its document model makes trend queries and insert-only targets harder.</li>
+        <li><b>Paid sync engines</b> such as PowerSync or ElectricSQL. Good tools, but overkill for one person on two devices.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="decide"><div class="in">
+  <h2>Your call before I start</h2>
+  <p class="intro">My recommendations are already selected. Change anything, then copy your picks into the chat with "go". Or just say "go" to accept them as they are.</p>
+  <div class="qs" id="qs"></div>
+  <div class="pickbox">
+    <div class="picks">
+      <h3>Your picks</h3>
+      <output id="picktext" aria-live="polite"></output>
+      <div class="pbtns"><button class="copy p" id="copypicks">Copy my picks</button><button class="copy" id="resetpicks">Back to my recommendations</button></div>
+      <p class="pmsg" id="pmsg"></p>
+    </div>
+    <div>
+      <h3>What happens when you say go</h3>
+      <ol class="goes">
+        <li><b>I update the plan in the repo.</b> CLAUDE.md and ARCHITECTURE.md move to online-first, with rules 12 to 14 and the new schema. STATE.md logs the decision.</li>
+        <li><b>Stage 0 starts.</b> Scaffold, Supabase project, sign-in, schema with row-level security, phone copy and outbox, checks, first deploy.</li>
+        <li><b>You set up three accounts when we reach them:</b> Supabase, Vercel and, for AI, an Anthropic API key. I'll walk you through each. Keys go in <code>.env.local</code> and never into git.</li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<footer class="foot"><div class="in">
+  <p>Sample data throughout is a made-up week ending Sunday 6 December 2026. Claude prices are from Anthropic's list as of November 2026. Free-tier limits are from memory and get checked at setup. Every formula and its source lives in <code>docs/EVIDENCE.md</code> in the repo.</p>
+</div></footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const KEY='grit-az-v1';
+const S={dir:'b',scr:'today',off:false,done:2,rest:88,added:false,applied:false,picks:{}};
+let saved={};
+try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){saved={}}
+if(['a','b','c'].includes(saved.dir))S.dir=saved.dir;
+if(['today','train','food','prog','coach'].includes(saved.scr))S.scr=saved.scr;
+if(typeof saved.off==='boolean')S.off=saved.off;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({dir:S.dir,scr:S.scr,off:S.off,picks:S.picks}))}catch(e){}};
+
+/* icons */
+const P={
+ today:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>',
+ train:'<path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/>',
+ food:'<path d="M4 11h16a8 8 0 0 1-16 0ZM12 11V4M9 7h6"/>',
+ prog:'<path d="M4 19V5M4 19h16M7 15l4-5 3 3 5-7"/>',
+ coach:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 10l2 2 4-4"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+ cam:'<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4Z"/><circle cx="12" cy="13.5" r="3.5"/>',
+ scan:'<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 8v8M11 8v8M14 8v8M17 8v8"/>'
+};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
+
+/* sample weigh-ins: 28 days, falling 0.31 kg a week, trend by EWMA with alpha 0.10 */
+const NZ=[.3,-.2,.5,-.4,.1,.6,-.3,.2,-.5,.4,0,-.2,.5,-.6,.3,.1,-.4,.2,.6,-.3,0,-.5,.4,-.1,.3,-.4,.2,-.3];
+const RAW=NZ.map((n,i)=>Math.round((81.9-0.0443*i+n)*10)/10);
+let tw=RAW[0];
+const TR=RAW.map(w=>(tw=tw+0.1*(w-tw)));
+const TNOW=TR[TR.length-1].toFixed(1);
+
+/* building blocks */
+const sh=(t,r)=>`<div class="sh"><h3 class="st">${t}</h3><span class="sd">${r}</span></div>`;
+const TG={m:'Measured',e:'Estimated',o:'Modeled'};
+const tag=k=>`<span class="pt ${k}">${TG[k]}</span>`;
+const bar=(p,c)=>`<div class="bar"><i${c?` class="${c}"`:''} style="width:${p}%"></i></div>`;
+const mac=(n,v,p)=>`<div><div class="mt"><span>${n}</span><span>${v}</span></div>${bar(p)}</div>`;
+const mini=(k,v,u,f)=>`<div class="mini${f?' fl':''}"><div class="k">${k}</div><div class="v">${v}${u?`<small> ${u}</small>`:''}</div></div>`;
+const MINIS=mini('Weight','80.4','kg')+mini('Steps','6,240')+mini('Sleep','6:50','',1);
+const row=(n,s,v,c)=>`<div class="row${c?' '+c:''}"><div class="rn">${n}<s>${s}</s></div><div class="rv">${v}</div></div>`;
+const fi=(t,n,s,v)=>`<div class="fi"><span class="tm">${t}</span><div class="rn">${n}<s>${s}</s></div><span class="rv"><b>${v}</b></span></div>`;
+const ex=(n,s)=>`<div class="ex">${n}<span>${s}</span></div>`;
+const PILL=`<div class="pill">1,840 / 2,340 kcal<span>Protein 128 / 165 g</span></div>`;
+const MEALS=row('Breakfast','Paratha ×2, fried egg ×2','<b>520</b>23 g P')+row('Lunch','Dal and rice, chicken curry','<b>820</b>52 g P')+row('Snack','Protein shake, banana, tea ×2','<b>500</b>53 g P');
+const INP=`<div class="inp"><span class="tx">1 roti, chicken curry, some cucumber salad</span><span class="ics">${ic('mic')}${ic('cam')}${ic('scan')}</span></div>`;
+
+/* screens */
+const today=(d,o)=>{
+ if(d==='a')return sh('Today','Sun 6 Dec')+`<div class="card"><div class="ringrow"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="b" cx="60" cy="60" r="52"/><circle class="f" cx="60" cy="60" r="52"/></svg><div class="rc"><span class="rbig">1,840</span><span class="rsm">of 2,340 kcal</span></div></div><div class="macros">${mac('Protein','128 / 165 g',78)}${mac('Carbs','215 / 262 g',82)}${mac('Fat','52 / 70 g',74)}</div></div></div><div class="minis">${MINIS}</div><div class="card acc"><div class="lab">Next workout</div>${row('Push Day A','Bench, incline, fly, lateral','<b>18:00</b>5 lifts','nb')}<button class="cta" data-go="train">Start workout</button></div><div class="card"><div class="lab">Quick add</div><div class="chips"><button class="chip" data-go="food">+ Food</button><button class="chip">+ Weight</button><button class="chip">Scan</button><button class="chip">Photo</button></div><p class="hint">Week 4 review arrives tonight at 21:00.</p></div>`;
+ if(d==='b')return sh('Today','Sun 6 Dec')+`<div class="card"><div class="lab">Left today</div><div class="huge">500<small> kcal</small></div><p class="sub">of 2,340, with 37 g of protein still to go.</p>${bar(78)}<div class="lg"><span>Protein 128 / 165 g</span><span>78%</span></div><div class="duo"><span>Carbs 215 / 262 g</span><span>Fat 52 / 70 g</span></div></div><div class="card acc">${row('Push Day A','18:00, 5 lifts, about 52 min','','nb')}<button class="cta" data-go="train">Start workout</button></div><div class="minis">${MINIS}</div><div class="card"><div class="lab">Logged today</div>${MEALS}</div><p class="hint c">Tap + to log food, a set, your weight or a photo. Week 4 review arrives at 21:00.</p>`;
+ return PILL+`<div>${fi('07:10','Weight','Trend '+TNOW+' kg','80.4 kg')}${fi('08:30','Breakfast','Paratha ×2, fried egg ×2','520')}${fi('13:15','Lunch','Dal and rice, chicken curry','820')}${fi('16:30','Snack','Protein shake, banana, tea ×2','500')}</div><div class="who">GRIT</div><div class="bub gr">Push Day A at 18:00. Last time you benched 57.5 kg × 8, so today's target is 60 kg × 8.<button class="cta" data-go="train">Start workout</button></div>`;
+};
+
+const parsed=o=>{
+ const R=o?[['Roti','Saved food, 1 × 40 g','<b>119</b>4 g P'],['Chicken curry','My dish, your usual serving','<b>300</b>34 g P'],['Cucumber salad','New food: looked up when you have signal','<b>&hellip;</b>waiting','wait']]
+          :[['Roti','Standard roti, 1 × 40 g','<b>119</b>4 g P'],['Chicken curry','My dish, your usual serving','<b>300</b>34 g P'],['Cucumber salad','"some" read as 120 g','<b>25</b>1 g P']];
+ const done=S.added?`<p class="hint up"><b>Added${o?' 2, with 1 waiting':' all 3'}.</b> Today is now ${o?'2,259':'2,284'} of 2,340 kcal. <button class="why" data-act="undo">Undo</button></p>`
+  :`<p class="hint">Today would become ${o?'2,259':'2,284'} of 2,340 kcal, protein ${o?'166':'167'} of 165 g.</p><div class="btns"><button class="cta" data-act="add">${o?'Add 2 now':'Add all 3'}</button><button class="cta gh">Edit</button></div>`;
+ return `<div class="card"><div class="sh"><div class="lab">${o?'Matched on your phone':'GRIT understood 3 foods'}</div>${tag('e')}</div>${R.map(r=>row(r[0],r[1],r[2],r[3])).join('')}<div class="tot"><span>${o?'419 kcal, 1 waiting':'444 kcal'}</span><span>${o?'38':'39'} g protein</span></div>${done}<p class="hint">${o?'No signal, so no AI. GRIT matched your words against your 214 saved foods and queued the new one.':'AI named the foods and guessed the grams. GRIT’s engine worked out the calories from your food list.'}</p></div>`;
+};
+const food=(d,o)=>{
+ if(d==='a')return sh('Food','500 left')+INP+parsed(o)+`<div class="chips"><button class="chip on">Recents</button><button class="chip">My dishes</button><button class="chip">Favourites</button></div><div class="card">${MEALS}</div>`;
+ if(d==='b')return sh('Log','Dinner, 20:05')+`<div class="seg2"><button class="on">Food</button><button>Set</button><button>Weight</button><button>Water</button></div>`+INP+parsed(o)+`<div class="lab">Recent</div><div class="chips"><button class="chip">Paratha</button><button class="chip">Dal and rice</button><button class="chip">Protein shake</button><button class="chip">Egg</button></div>`;
+ return PILL+`<div class="bub me">1 roti, chicken curry, some cucumber salad</div><div class="who">GRIT</div>`+parsed(o);
+};
+
+const clock=()=>S.rest?Math.floor(S.rest/60)+':'+String(S.rest%60).padStart(2,'0'):'Go';
+const train=(d,o)=>{
+ const set=i=>{const st=i<=S.done?'done':i===S.done+1?'now':'gh';return `<div class="set ${st}"${st==='now'?` role="button" tabindex="0" aria-label="Log set ${i}"`:''}><span class="i">${i}</span><span>60 kg × 8</span><span class="r">RIR ${i===4?1:2}</span><span class="k">✓</span></div>`;};
+ return sh('Push Day A','24:18')+`<div class="card acc"><div class="rest"><span class="t" id="rt">${clock()}</span><div class="m"><div class="lab">Resting, started by itself</div><div class="bar"><i id="rb" style="width:${S.rest/120*100}%"></i></div></div></div></div><div class="card"><div class="sh"><div class="rn">Bench press</div><span class="pt o">e1RM 80.0</span></div><div class="sets">${[1,2,3,4].map(set).join('')}</div><p class="hint">Last time <b>57.5 kg × 8 at RIR 2</b>. Plates per side: <b>15 + 5</b>.</p><p class="hint up">${S.done>=4?'All 4 sets hit, so next time is <b>62.5 kg</b>.':'Hit all 4 sets and next time is <b>62.5 kg</b>.'}</p></div>${ex('Incline dumbbell press','3 × 10, next')}${ex('Cable fly','3 × 12')}${ex('Lateral raise','4 × 15')}${o?`<p class="hint c">No signal. Sets save on the phone and upload when you're back.</p>`:''}<button class="cta gh">Finish workout</button>`;
+};
+
+const chart=()=>{
+ const W=320,H=120,L=6,R=8,T=8,B=8,all=RAW.concat(TR),lo=Math.min(...all)-0.2,hi=Math.max(...all)+0.2;
+ const X=i=>L+i*(W-L-R)/(RAW.length-1),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Trend weight falling over 28 days, with daily weigh-ins scattered around the line">`;
+ [0.25,0.5,0.75].forEach(f=>{const y=(T+f*(H-T-B)).toFixed(1);s+=`<line class="cg" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/>`;});
+ RAW.forEach((w,i)=>{s+=`<circle class="cd" cx="${X(i).toFixed(1)}" cy="${Y(w).toFixed(1)}" r="2"/>`;});
+ s+=`<path class="cl" d="${TR.map((w,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(w).toFixed(1)).join(' ')}"/>`;
+ const li=TR.length-1;
+ return s+`<circle class="cl" cx="${X(li).toFixed(1)}" cy="${Y(TR[li]).toFixed(1)}" r="3.6"/></svg>`;
+};
+const vb=(n,v,lo)=>`<div class="vb${lo?' lo':''}"><span>${n}</span>${bar(v*5)}<b>${v}</b></div>`;
+const prog=(d,o)=>sh('Progress','28 days')+`<div class="seg2"><button class="on">Weight</button><button>Strength</button><button>Volume</button></div><div class="card"><div class="sh"><div class="lab">Trend weight</div>${tag('m')}</div><div class="ch">${chart()}</div><p class="hint"><b>&minus;0.31 kg a week</b>, goal &minus;0.40. A little slow.</p></div><div class="card"><div class="lab">Hard sets per muscle this week</div><div class="vbs">${vb('Chest',14)}${vb('Back',16)}${vb('Legs',11)}${vb('Shoulders',9,1)}${vb('Arms',12)}</div><p class="hint">Range 10&ndash;20. Shoulders are under it.</p></div><div class="card"><div class="sh"><div class="lab">Your real burn</div>${tag('o')}</div>${row('2,690 kcal a day','From 25 logged days. The formula alone said 2,780.','<button class="why">Why?</button>','nb')}</div>${o?'<p class="hint c">No signal. Showing the copy saved at 18:02.</p>':''}`;
+
+const flag=(c,b,t)=>`<div class="flag${c==='g'?' g':''}"><i></i><span><b>${b}</b> ${t}</span></div>`;
+const coach=(d,o)=>sh('Week 4','30 Nov &ndash; 6 Dec')+`<div class="card acc"><div class="lab">One change this week</div><div class="big">Eat 90 kcal a day less</div><p class="hint">2,340 &rarr; <b>2,250 kcal</b>. Protein stays at 165 g.</p>${S.applied?`<p class="hint up"><b>Applied.</b> New target from Monday; the old one stays on record. <button class="why" data-act="unapply">Undo</button></p>`:`<button class="cta" data-act="apply">Apply</button><button class="why">Why this number?</button>`}</div><div class="card"><div class="sh"><div class="lab">In plain words</div><span class="pt ai">Written by AI</span></div><p class="prose">You're losing a little slower than planned: 0.31 kg a week against 0.40. Your logs say you burn about 90 kcal a day less than the formula guessed, so the fix is small, less than one roti. Shoulders got 9 hard sets; one more set of lateral raises on Thursday puts them in range.</p><p class="hint">Written from the numbers on this screen. It can't change them.</p></div><div class="card"><div class="lab">What GRIT noticed</div>${flag('w','Weight trend &minus;0.31 kg a week,','slower than your &minus;0.40 goal.')}${flag('w','Shoulders at 9 sets,','under the 10&ndash;20 range.')}${flag('w','Sleep averaged 6 h 50 m.','Under 7 hours, more of the loss comes from muscle.')}${flag('g','Bench top set up 2.5 kg','on last week.')}</div>${o?'<p class="hint c">No signal. This review downloaded at 21:00; Apply works offline and syncs later.</p>':''}`;
+
+const SCR={today,train,food,prog,coach};
+const TIME={today:'17:05',train:'18:24',food:'20:05',prog:'21:10',coach:'21:12'};
+const TABS={a:['today','train','food','prog','coach'],b:['today','train','+','prog','coach'],c:['today','train','prog','coach']};
+const TL={today:'Today',train:'Train',food:'Food',prog:'Progress',coach:'Coach'};
+const nav=d=>`<nav class="nav" aria-label="App tabs">${d==='c'?`<button class="ask" data-go="food">${ic('mic')}<span>Log or ask anything</span>${ic('cam')}</button>`:''}<div class="tabs">${TABS[d].map(t=>t==='+'?`<button class="fab" data-go="food" aria-label="Log something">${ic('plus')}</button>`:`<button class="tab${S.scr===t?' on':''}" data-go="${t}">${ic(t)}${TL[t]}</button>`).join('')}</div></nav>`;
+
+const NOTE={
+ today:{a:'Rings for calories and protein, and every number on one screen.',b:'One big number: what is left today. Details are one tap away.',c:'Your day as a feed. The bar at the bottom logs anything.',x:['The chip in the status bar says Synced, or how many logs are waiting for signal.','Calories and protein lead. Carbs and fat are what is left over, so they stay quieter.','The review time is on screen, so there is no reason to fiddle with targets in between.']},
+ train:{x:['It works the same with no signal: each set saves on the phone first, then uploads.','Tap the highlighted set to log it. The rest timer restarts by itself.','New: next session’s weight comes from your sets and RIR, by a fixed rule.']},
+ food:{a:'The Food tab: type, talk, snap or scan at the top, recents below.',b:'The + button opens this sheet from any screen.',c:'Type or talk as if texting a friend; GRIT replies with entries to confirm.',x:['AI names the foods and guesses grams. The engine does the maths, and nothing saves until you tap Add.','Each guess shows its reason, like “some” read as 120 g, so a wrong one is quick to fix.','Switch to No signal: GRIT matches your saved foods instead and queues the new one.']},
+ prog:{x:['Dots are weigh-ins. The line is the trend every decision uses.','Real burn is tagged Modeled: it is arithmetic, not a measurement.','The same charts open on your laptop, bigger, from the same cloud data.']},
+ coach:{x:['At most one change every 14 days, capped at 10%, never below your floors.','The plain-words part is written by AI from these numbers, and it cannot change them.','Apply adds a new dated target row. The old one stays on record.']}
+};
+
+const app=$('#app'),scr=$('#scr'),navw=$('#navw');
+function render(){
+ app.dataset.dir=S.dir;
+ app.dataset.off=S.off?'1':'0';
+ $('#clock').textContent=TIME[S.scr];
+ $('#sync').textContent=S.off?'Offline, 3 queued':'Synced';
+ scr.innerHTML=SCR[S.scr](S.dir,S.off);
+ navw.innerHTML=nav(S.dir);
+ $$('.opt').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dir===S.dir)));
+ $$('#scrSeg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.scr)));
+ $$('.sig button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.off==='1')===S.off)));
+ const n=NOTE[S.scr];
+ $('#notes').innerHTML=[n[S.dir]].concat(n.x).filter(Boolean).map(t=>`<li>${t}</li>`).join('');
+ $('#flow').classList.toggle('off',S.off);
+ save();
+}
+function go(s){if(!SCR[s])return;S.scr=s;render();scr.scrollTop=0;}
+function logSet(){if(S.done>=4)return;S.done++;S.rest=120;render();const nx=$('.set.now',app);if(nx)nx.focus();}
+app.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');
+ if(g){go(g.dataset.go);return;}
+ const a=e.target.closest('[data-act]');
+ if(a){const k=a.dataset.act;if(k==='add')S.added=true;if(k==='undo')S.added=false;if(k==='apply')S.applied=true;if(k==='unapply')S.applied=false;render();return;}
+ if(e.target.closest('.set.now'))logSet();
+});
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.set.now')){e.preventDefault();logSet();}});
+$$('.opt').forEach(b=>b.addEventListener('click',()=>{S.dir=b.dataset.dir;render();}));
+$$('#scrSeg button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.s)));
+$$('.sig button').forEach(b=>b.addEventListener('click',()=>{S.off=b.dataset.off==='1';render();}));
+setInterval(()=>{
+ if(S.scr!=='train'||S.rest<=0)return;
+ S.rest--;
+ const t=$('#rt'),b=$('#rb');
+ if(t)t.textContent=clock();
+ if(b)b.style.width=(S.rest/120*100)+'%';
+},1000);
+
+/* A to Z */
+const AZ=[
+ ['A','Adaptive burn','Learns what you really burn from your weight trend and food logs. Switches on after about 21 days.','plan','off',6],
+ ['B','Barcode scan','Point the camera at a packet and Open Food Facts fills in the label. Scans with no signal wait in a queue.','plan','on',4],
+ ['C','Coach','A weekly review with one change, explained in plain words by AI. Ask about your own data too, like "why has my bench stalled?"','new','on',7],
+ ['D','Data you own','Nightly backup, one-tap JSON or CSV export, import, and delete everything.','re','off',8],
+ ['E','Exercise library','800+ exercises with pictures from free-exercise-db, plus your own. Cached for the gym.','plan','off',2],
+ ['F','Food photo','Snap the plate. AI lists what it sees with guessed grams; you fix and confirm.','new','on',5],
+ ['G','Goals and targets','Cut, maintain or gain at a set rate. Each target is a dated row with its reason.','plan','off',1],
+ ['H','Health floors','Calorie, protein and fat floors GRIT won’t cross. Very low intake gets a referral note, not praise.','plan','off',1],
+ ['I','Integrations','Strava for cardio, Withings for scale weight. Apple Health and Health Connect need a native wrapper.','new','on',9],
+ ['J','Journal check-in','Sleep, energy, soreness and a note, one row a day. Feeds the coach and deload hints.','plan','off',3],
+ ['K','Kitchen: my dishes','Build “mum’s dal” once from its ingredients; it’s a two-tap entry forever.','plan','off',4],
+ ['L','Lift logger','Last session prefilled, rest timer starts itself, plates per side, RIR on every set.','plan','off',2],
+ ['M','Macros','Protein first, then the fat floor; carbs fill the rest.','plan','off',1],
+ ['N','Natural-language logging','Type or say “1 roti, chicken curry, some salad” and get entries. With no signal it matches your saved foods.','new','off',5],
+ ['O','Offline copy','Everything you’ve saved stays on the phone. Logs made at zero signal upload by themselves.','re','off',0],
+ ['P','Progress','Trend weight, estimated 1RM per lift, sets per muscle, private progress photos.','plan','off',3],
+ ['Q','Quick add','Bare calories and protein in two taps.','plan','off',4],
+ ['R','Reminders','Morning weigh-in, review ready, backup check. Opt-in push, never guilt.','new','on',7],
+ ['S','Sync and sign-in','One account with sign-ups off. Phone and laptop show the same data within seconds.','new','on',0],
+ ['T','Trend weight','A smoothed line that ignores salt-and-water swings. Decisions use it, never one weigh-in.','plan','off',3],
+ ['U','Units and dates','Kilograms or pounds, centimetres or inches. Local dates, so an 11 pm meal never lands on tomorrow.','plan','off',1],
+ ['V','Volume per muscle','Hard sets per muscle per week against the 10–20 range.','plan','off',3],
+ ['W','Workout builder','Give it your equipment and days a week; it builds a starter routine, raises targets when you beat them, and suggests a lighter week when you stall.','new','off',2],
+ ['X','eXplain any number','Tap a figure to see its formula, inputs, provenance and the study behind it.','plan','off',1],
+ ['Y','Year in review','Monthly and yearly recap cards you can save as an image.','new','off',9],
+ ['Z','Zero guilt','No streaks, no badges, no red missed-day screens. Missing a day breaks nothing.','plan','off','all']
+];
+const KIND={new:'New idea',plan:'In the plan',re:'Re-scoped'};
+const FL=[['all','All'],['new','New ideas'],['on','Needs signal'],['off','Works offline']];
+const fit=(r,f)=>f==='all'||(f==='new'&&r[3]==='new')||(f==='on'&&r[4]==='on')||(f==='off'&&r[4]==='off');
+let azf='all';
+function renderAZ(){
+ $('#filt').innerHTML=FL.map(([k,t])=>`<button data-f="${k}" aria-pressed="${azf===k}">${t} ${AZ.filter(r=>fit(r,k)).length}</button>`).join('');
+ $('#az').innerHTML=AZ.filter(r=>fit(r,azf)).map(r=>`<li class="${r[3]}"><span class="L">${r[0]}</span><h3>${r[1]}</h3><p>${r[2]}</p><p class="tgs"><span class="tg k">${KIND[r[3]]}</span><span class="tg">${r[4]==='on'?'Needs signal':'Works offline'}</span><span class="tg">${r[5]==='all'?'Every stage':'Stage '+r[5]}</span></p></li>`).join('');
+}
+$('#filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;azf=b.dataset.f;renderAZ();});
+
+/* cost */
+const PR={opus:[4,20],haiku:[0.1,0.5]};
+const TOK={ph:[2200,600],tx:[1500,400],wk:[3000,500],qa:[8000,800]};
+const one=(m,k)=>(TOK[k][0]*PR[m][0]+TOK[k][1]*PR[m][1])/1e6;
+function parts(m){const ph=+$('#c-ph').value,tx=+$('#c-tx').value,qa=+$('#c-qa').value;return [ph*30*one(m,'ph'),tx*30*one(m,'tx'),4.3*one(m,'wk'),qa*one(m,'qa')];}
+const usd=v=>'$'+v.toFixed(2);
+function renderCost(){
+ $('#v-ph').textContent=$('#c-ph').value;
+ $('#v-tx').textContent=$('#c-tx').value;
+ $('#v-qa').textContent=$('#c-qa').value;
+ const po=parts('opus'),ph=parts('haiku'),sum=a=>a.reduce((x,y)=>x+y,0);
+ $('#o-opus').textContent=usd(sum(po));
+ $('#o-haiku').textContent=usd(sum(ph));
+ $('#brk').textContent=`With Opus 5.5: photos ${usd(po[0])}, typed meals ${usd(po[1])}, weekly summaries ${usd(po[2])}, questions ${usd(po[3])}.`;
+}
+['#c-ph','#c-tx','#c-qa'].forEach(id=>$(id).addEventListener('input',renderCost));
+
+/* decisions */
+const QS=[
+ {id:'look',t:'Which look?',o:['A, Logbook','B, One button','C, Ask GRIT'],d:['B, One button'],tip:{'B, One button':'my pick'}},
+ {id:'cloud',t:'Where should the cloud part live?',o:['Supabase','Firebase','Not sure yet'],d:['Supabase'],tip:{'Supabase':'my pick'}},
+ {id:'ai',t:'AI in the first version?',o:['Yes, Claude Opus 5.5','Yes, Claude Haiku 5.5','Not yet'],d:['Yes, Claude Opus 5.5'],tip:{'Yes, Claude Opus 5.5':'default','Yes, Claude Haiku 5.5':'cheaper'}},
+ {id:'auth',t:'How do you want to sign in?',o:['Google','Email link','Both'],d:['Google'],tip:{'Google':'my pick'}},
+ {id:'gear',t:'What does your gym have?',o:['Full rack','Machines','Dumbbells','Cables'],d:[],multi:true},
+ {id:'days',t:'Days a week you can train?',o:['2','3','4','5','6'],d:[]}
+];
+const PL={look:'Look',cloud:'Cloud',ai:'AI',auth:'Sign-in',gear:'Gym has',days:'Training days'};
+const sp=saved.picks&&typeof saved.picks==='object'?saved.picks:{};
+QS.forEach(q=>{const v=sp[q.id];S.picks[q.id]=Array.isArray(v)?v.filter(x=>q.o.includes(x)):q.d.slice();});
+function renderPicks(){
+ $('#picktext').textContent=['GRIT picks'].concat(QS.map(q=>{const v=S.picks[q.id];return PL[q.id]+': '+(v.length?(q.id==='days'?v[0]+' a week':v.join(', ')):'not answered yet');})).join('\n');
+ save();
+}
+function renderQs(){
+ $('#qs').innerHTML=QS.map(q=>`<div class="q"><h3>${q.t}</h3><div class="ch" role="group" aria-label="${q.t}">${q.o.map(o=>`<button data-q="${q.id}" data-v="${o}" aria-pressed="${S.picks[q.id].includes(o)}">${o}${q.tip&&q.tip[o]?`<small>${q.tip[o]}</small>`:''}</button>`).join('')}</div></div>`).join('');
+ renderPicks();
+}
+$('#qs').addEventListener('click',e=>{
+ const b=e.target.closest('[data-q]');if(!b)return;
+ const q=QS.find(x=>x.id===b.dataset.q),v=b.dataset.v,cur=S.picks[q.id];
+ if(q.multi)S.picks[q.id]=cur.includes(v)?cur.filter(x=>x!==v):cur.concat(v);
+ else S.picks[q.id]=cur.includes(v)?[]:[v];
+ renderQs();
+});
+$('#resetpicks').addEventListener('click',()=>{QS.forEach(q=>{S.picks[q.id]=q.d.slice();});renderQs();$('#pmsg').textContent='Back to my recommendations.';});
+function selectNode(el){try{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}}
+function copyFrom(el,ok,msgEl){
+ const t=el.textContent;
+ const fail=()=>{selectNode(el);if(msgEl)msgEl.textContent='Copying was blocked here. The text is selected: press Ctrl+C, or long-press and copy.';};
+ try{navigator.clipboard.writeText(t).then(()=>{if(msgEl)msgEl.textContent=ok;}).catch(fail);}catch(e){fail();}
+}
+$('#copypicks').addEventListener('click',()=>copyFrom($('#picktext'),'Copied. Paste it into the chat with "go".',$('#pmsg')));
+$('#copytree').addEventListener('click',e=>{const b=e.currentTarget;copyFrom($('#tree'),'',null);b.textContent='Copied';setTimeout(()=>{b.textContent='Copy';},1600);});
+
+render();
+renderAZ();
+renderCost();
+renderQs();
+}
+</script>
+</body>
+</html>
