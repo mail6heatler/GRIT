@@ -7,9 +7,28 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.3.5 pushed (2026-12-10).** 0.3.0 was the look-and-goals release (dumbbell icon, recomp,
+**0.3.5 released (2026-12-10), APK on the releases page.** 0.3.0 was the look-and-goals release (dumbbell icon, recomp,
 pace, target weight, Hall forecast); 0.3.1–0.3.4 are update-box and layout fixes on top;
 0.3.5 adds the launch screen and the light/dark switch.
+
+**Two traps found releasing 0.3.5, both now fixed in CI and the mirror.**
+1. *A failed asset upload leaves a draft release.* `gh release create` makes the release a
+   draft, uploads, then publishes. 0.3.5's upload dropped, so gh exited 1 and left a draft:
+   no tag, invisible on the releases page, but `gh release view` finds it. The next run
+   therefore decided the version was already out, skipped everything in 7 seconds and went
+   **green while publishing nothing**. CI now asks `--json isDraft`, deletes a draft and
+   builds anyway, and retries publishing three times.
+2. *The mirror served a stale answer.* `/api/release` had `stale-while-revalidate=86400`,
+   so Vercel's edge kept saying "latest is 0.3.4" (`X-Vercel-Cache: HIT, Age: 248`) long
+   after 0.3.5 was out, and every phone believed it. Now 120s fresh / 60s stale. **A cache
+   meant to protect GitHub's allowance must never hide a release that is already out.**
+   Force a website deploy without a release with `[deploy]` in the commit message; that
+   also clears the edge cache.
+
+Also: **GitHub serves Actions logs only to signed-in users.** With no `gh` on this PC, the
+only readable signal from outside is the run page's annotations, so CI steps that can fail
+should echo `::error::` with the reason. Run pages and `releases.atom` on github.com are
+not under the API's 60/hour cap; `api.github.com` is, and that cap is shared with the phone.
 
 **Launch screen + theme (0.3.5).** Opening GRIT flipped from Android's teal start screen to
 a near-white page with a small logo, then the app — that flip was the reported "glitch".
