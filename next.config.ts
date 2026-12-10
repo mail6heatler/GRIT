@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_APP_VERSION: version,
     NEXT_PUBLIC_COMMIT: sha ? sha.slice(0, 7) : "this PC",
     NEXT_PUBLIC_VERCEL_ENV: process.env.VERCEL_ENV ?? "development",
+    // Set by Vercel at build time: the project's production domain.
+    NEXT_PUBLIC_PRODUCTION_HOST: process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "",
   },
 };
 

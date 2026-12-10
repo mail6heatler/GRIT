@@ -2,6 +2,7 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
+import { isSandbox } from "@/lib/mode";
 import { readLatestWeighIn, readProfile } from "@/lib/repo";
 import { useUi } from "@/lib/store";
 import { IconFood, IconProgress, IconWorkout } from "./icons";
@@ -31,6 +32,7 @@ export default function App() {
   if (!mounted) return <Splash />;
   return (
     <>
+      <TestCopyStrip />
       <Main />
       <Toast />
       {/* Mounted once for the whole app, so the service worker registers once. */}
@@ -76,6 +78,16 @@ function Main() {
       {sheet?.kind === "weighin" && <WeighInSheet date={sheet.date} />}
       {sheet?.kind === "steps" && <StepsSheet />}
       {overlay === "settings" && <Settings profile={profile} />}
+    </div>
+  );
+}
+
+/** On a test link opened directly (not inside /preview), say so, so no real data goes in. */
+function TestCopyStrip() {
+  if (!isSandbox() || window.self !== window.top) return null;
+  return (
+    <div className="bg-tur-soft px-3 py-1.5 text-center text-[13px] font-bold text-tur-ink md:pl-24">
+      Test copy, not your real GRIT. What you type stays on this screen.
     </div>
   );
 }

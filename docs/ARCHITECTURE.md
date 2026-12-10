@@ -125,9 +125,9 @@ server route (`/api/usda/search`), never the client bundle. Saved dishes ("ma's 
 | Where | What runs | Data |
 |---|---|---|
 | `/preview` (any deploy) | The app in a phone frame: size, light/dark, no-internet switch, go-to-tab, sample data, start fresh | Sandbox: browser DB `grit-sandbox`, never syncs |
-| Deployment URL (every push to `main`) | The test link. Built as production but **not** on the production domain (auto-assign off) | `/preview` and `?sandbox=1` are sandbox. Sign-in cannot work here: the GitHub callback only allows the production domain |
+| Deployment URL + `grit-git-main-muzan-vercel.vercel.app` (every push to `main`) | The test link. Built as production but **not** on the production domain (auto-assign off) | Sandbox on every host except `VERCEL_PROJECT_PRODUCTION_URL` (`mode.ts → sandboxFor`), with a "Test copy" strip |
 | Vercel preview (other branches) | `VERCEL_ENV=preview` forces sandbox everywhere | Sandbox only |
-| Production domain | The real app on the phone and PC | Real Dexie + Neon |
+| Production domain `grit-pink.vercel.app` | The real app on the phone and PC | Real Dexie + Neon |
 
 Release = promote the tested deployment (`request_promote`, or Vercel dashboard →
 Deployments → Promote) when the user says "release". Instant rollback undoes a bad one.
