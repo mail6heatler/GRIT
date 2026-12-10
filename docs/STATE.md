@@ -27,7 +27,23 @@ Today / Workout / Food / Weight / Progress, teal + turmeric, light and dark. `ui
 
 ## Next action
 
-**The simple plan is decided and published (2026-12-10); waiting for "go".** The user found the
+**User said "we will build it" (2026-12-10) with two must-haves; Claude proposed the how:**
+
+1. **Virtual phone preview** to inspect every build: a `/preview` page showing the app in an
+   Android-size frame (size switch, light/dark, "no internet" switch, sample-data fill, reset);
+   a Vercel preview link per change; Claude screenshots each screen before showing the user.
+   Step 6 APK is tested on the real phone, not an emulator.
+2. **Update notice on the installed app:** service worker checks on open + hourly, then shows
+   "Update ready / What's new" with a tap-to-update button. It never reloads by itself mid-set. Version
+   + What's new list in Settings, Vercel instant rollback. Step 6 Android shell loads the live web app,
+   so most updates arrive the same way; native changes ship as a GitHub Release APK with an in-app
+   "Download" prompt (Android always asks once to install). Signing key in a GitHub secret + a backup copy.
+   Proposed flow: test link first, the user says "release", then it reaches the phone.
+
+**Waiting on:** the user's "go", plus a Supabase account connected via claude.ai Connectors (Vercel is
+already connected: Hobby plan, GitHub login). Node.js must be installed on this PC first (winget).
+
+**The simple plan is decided and published (2026-12-10).** The user found the
 earlier plan too complicated and asked for a straight, plain app. What they chose:
 
 - **Android phone.** English UI, food names in Bangla and English. PC runs the same app in Chrome.
@@ -54,7 +70,8 @@ user's phone first). Every step: phone layout first, then PC.
 
 ## Blocked on the user
 
-Only the go. Gym equipment and training days are now questions on the in-app Setup screen.
+The go, and a Supabase account connected in claude.ai Connectors. Gym equipment and training days
+are now questions on the in-app Setup screen.
 
 ## Decision log
 
