@@ -7,7 +7,8 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**Step 1 built (2026-12-10).** Setup, Today, weigh-ins, typed steps, GitHub sign-in, cloud
+**Step 1 built and pushed (2026-12-10). Not yet on Vercel: waiting for the user to approve
+the Vercel connector's team access.** Setup, Today, weigh-ins, typed steps, GitHub sign-in, cloud
 copy (Neon), phone preview, update bar, CI. Checked in the phone preview: every screen in
 light and dark, small and big phone, PC layout, the taps (weigh-in, steps, Why, Setup
 validation), offline reload, and the full update flow (bar → Update → new version, data kept).
@@ -17,8 +18,12 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Next action
 
-1. **Vercel project** linked to the repo: production branch `release`, `main` = test links.
-   Env: `AUTH_SECRET`, `ALLOWED_GITHUB_LOGIN=mail6heatler`.
+1. **Vercel project** linked to the repo (team `team_amXYVyLcdjQNwueNkh3NBxmO`, slug
+   `muzan-vercel`). The connector first needs the user to approve team access
+   (`authorize_team_access` gives a 10-minute link). Then: `create_git_project`,
+   `update_project` with `autoAssignCustomDomains: false` (release = promote) and
+   `ssoProtection: null` (test links open on the phone without a Vercel login; sandbox only).
+   Env (Production): `AUTH_SECRET` (random, sensitive), `ALLOWED_GITHUB_LOGIN=mail6heatler`.
 2. **The user does two things by hand** (secrets never go through chat):
    - Vercel → Storage → Create Database → Neon → Free → connect to the GRIT project
      (Production). Stop if it asks for a card. This sets `DATABASE_URL`.
@@ -26,7 +31,7 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
      callback = `<production URL>/api/auth/callback`. Paste Client ID and a new Client
      Secret into Vercel env `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` (Production).
    Then redeploy production and test sign-in + sync on phone and PC.
-3. When the user says **"release"**: `git push origin main:release`.
+3. When the user says **"release"**: promote the tested deployment to production.
 4. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
 
 ## Blocked on the user
@@ -44,6 +49,8 @@ answers (stuck on the splash): drive Edge over the DevTools protocol with real w
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
 
+- `2026-12-10` **Release = promote**, not a `release` branch: the Vercel connector cannot change the
+  production branch, but it can turn off production-domain auto-assign. Same "test first" flow.
 - `2026-12-10` **Step 1 built.** Goal re-aims when the 14-day step average moves ≥ 1,500 steps
   (`targets.basisSteps`, EVIDENCE §3.5); NEAT baseline fractions + default steps recorded as a
   GRIT choice (§2.2). CLAUDE.md + ARCHITECTURE rewritten for Vercel + Neon and six steps.

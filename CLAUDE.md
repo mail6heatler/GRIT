@@ -10,7 +10,7 @@ The plan the user chose: https://claude.ai/artifact/AycbaRGSwX486X5GLBSWqB (`art
 - **PC version = the same app**, not a second codebase: wide layouts at desktop breakpoints, installable from Edge/Chrome. The phone stays the main target; every screen ships phone layout first.
 - **Dexie 4 (IndexedDB) is the phone's working copy**: every screen reads it, every write lands there first and goes in an outbox. **Neon Postgres** (free, created from Vercel's Storage tab) is the cloud copy. Sync is last-write-wins by `updatedAt` (ARCHITECTURE §3).
 - Sign-in is GitHub login written in `src/server/` (no auth library). Only `ALLOWED_GITHUB_LOGIN` gets in.
-- **Test first, then release.** Every push to `main` makes a Vercel test link that runs in sandbox mode (own browser database, never syncs). The phone app updates only when the user says "release" and `main` is pushed to the `release` branch. Updates reach the installed app as an "Update ready" bar; it never reloads by itself.
+- **Test first, then release.** Every push to `main` builds a Vercel deployment with its own test link; its `/preview` page runs in sandbox mode (own browser database, never syncs). Auto-assign of the production domain is off, so the phone app changes only when the user says "release" and that tested deployment is promoted. Updates reach the installed app as an "Update ready" bar; it never reloads by itself.
 - **$0 rule:** stop and ask if any step wants a card or a paid plan.
 - Food: Bangladesh food table bundled offline, then Open Food Facts + USDA online, through a three-tier cache (ARCHITECTURE §5).
 - Charts Recharts · dates date-fns · tests Vitest · ephemeral UI state Zustand.

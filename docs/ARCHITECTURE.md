@@ -20,7 +20,7 @@ Science and formulas live in `docs/EVIDENCE.md`; this file is how they get imple
 | Charts | Recharts | From Step 4 |
 | Dates | date-fns | §4.3 |
 | Tests | Vitest + GitHub Actions CI | Engine tested against textbook values; CI runs typecheck, lint, test, build |
-| Hosting | Vercel Hobby | Test links per push, production from the `release` branch |
+| Hosting | Vercel Hobby | A deployment + test link per push; production changes only by promotion (§6) |
 | Android | Capacitor shell (Step 6) | Loads the live web app; Health Connect steps; APK from GitHub Actions, no Play Store |
 
 **Non-goals:** no multi-user, no analytics, no telemetry, no paid API, no AI.
@@ -125,11 +125,14 @@ server route (`/api/usda/search`), never the client bundle. Saved dishes ("ma's 
 | Where | What runs | Data |
 |---|---|---|
 | `/preview` (any deploy) | The app in a phone frame: size, light/dark, no-internet switch, go-to-tab, sample data, start fresh | Sandbox: browser DB `grit-sandbox`, never syncs |
-| Vercel preview (every push to `main`) | Test link; `VERCEL_ENV=preview` forces sandbox | Sandbox only |
-| Vercel production (`release` branch) | The real app on the phone and PC | Real Dexie + Neon |
+| Deployment URL (every push to `main`) | The test link. Built as production but **not** on the production domain (auto-assign off) | `/preview` and `?sandbox=1` are sandbox. Sign-in cannot work here: the GitHub callback only allows the production domain |
+| Vercel preview (other branches) | `VERCEL_ENV=preview` forces sandbox everywhere | Sandbox only |
+| Production domain | The real app on the phone and PC | Real Dexie + Neon |
 
-Release = `git push origin main:release` when the user says "release". Vercel's instant
-rollback undoes a bad release.
+Release = promote the tested deployment (`request_promote`, or Vercel dashboard →
+Deployments → Promote) when the user says "release". Instant rollback undoes a bad one.
+If Hobby ever refuses staged deployments, fall back to production branch `release` and
+`git push origin main:release`.
 
 **Update bar** (`UpdateBar.tsx`): the app registers the service worker itself
 (`skipWaiting: false`). Checks run on open, on visibility and hourly. When a new worker
