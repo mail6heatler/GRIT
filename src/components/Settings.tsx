@@ -2,6 +2,7 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { formatDistanceToNow } from "date-fns";
+import { useEffect, useState } from "react";
 import { isNativeApp } from "@/lib/api";
 import { CHANGELOG } from "@/lib/changelog";
 import type { Profile } from "@/lib/db";
@@ -10,7 +11,7 @@ import { startNativeSignIn } from "@/lib/nativeAuth";
 import { readLatestTarget } from "@/lib/repo";
 import { useUi } from "@/lib/store";
 import { syncNow } from "@/lib/sync";
-import { requestUpdateCheck } from "./AppUpdate";
+import { lastUpdateCheck, onUpdateChecked, requestUpdateCheck } from "./AppUpdate";
 import { NotesList } from "./ReleaseNotes";
 import { signOut } from "./useAppEffects";
 import { IconBack, IconCloud } from "./icons";
@@ -23,6 +24,13 @@ export default function Settings({ profile }: { profile: Profile }) {
   const offline = !online;
   const sandbox = isSandbox();
   const native = isNativeApp();
+  const [checkedAt, setCheckedAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (!native) return;
+    const read = () => setCheckedAt(lastUpdateCheck());
+    read();
+    return onUpdateChecked(read);
+  }, [native]);
 
   return (
     <div className="rise fixed inset-0 z-30 overflow-y-auto bg-bg">
@@ -111,6 +119,9 @@ export default function Settings({ profile }: { profile: Profile }) {
               <p className="text-[13px] text-mute">
                 {native ? "Android app" : "Website"} · build {COMMIT}
               </p>
+              {native && checkedAt && (
+                <p className="text-[13px] text-mute">Looked for updates {formatDistanceToNow(checkedAt, { addSuffix: true })}</p>
+              )}
             </div>
             {native && !sandbox && (
               <Button kind="ghost" onClick={() => requestUpdateCheck()} disabled={offline}>

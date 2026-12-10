@@ -11,10 +11,24 @@ const LATER_KEY = "grit:updateLater";
 const CHECK_EVERY = 6 * 60 * 60 * 1000;
 const RECHECK_ON_OPEN_AFTER = 60 * 60 * 1000;
 const CHECK_EVENT = "grit:check-update";
+const CHECKED_KEY = "grit:updateCheckedAt";
+const CHECKED_EVENT = "grit:update-checked";
 
 /** Settings → "Check for updates". */
 export function requestUpdateCheck() {
   window.dispatchEvent(new Event(CHECK_EVENT));
+}
+
+/** When GRIT last reached GitHub to look for an update (epoch ms), or null. */
+export function lastUpdateCheck(): number | null {
+  const v = Number(localStorage.getItem(CHECKED_KEY));
+  return Number.isFinite(v) && v > 0 ? v : null;
+}
+
+/** Calls `onChange` after each successful check. Returns the unsubscribe. */
+export function onUpdateChecked(onChange: () => void): () => void {
+  window.addEventListener(CHECKED_EVENT, onChange);
+  return () => window.removeEventListener(CHECKED_EVENT, onChange);
 }
 
 type Stage =
@@ -51,7 +65,15 @@ export default function AppUpdate() {
       return;
     }
     lastCheck.current = Date.now();
-    const update = await findUpdate(APP_VERSION).catch(() => null);
+    let update: AvailableUpdate | null;
+    try {
+      update = await findUpdate(APP_VERSION);
+    } catch {
+      if (manual) useUi.getState().setNote("Could not reach GitHub. Try again in a minute.");
+      return;
+    }
+    localStorage.setItem(CHECKED_KEY, String(Date.now()));
+    window.dispatchEvent(new Event(CHECKED_EVENT));
     if (update && (manual || !snoozed(update.version))) setStage({ kind: "ready", update });
     else if (manual) useUi.getState().setNote(`GRIT ${APP_VERSION} is the newest version.`);
   }, []);

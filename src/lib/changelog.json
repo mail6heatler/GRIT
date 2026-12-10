@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.2.1",
+    "date": "2026-12-10",
+    "new": [
+      "Settings shows when GRIT last looked for an update."
+    ],
+    "fixed": [
+      "\"Check for updates\" no longer says you have the newest version when GitHub could not be reached."
+    ]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-10",
     "new": [
@@ -12,8 +22,12 @@
       "Steps: Today guesses from your own two-week average, not a fixed 5,000.",
       "Your daily goal follows your usual steps once they change by 1,500 or more."
     ],
-    "removed": ["The phone preview page."],
-    "fixed": ["The update bar started twice after finishing Setup."]
+    "removed": [
+      "The phone preview page."
+    ],
+    "fixed": [
+      "The update bar started twice after finishing Setup."
+    ]
   },
   {
     "version": "0.1.0",

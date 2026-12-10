@@ -36,13 +36,14 @@ interface GhRelease {
   assets?: { name: string; browser_download_url: string; size: number }[];
 }
 
-/** null when up to date, offline, or GitHub is unreachable. */
+/** null when up to date. Throws when GitHub cannot be reached or refuses (e.g. rate limit). */
 export async function findUpdate(current: string): Promise<AvailableUpdate | null> {
   const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
     headers: { accept: "application/vnd.github+json" },
     cache: "no-store",
   });
-  if (!r.ok) return null;
+  if (r.status === 404) return null; // no release yet
+  if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
   const rel = (await r.json()) as GhRelease;
   const version = (rel.tag_name ?? "").replace(/^v/, "");
   if (rel.draft || rel.prerelease || !isNewer(version, current)) return null;
