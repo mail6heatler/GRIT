@@ -30,11 +30,15 @@ export default function TabBar() {
               type="button"
               onClick={() => setTab(id)}
               aria-current={tab === id ? "page" : undefined}
-              className={`flex h-full w-full flex-col items-center justify-center gap-0.5 text-[13px] font-semibold md:h-16 ${
+              className={`flex h-full w-full flex-col items-center justify-center gap-0.5 text-[13px] font-semibold transition-colors md:h-16 ${
                 tab === id ? "text-brand-ink" : "text-mute"
               }`}
             >
-              <Icon className="size-[22px]" strokeWidth={tab === id ? 2.2 : 1.8} />
+              {/* The chosen icon lifts and grows a little: the only moving part of the bar. */}
+              <Icon
+                className={`size-[22px] transition-transform duration-200 ${tab === id ? "-translate-y-px scale-110" : "scale-100"}`}
+                strokeWidth={tab === id ? 2.2 : 1.8}
+              />
               {label}
             </button>
           </li>

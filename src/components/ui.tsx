@@ -18,7 +18,11 @@ export const n0 = (v: number) => Math.round(v).toLocaleString("en-US");
 export function Card({ children, className = "", onClick }: { children: ReactNode; className?: string; onClick?: () => void }) {
   const cls = `rounded-2xl bg-card p-3.5 ${className}`;
   return onClick ? (
-    <button type="button" onClick={onClick} className={`${cls} block w-full text-left active:opacity-80`}>
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${cls} block w-full text-left transition-transform duration-100 active:scale-[0.985] active:opacity-80`}
+    >
       {children}
     </button>
   ) : (
@@ -52,7 +56,7 @@ export function Button({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`min-h-11 rounded-xl px-4 font-bold active:opacity-80 disabled:opacity-40 ${k} ${className}`}
+      className={`min-h-11 rounded-xl px-4 font-bold transition-transform duration-100 active:scale-[0.96] active:opacity-80 disabled:opacity-40 ${k} ${className}`}
     >
       {children}
     </button>
@@ -65,7 +69,7 @@ export function Chip({ on, children, onClick }: { on: boolean; children: ReactNo
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`min-h-9 rounded-full border px-3.5 text-[15px] font-semibold ${
+      className={`min-h-9 rounded-full border px-3.5 text-[15px] font-semibold transition-transform duration-100 active:scale-[0.94] ${
         on ? "border-brand bg-brand text-white" : "border-line bg-card text-ink"
       }`}
     >
@@ -109,9 +113,15 @@ export function Ring({ value, max, size = 124, stroke = 11, children }: { value:
 
 export function Bar({ value, max }: { value: number; max: number }) {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
+  // Starts empty and fills, in step with the ring beside it, instead of appearing done.
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    const t = requestAnimationFrame(() => setShown(pct));
+    return () => cancelAnimationFrame(t);
+  }, [pct]);
   return (
     <div className="mt-1.5 h-1.5 overflow-hidden rounded bg-line">
-      <div className="h-full rounded bg-brand transition-[width] duration-700" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded bg-brand transition-[width] duration-700" style={{ width: `${shown}%` }} />
     </div>
   );
 }

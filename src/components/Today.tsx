@@ -11,11 +11,12 @@ import {
   neatBaseline,
   stepsKcal,
 } from "@/lib/engine";
-import { longDate, relativeDay, todayLocal } from "@/lib/dates";
+import { firstName, greeting, longDate, relativeDay, todayLocal } from "@/lib/dates";
 import type { Profile } from "@/lib/db";
 import { readDay, readLatestTarget, readLatestWeighIn, readTypicalSteps } from "@/lib/repo";
 import { useUi } from "@/lib/store";
 import { IconWifiOff } from "./icons";
+import { Logo } from "./Logo";
 import { Avatar } from "./Setup";
 import { Bar, Button, Card, fmt, n0, Ring } from "./ui";
 
@@ -37,6 +38,9 @@ export default function Today({ profile }: { profile: Profile }) {
   const usual = useLiveQuery(() => readTypicalSteps(today), [today], undefined);
   const { setSheet, setOverlay } = useUi();
   const [why, setWhy] = useState(false);
+  // Read once per mount: the heading must not change under you while you are reading it.
+  const [hello] = useState(greeting);
+  const who = firstName(profile.name);
 
   const kg = weigh?.weightKg ?? 70;
   const ree = mifflinRee({ sex: profile.sex, kg, cm: profile.heightCm, age: ageOn(profile.ageYears, profile.ageAsOf, today) });
@@ -59,11 +63,21 @@ export default function Today({ profile }: { profile: Profile }) {
   const left = goal ? Math.max(0, goal.value - eaten.value) : 0;
 
   return (
-    <div className="rise flex flex-col gap-3">
+    <div className="stagger flex flex-col gap-3">
       <header className="flex items-center justify-between gap-2">
-        <div>
-          <p className="text-[14px] text-mute">{longDate(today)}</p>
-          <h1 className="display text-[26px] font-extrabold leading-tight">Today</h1>
+        <div className="min-w-0">
+          {/* The one place in the app that says whose app this is. It shares the date's
+              line so it costs no height on a screen meant to be read at a glance. */}
+          <p className="flex items-center gap-1.5 text-[14px] text-mute">
+            <Logo size={22} color="var(--ink)" />
+            <span className="display font-extrabold tracking-[0.06em] text-ink">GRIT</span>
+            <span aria-hidden>·</span>
+            <span className="truncate">{longDate(today)}</span>
+          </p>
+          <h1 className="display truncate text-[26px] leading-tight font-extrabold">
+            {hello}
+            {who && <>, {who}</>}
+          </h1>
         </div>
         <div className="flex items-center gap-2">
           <OfflineChip />

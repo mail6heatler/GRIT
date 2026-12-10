@@ -44,7 +44,11 @@ export default function App() {
   // Server render and first frame: the same launch screen, so nothing flashes or moves.
   if (!mounted) return <Launch />;
   return (
-    <>
+    /* `booted` is what starts the screens' entrance. The app renders straight away, behind
+       the launch screen, so the database is already loading — but if the cards rose while
+       the teal screen covered them, nobody would ever see it. The class lands as the launch
+       screen begins to fade, so the two movements are one. */
+    <div className={launch === "up" ? undefined : "booted"}>
       <TestCopyStrip />
       <Main />
       <Toast />
@@ -53,7 +57,7 @@ export default function App() {
       {isNativeApp() ? <AppUpdate /> : <UpdateBar />}
       <UpdatedToast />
       {launch !== "gone" && <Launch fading={launch === "fading"} />}
-    </>
+    </div>
   );
 }
 

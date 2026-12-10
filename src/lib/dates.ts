@@ -31,3 +31,19 @@ export function relativeDay(day: string, today: string = todayLocal()): string {
   if (n > 1 && n < 7) return `${n} days ago`;
   return shortDate(day);
 }
+
+/**
+ * How Today greets you. Morning starts at 5 so a 2am weigh-in is not told "good morning",
+ * and evening runs to 5am rather than becoming "good night", which reads as a goodbye.
+ */
+export function greeting(now: Date = new Date()): string {
+  const h = now.getHours();
+  if (h >= 5 && h < 12) return "Good morning";
+  if (h >= 12 && h < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+/** Just the first name, for the greeting. Empty when there is nothing to use. */
+export function firstName(name: string | undefined | null): string {
+  return (name ?? "").trim().split(/\s+/)[0] ?? "";
+}
