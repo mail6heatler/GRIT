@@ -24,11 +24,13 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 ## Next action
 
 1. **Waiting for the user's picks** on https://claude.ai/artifact/33ZdcxfSTL3PoBA2sJBNbS
-   (`artifacts/picks.html`): logo L1–L6, setup style A/B/C (all end on a "Your plan is ready"
-   screen), extra setup questions Q1–Q10. Then build: new launcher icon (`android/app/src/main/res/
-   mipmap-*`, adaptive foreground + `ic_launcher_background`), new Setup screen, and the chosen
-   questions (new `Profile` fields; any that change a formula go through `src/lib/engine/` +
-   EVIDENCE first). Ship as one version bump.
+   (`artifacts/picks.html`, v2; the user rejected v1 as too basic and asked for recomp).
+   Logo N1–N8; setup = Claude's 8-step flow (approve or change). Building it needs: goal
+   `recomp` in `engine/targets.ts` (about maintenance, ~5% under, protein 2.0 g/kg; EVIDENCE §4/§6
+   entry first), a pace choice for lose/gain (0.5 / 0.75 / 1.0 % body weight a week, §4.2),
+   target weight + forecast range (Hall model, rule 3), new `Profile` fields (experience, days,
+   time, equipment, sports, pain, rice, protein foods, meals, sleep, waist, reminders), the new
+   launcher icon (`android/.../mipmap-*`). Ship as one version bump.
 2. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
 3. Before 2027: free Google "limited distribution" developer account; register app id
    `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).
