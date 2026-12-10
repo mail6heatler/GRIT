@@ -200,6 +200,12 @@ for (const [d, legacy, fg] of DENSITIES) {
   done.push(write(`${base}/ic_launcher_round.png`, { size: legacy, bg: TEAL, art: 0.8, round: true }));
   done.push(write(`${base}/ic_launcher_foreground.png`, { size: fg, bg: null, art: 0.62 }));
 }
+// Android 12+ draws the start screen itself: the icon goes in a 288dp box and anything
+// outside the middle 192dp circle is cut off. Its own file, drawn small, so the circle can
+// never reach it — and so changing the launcher icon cannot change the start screen.
+// xxxhdpi, not nodpi: nodpi would be used at 1:1 pixels and swamp a small screen.
+done.push(write("android/app/src/main/res/drawable-xxxhdpi/splash_icon.png", { size: 1152, bg: null, art: 0.52 }));
+
 done.push(write("public/icons/icon-192.png", { size: 192, bg: TEAL, art: 0.84 }));
 done.push(write("public/icons/icon-512.png", { size: 512, bg: TEAL, art: 0.84 }));
 done.push(write("public/icons/maskable-512.png", { size: 512, bg: TEAL, art: 0.58 }));

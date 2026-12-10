@@ -23,9 +23,21 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/**
+ * Pins the saved theme before the browser paints anything. Doing this in React would
+ * show one frame of the phone's theme first, which is a white flash on a dark phone.
+ * `?theme=` wins over the saved choice, for screenshots.
+ */
+const PIN_THEME = `try{var p=new URLSearchParams(location.search).get("theme"),` +
+  `t=p||localStorage.getItem("grit:theme");` +
+  `if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${archivo.variable} ${source.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PIN_THEME }} />
+      </head>
       <body className="min-h-dvh font-sans antialiased">{children}</body>
     </html>
   );

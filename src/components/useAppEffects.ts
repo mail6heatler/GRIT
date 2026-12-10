@@ -7,6 +7,7 @@ import { isSandbox } from "@/lib/mode";
 import { listenForNativeSignIn } from "@/lib/nativeAuth";
 import { resetSandbox, seedSample } from "@/lib/sample";
 import { isOffline, useUi, type Tab } from "@/lib/store";
+import { applyTheme, choiceFrom, readTheme } from "@/lib/theme";
 import { syncNow } from "@/lib/sync";
 
 export async function refreshAccount(): Promise<void> {
@@ -31,11 +32,6 @@ export async function signOut(): Promise<void> {
   await refreshAccount();
 }
 
-function applyTheme(t: string | null) {
-  if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
-  else delete document.documentElement.dataset.theme;
-}
-
 const SIGNIN_NOTES: Record<string, string> = {
   ok: "Signed in. Your data now copies to the cloud.",
   failed: "Sign-in did not work. Try again.",
@@ -48,7 +44,10 @@ export function useAppEffects() {
   useEffect(() => {
     const ui = useUi.getState();
     const params = new URLSearchParams(window.location.search);
-    applyTheme(params.get("theme"));
+    // The head script pinned the theme before the first paint. Running it again here
+    // keeps the theme-colour tag in step, and ?theme= still wins, for screenshots.
+    const asked = choiceFrom(params.get("theme"));
+    applyTheme(asked === "system" ? readTheme() : asked);
 
     // Website sign-in comes back as ?signin=…
     const signin = params.get("signin");

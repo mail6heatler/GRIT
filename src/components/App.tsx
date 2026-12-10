@@ -7,7 +7,7 @@ import { isSandbox } from "@/lib/mode";
 import { readLatestWeighIn, readProfile } from "@/lib/repo";
 import { useUi } from "@/lib/store";
 import { IconFood, IconProgress, IconWorkout } from "./icons";
-import { Logo } from "./Logo";
+import Launch from "./Launch";
 import Placeholder from "./Placeholder";
 import Settings from "./Settings";
 import Setup from "./Setup";
@@ -19,19 +19,30 @@ import UpdateBar, { UpdatedToast } from "./UpdateBar";
 import { useAppEffects } from "./useAppEffects";
 import WeightTab from "./WeightTab";
 
-function Splash() {
-  return (
-    <div className="grid min-h-dvh place-items-center text-brand-ink">
-      <Logo size={56} />
-    </div>
-  );
-}
+/**
+ * How long GRIT's own launch screen is held after it is ready to go. Android's start
+ * screen hands over the moment the WebView paints, which can be too quick to read, and a
+ * screen that appears and vanishes in two frames is what reads as a glitch. Short enough
+ * that it costs the 60-second logging path nothing: it only happens on a cold start.
+ */
+const LAUNCH_MS = 750;
+const FADE_MS = 300;
 
 export default function App() {
   // The database lives in the browser, so render nothing data-dependent on the server.
   const [mounted, setMounted] = useState(false);
+  const [launch, setLaunch] = useState<"up" | "fading" | "gone">("up");
   useEffect(() => setMounted(true), []);
-  if (!mounted) return <Splash />;
+  useEffect(() => {
+    const out = setTimeout(() => setLaunch("fading"), LAUNCH_MS);
+    const gone = setTimeout(() => setLaunch("gone"), LAUNCH_MS + FADE_MS);
+    return () => {
+      clearTimeout(out);
+      clearTimeout(gone);
+    };
+  }, []);
+  // Server render and first frame: the same launch screen, so nothing flashes or moves.
+  if (!mounted) return <Launch />;
   return (
     <>
       <TestCopyStrip />
@@ -41,6 +52,7 @@ export default function App() {
           the website through its service worker. */}
       {isNativeApp() ? <AppUpdate /> : <UpdateBar />}
       <UpdatedToast />
+      {launch !== "gone" && <Launch fading={launch === "fading"} />}
     </>
   );
 }
@@ -51,7 +63,7 @@ function Main() {
   const latest = useLiveQuery(readLatestWeighIn, [], null);
   const { tab, overlay, sheet, setOverlay } = useUi();
 
-  if (profile === undefined) return <Splash />;
+  if (profile === undefined) return <Launch />;
   if (profile === null) return <Setup onDone={() => undefined} />;
   if (overlay === "edit-setup") {
     return <Setup initial={profile} initialWeightKg={latest?.weightKg} onDone={() => setOverlay("settings")} onCancel={() => setOverlay("settings")} />;

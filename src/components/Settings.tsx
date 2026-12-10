@@ -11,12 +11,13 @@ import { startNativeSignIn } from "@/lib/nativeAuth";
 import { readLatestTarget } from "@/lib/repo";
 import { useUi } from "@/lib/store";
 import { syncNow } from "@/lib/sync";
+import { readTheme, setTheme, THEMES, type ThemeChoice } from "@/lib/theme";
 import { lastUpdateCheck, lastUpdateError, onUpdateChecked, requestUpdateCheck } from "./AppUpdate";
 import { NotesList } from "./ReleaseNotes";
 import { signOut } from "./useAppEffects";
 import { IconBack, IconChevron, IconCloud } from "./icons";
 import { Avatar } from "./Setup";
-import { Button, Card, n0 } from "./ui";
+import { Button, Card, Chip, n0 } from "./ui";
 
 const NOTES_OPEN_KEY = "grit:whatsNewOpen";
 
@@ -28,6 +29,12 @@ export default function Settings({ profile }: { profile: Profile }) {
   const native = isNativeApp();
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
   const [checkError, setCheckError] = useState<string | null>(null);
+  const [theme, setThemeChoice] = useState<ThemeChoice>("system");
+  useEffect(() => setThemeChoice(readTheme()), []);
+  const pickTheme = (t: ThemeChoice) => {
+    setTheme(t);
+    setThemeChoice(t);
+  };
   // What's new is long, so the box starts closed and remembers how you left it.
   const [openNotes, setOpenNotes] = useState(false);
   useEffect(() => {
@@ -135,6 +142,20 @@ export default function Settings({ profile }: { profile: Profile }) {
           ) : (
             <p className="text-[15px] text-mute">The cloud copy is not switched on yet. Everything is saved on this phone.</p>
           )}
+        </Card>
+
+        <Card>
+          <p className="font-bold">Look</p>
+          <p className="mt-0.5 text-[15px] text-mute">
+            {theme === "system" ? "Following your phone's light or dark setting." : `Always ${theme}, whatever your phone does.`}
+          </p>
+          <div className="mt-2 flex gap-2" role="radiogroup" aria-label="Look">
+            {THEMES.map((t) => (
+              <Chip key={t.id} on={theme === t.id} onClick={() => pickTheme(t.id)}>
+                {t.label}
+              </Chip>
+            ))}
+          </div>
         </Card>
 
         <Card>
