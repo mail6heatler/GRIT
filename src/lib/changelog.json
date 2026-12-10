@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-10",
+    "new": [
+      "A new look: GRIT's icon is now a loaded dumbbell, on your home screen and inside the app.",
+      "Recomp is a goal. Lose fat and build muscle at the same time: about 5% under maintenance, protein at 2.2 g per kg.",
+      "Pick your pace. Losing or gaining now asks gentle, steady or faster, and shows the kg a week each one means. Gentle stays the default, and GRIT says so when a faster pace would take you under your safe minimum.",
+      "Set a target weight and GRIT tells you how many weeks it should take — as a range, and it says plainly when a target is out of reach at what you are eating.",
+      "Setup shows your plan at the top and updates it on every tap, so you can see what each answer is worth."
+    ]
+  },
+  {
     "version": "0.2.1",
     "date": "2026-12-10",
     "new": [

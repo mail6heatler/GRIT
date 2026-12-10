@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
-import type { DayActivity, Goal, Sex } from "./engine";
+import type { DayActivity, Goal, Pace, Sex } from "./engine";
 import { isSandbox } from "./mode";
 
 /** Every synced row carries updatedAt (epoch ms) and may be soft-deleted. */
@@ -20,6 +20,10 @@ export interface Profile extends Synced {
   ageAsOf: string;
   heightCm: number;
   goal: Goal;
+  /** Only read for lose and gain. Rows written before 0.3.0 have none: read as steady. */
+  pace?: Pace;
+  /** Where you want to get to, in kg. Optional: the forecast needs it, nothing else does. */
+  targetWeightKg?: number;
   dayActivity: DayActivity;
   equipment: Equipment[];
   gymDaysPerWeek: number;

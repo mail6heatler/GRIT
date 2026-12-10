@@ -7,7 +7,8 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.2.1 on the user's phone (2026-12-10).** The in-app update (0.2.0 → 0.2.1) worked end to end on the real phone.
+**0.3.0 pushed (2026-12-10); 0.2.1 is what is on the phone until CI's release lands.**
+0.3.0 is the look-and-goals release: new dumbbell icon, recomp, pace, target weight and forecast.
 
 - Phone: install the APK from https://github.com/mail6heatler/GRIT/releases (latest).
   Later versions arrive as an update box in the app (notes + one tap + Android's "Update?").
@@ -15,26 +16,19 @@ it is cheap context, not a changelog. Git history holds the detail.
 - Functions in `sin1` (Singapore). Neon should be Singapore too.
 - Built: Setup, Today, weigh-ins, typed steps, GitHub sign-in (web + app), cloud copy (Neon),
   update box (APK) / update bar (website), CI that builds + signs + releases the APK.
-- `npm run check` = typecheck + lint + 39 tests, all pass; `npm run build` and
-  `npm run build:apk` pass locally. Gradle runs only in CI (no JDK / Android SDK on this PC).
+- `npm run check` = typecheck + lint + **59 tests**, all pass; `npm run build` passes.
+  Gradle runs only in CI (no JDK / Android SDK on either PC).
+- **`npm run build:apk` would not run on the ACER PC**: it parks `src/app/api` with a rename,
+  and the editor's tsserver holds a handle on the folder, so Windows refuses with EPERM. Close
+  the editor, or let CI do it. Nothing is left parked when it fails.
 - Seen on the real phone: install, in-app update, GitHub sign-in from the app.
 
 Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/plan.html`.
 
 ## Next action
 
-1. **Waiting for the user's picks** on https://claude.ai/artifact/33ZdcxfSTL3PoBA2sJBNbS
-   (`artifacts/picks.html`, **v3**; v1 was too basic, v2 too few logos and one fixed setup).
-   v3 asks for four things, all multi-pick: a **ranked logo shortlist** of 25 icons in five
-   families (G1–G6 gear, B1–B5 body, W1–W5 name, S1–S6 marks, L1–L3 Bangladesh — tap order
-   is the ranking, and two can be combined); a **setup style** F1 step by step / F2 one long
-   page / F3 Ask GRIT / F4 Express (Claude's pick: F4 + F1, since F4 holds rule 11's 60-second
-   path); which of **29 setup questions** to keep (6 locked, 10 take several answers); and free
-   notes. Building it needs: goal `recomp` in `engine/targets.ts` (about maintenance, ~5% under,
-   protein 2.0 g/kg; EVIDENCE §4/§6 entry first), a pace choice for lose/gain
-   (0.5 / 0.75 / 1.0 % body weight a week, §4.2), target weight + forecast range (Hall model,
-   rule 3), the `Profile` fields the kept questions imply, and the new launcher icon
-   (`android/.../mipmap-*`). Ship as one version bump.
+1. **Watch CI finish the 0.3.0 release** and check the update box on the phone:
+   https://github.com/mail6heatler/GRIT/actions. The launcher icon changes with this one.
 2. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
 3. Before 2027: free Google "limited distribution" developer account; register app id
    `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).
@@ -49,7 +43,12 @@ version bump because the phone's sign-in and sync run on it.
 
 ## Blocked on the user
 
-Picks on the look picker page.
+Nothing. For **Step 2: Workout** it would help to know which days of the week suit training and
+whether the gym has a rack or a Smith machine, but setup already asks for both, so it is not a block.
+
+Still unanswered, and worth a sentence when it next comes up: “duble” was read as **dumbbell**
+(G3 on the picker). If it meant the crossed **fork and dumbbell** (G5), say so and the icon swaps
+in one version bump — `scripts/make-icons.mjs` and `src/components/Logo.tsx` are the only two files.
 
 ## How to check a build
 
@@ -64,6 +63,19 @@ stored git credential works).
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
 
+- `2026-12-10` **0.3.0, the look-and-goals release** (user: "i like the duble logo and the rest you
+  go with all in compacts and release a new version"). Logo = the dumbbell (G3 on the look picker),
+  drawn once in `scripts/make-icons.mjs` (a dependency-free PNG rasteriser) and by hand in
+  `Logo.tsx`; run the script after changing either. "Compact" read as: setup stays **one screen**
+  with the plan live at the top and updating on every tap, rather than an 8-screen wizard — so the
+  picker's F2-compact, not F1. The other 29 questions were not added; the screen asks what the
+  formulas actually need.
+- `2026-12-10` **Recomp, pace and the forecast** (EVIDENCE §4.4, new). Recomp = maintenance −5% with
+  protein at 2.2 g/kg. Pace offers §4.2's whole range (loss 0.5 / 0.75 / 1.0 %bw/wk, gain 10 / 15 /
+  20% surplus) but **defaults to gentle**: steady puts a sedentary 80 kg beginner under his REE, and
+  a default that trips the rule-9 floor on every first run teaches people to ignore it. Target weight
+  drives `engine/forecast.ts`, which is Hall (plateau at Δintake/22 kg, half the change in year one)
+  and reports a ±25% week range, never a date — and says plainly when a target is past the plateau.
 - `2026-12-10` **APK + GitHub Releases updates** (user: "go"). Capacitor 9 around the static
   export; CI signs + releases on a version bump; in-app box downloads + opens Android's
   installer. App sign-in = browser + deep link + PKCE-style code. `/preview` removed. Vercel

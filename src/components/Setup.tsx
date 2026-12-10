@@ -1,16 +1,41 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { cmToFtIn, ftInToCm, type DayActivity, type Goal, type Sex } from "@/lib/engine";
+import { useMemo, useRef, useState } from "react";
+import {
+  cmToFtIn,
+  computeTargets,
+  DEFAULT_PACE,
+  forecast,
+  ftInToCm,
+  GAIN_SURPLUS,
+  LOSS_PCT_PER_WEEK,
+  PACED_GOALS,
+  type DayActivity,
+  type Goal,
+  type Pace,
+  type Sex,
+} from "@/lib/engine";
 import type { Equipment, Profile } from "@/lib/db";
 import { saveSetup } from "@/lib/repo";
 import { IconBack, IconCamera } from "./icons";
-import { Button, Chip, NumberField } from "./ui";
+import { Button, Chip, NumberField, n0 } from "./ui";
 
 const GOALS: [Goal, string][] = [
   ["lose", "Lose fat"],
+  ["recomp", "Recomp"],
   ["gain", "Gain muscle"],
   ["maintain", "Fitness"],
+];
+const GOAL_NOTE: Record<Goal, string> = {
+  lose: "Fat down, muscle kept.",
+  recomp: "Lose fat and build muscle together. Best if you are new or have fat to lose. The scale moves slowly, so watch your waist and your lifts.",
+  gain: "Grow on a small surplus.",
+  maintain: "Same weight, stronger.",
+};
+const PACES: [Pace, string][] = [
+  ["gentle", "Gentle"],
+  ["steady", "Steady"],
+  ["fast", "Faster"],
 ];
 const DAYS: [DayActivity, string][] = [
   ["sitting", "Sitting"],
@@ -81,6 +106,8 @@ export default function Setup({
   const [age, setAge] = useState(initial ? String(initial.ageYears) : "");
   const [sex, setSex] = useState<Sex>(initial?.sex ?? "male");
   const [goal, setGoal] = useState<Goal>(initial?.goal ?? "lose");
+  const [pace, setPace] = useState<Pace>(initial?.pace ?? DEFAULT_PACE);
+  const [targetWeight, setTargetWeight] = useState(initial?.targetWeightKg ? String(initial.targetWeightKg) : "");
   const [day, setDay] = useState<DayActivity>(initial?.dayActivity ?? "sitting");
   const [equipment, setEquipment] = useState<Equipment[]>(initial?.equipment ?? ["dumbbells"]);
   const [gymDays, setGymDays] = useState(initial?.gymDaysPerWeek ?? 3);
@@ -95,6 +122,31 @@ export default function Setup({
   if (!(heightCm >= 120 && heightCm <= 230)) errors.height = useCm ? "Height between 120 and 230 cm." : "Height between 4 ft and 7 ft 6 in.";
   if (!(Number(age) >= 18 && Number(age) <= 90)) errors.age = "GRIT is made for adults: age 18 to 90.";
   const ok = Object.keys(errors).length === 0;
+  const paced = PACED_GOALS.includes(goal);
+  const targetKg = Number(targetWeight);
+  const hasTarget = paced && targetWeight !== "" && targetKg >= 30 && targetKg <= 250;
+
+  /** The plan, recomputed on every tap. Pure engine, so it costs nothing to run here. */
+  const plan = useMemo(() => {
+    if (!ok) return null;
+    const t = computeTargets({
+      sex,
+      kg: Number(weight),
+      cm: heightCm,
+      age: Math.round(Number(age)),
+      goal,
+      pace,
+      dayActivity: day,
+      gymDaysPerWeek: gymDays,
+    });
+    const f = hasTarget ? forecast({ startKg: Number(weight), targetKg, dailyKcalDelta: t.dailyKcalDelta }) : null;
+    return { t, f };
+  }, [ok, sex, weight, heightCm, age, goal, pace, day, gymDays, hasTarget, targetKg]);
+
+  const paceHint = (p: Pace) =>
+    goal === "lose"
+      ? `${(((LOSS_PCT_PER_WEEK[p] / 100) * Number(weight)) || 0).toFixed(1)} kg/wk`
+      : `+${Math.round(GAIN_SURPLUS[p] * 100)}%`;
 
   async function save() {
     setTried(true);
@@ -109,6 +161,8 @@ export default function Setup({
         heightCm: Math.round(heightCm * 10) / 10,
         weightKg: Math.round(Number(weight) * 10) / 10,
         goal,
+        pace,
+        targetWeightKg: hasTarget ? Math.round(targetKg * 10) / 10 : undefined,
         dayActivity: day,
         equipment,
         gymDaysPerWeek: gymDays,
@@ -133,6 +187,28 @@ export default function Setup({
           <h1 className="display text-2xl font-extrabold">{initial ? "Edit setup" : "Set up GRIT"}</h1>
           <p className="text-[15px] text-mute">{initial ? "Change anything, then save." : "One time. Change any of it later."}</p>
         </div>
+      </div>
+
+      <div className="rounded-2xl bg-brand p-3.5 text-white" aria-live="polite">
+        <p className="text-[13px] font-semibold text-white/75">Your plan, updating as you tap</p>
+        {plan ? (
+          <>
+            <p className="num display text-[30px] leading-tight font-extrabold">
+              {n0(plan.t.kcal.value)} <span className="text-base font-bold">kcal a day</span>
+            </p>
+            <p className="text-[14px] text-white/85">
+              protein {plan.t.proteinG.value} g · fat {plan.t.fatG.value} g · carbs {plan.t.carbG.value} g
+            </p>
+            {plan.t.flags.includes("kcal-floor") && (
+              <p className="mt-1.5 text-[13.5px] leading-snug text-tur">
+                That pace would take you under your safe minimum, so GRIT holds you here.
+              </p>
+            )}
+            {plan.f && <p className="mt-1.5 text-[13.5px] leading-snug text-white/85">{plan.f.summary}</p>}
+          </>
+        ) : (
+          <p className="text-[15px] text-white/85">Fill in your weight, height and age and it appears here.</p>
+        )}
       </div>
 
       <div className="flex items-center gap-3">
@@ -212,13 +288,46 @@ export default function Setup({
         </div>
       </div>
 
-      <Group label="Goal">
-        {GOALS.map(([k, l]) => (
-          <Chip key={k} on={goal === k} onClick={() => setGoal(k)}>
-            {l}
-          </Chip>
-        ))}
-      </Group>
+      <div>
+        <Group label="Goal">
+          {GOALS.map(([k, l]) => (
+            <Chip key={k} on={goal === k} onClick={() => setGoal(k)}>
+              {l}
+            </Chip>
+          ))}
+        </Group>
+        <p className="mt-1.5 text-[14px] leading-snug text-mute">{GOAL_NOTE[goal]}</p>
+      </div>
+
+      {paced && (
+        <>
+          <Group label={goal === "lose" ? "How fast" : "How hard"}>
+            {PACES.map(([k, l]) => (
+              <Chip key={k} on={pace === k} onClick={() => setPace(k)}>
+                {l} · {paceHint(k)}
+              </Chip>
+            ))}
+          </Group>
+          <div className="flex items-end gap-2">
+            <div className="flex-1">
+              <NumberField
+                id="target"
+                label={`Target weight (optional)`}
+                value={targetWeight}
+                onChange={setTargetWeight}
+                suffix="kg"
+                step={0.5}
+                decimal
+              />
+            </div>
+            {targetWeight !== "" && (
+              <Button kind="ghost" onClick={() => setTargetWeight("")}>
+                Not sure
+              </Button>
+            )}
+          </div>
+        </>
+      )}
       <Group label="Most of my day">
         {DAYS.map(([k, l]) => (
           <Chip key={k} on={day === k} onClick={() => setDay(k)}>

@@ -1,4 +1,4 @@
-import { computeTargets, ageOn, DEFAULT_STEPS, type DayActivity, type Goal, type Sex } from "./engine";
+import { computeTargets, ageOn, DEFAULT_STEPS, type DayActivity, type Goal, type Pace, type Sex } from "./engine";
 import { getDb, KEY_FIELD, type BodyLog, type DailyLog, type Equipment, type Profile, type SyncedTable, type Target } from "./db";
 import { shiftDate, todayLocal } from "./dates";
 import { requestSync } from "./sync";
@@ -81,6 +81,8 @@ export interface SetupInput {
   heightCm: number;
   weightKg: number;
   goal: Goal;
+  pace: Pace;
+  targetWeightKg?: number;
   dayActivity: DayActivity;
   equipment: Equipment[];
   gymDaysPerWeek: number;
@@ -98,6 +100,8 @@ export async function saveSetup(input: SetupInput): Promise<void> {
     ageAsOf: existing && existing.ageYears === input.ageYears ? existing.ageAsOf : today,
     heightCm: input.heightCm,
     goal: input.goal,
+    pace: input.pace,
+    targetWeightKg: input.targetWeightKg,
     dayActivity: input.dayActivity,
     equipment: input.equipment,
     gymDaysPerWeek: input.gymDaysPerWeek,
@@ -129,6 +133,7 @@ export async function refreshTargets(reason: "setup" | "weight" | "steps"): Prom
     cm: profile.heightCm,
     age: ageOn(profile.ageYears, profile.ageAsOf, today),
     goal: profile.goal,
+    pace: profile.pace,
     dayActivity: profile.dayActivity,
     gymDaysPerWeek: profile.gymDaysPerWeek,
     typicalSteps,

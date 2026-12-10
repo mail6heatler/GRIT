@@ -4,3 +4,4 @@ export * from "./units";
 export * from "./energy";
 export * from "./exercise";
 export * from "./targets";
+export * from "./forecast";

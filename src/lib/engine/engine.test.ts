@@ -112,13 +112,23 @@ describe("calorie targets (EVIDENCE §4.2)", () => {
 
   it("works out a gentle deficit for fat loss", () => {
     const t = computeTargets(rafi);
-    // REE 1728.6 · NEAT 172.9 · steps 136.5 · gym 65.8 → /0.9 = 2337.6; −429 → 1910
+    // REE 1728.6 · NEAT 172.9 · steps 136.5 · gym 65.8 → /0.9 = 2337.6
+    // gentle = 0.5%/wk of 78 kg = 0.39 kg → −429 → 1910
     expect(t.maintenance.value).toBeCloseTo(2337.6, 0);
     expect(t.kcal.value).toBe(1910);
     expect(t.proteinG.value).toBe(156);
     expect(t.flags).toEqual([]);
     expect(t.rationale).toContain("1,729");
+    expect(t.rationale).toContain("0.5%");
     expect(t.rationale).toContain("0.4 kg");
+  });
+
+  it("holds a faster pace at the floor rather than going under it (rule 9)", () => {
+    // steady = 0.75%/wk = 0.585 kg → −643.5 → 1694, which is under this man's REE
+    const t = computeTargets({ ...rafi, pace: "steady" });
+    expect(t.kcal.value).toBe(1730);
+    expect(t.flags).toContain("kcal-floor");
+    expect(t.rationale).toContain("safe minimum");
   });
 
   it("adds 10% for muscle gain and nothing for maintenance", () => {
@@ -126,6 +136,8 @@ describe("calorie targets (EVIDENCE §4.2)", () => {
     const g = computeTargets({ ...rafi, goal: "gain" }).kcal.value;
     expect(m).toBe(2340);
     expect(g).toBe(2570);
+    // the faster paces are opt-in, and reach §4.2's 20% ceiling
+    expect(computeTargets({ ...rafi, goal: "gain", pace: "fast" }).kcal.value).toBe(2810);
   });
 
   it("uses typed steps when there are some", () => {

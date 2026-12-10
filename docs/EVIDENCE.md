@@ -221,6 +221,16 @@ pound eventually lost** (≈22 kcal/day per kg), approached asymptotically over
 ~1–3 years. Short-horizon (≤12 week) projections may use 7700 kcal/kg with an
 explicit confidence band.
 
+**What GRIT implements** (`engine/forecast.ts`). Eventual change
+`L = Δintake / 22` kg, approached exponentially with **half the change in the
+first year**, so τ = 365 / ln 2 ≈ 527 days and
+`w(t) = w₀ − L·(1 − e^(−t/τ))`. Inverted for a target weight this gives
+`t = −τ·ln(1 − need/L)`, which is undefined when `need ≥ L` — the honest answer
+there is "not at this intake", not a far-off date. Every projection is shown as a
+±25% range on the time, never a single day (CLAUDE.md rule 3). At 500 kcal/day
+below maintenance this predicts ~5 kg in 130 days where the 3500-kcal rule claims
+~8.4 kg, and a plateau at −22.7 kg rather than loss without end.
+
 ### 4.2 Target rate of change
 
 **Fat loss:** 0.5–1.0% body weight per week. Faster costs lean mass.
@@ -258,6 +268,46 @@ NEAT, reduced thyroid output, improved efficiency. This is the reason GRIT needs
   implications for the athlete.* J Int Soc Sports Nutr. 2014;11:7.
 - Müller MJ, Enderle J, Bosy-Westphal A. *Changes in Energy Expenditure with
   Weight Gain and Weight Loss in Humans.* Curr Obes Rep. 2016;5(4):413–423.
+
+### 4.4 Body recomposition — losing fat and gaining muscle at once
+
+Real, and most likely in exactly the people GRIT is built for: **untrained or
+detrained lifters, and people carrying fat to lose**. It is slow in trained,
+lean lifters, and the scale is a poor instrument for seeing it, so GRIT tracks
+waist and lift progress alongside weight when this goal is set.
+
+Conditions that make it work, in order of importance:
+
+1. **A small deficit, not a large one.** Large deficits cost lean mass
+   (§4.2). GRIT uses maintenance **−5%**, which keeps the deficit inside the
+   noise of the TDEE estimate itself and is why the forecast for this goal is
+   deliberately vague.
+2. **High protein: 2.2 g/kg body weight**, the upper-benefit figure from
+   §6.1 rather than the 1.6 g/kg maintenance target.
+3. **Resistance training with progressive overload** (§7).
+
+- Barakat C, Pearson J, Escalante G, Campbell B, De Souza EO. *Body
+  Recomposition: Can Trained Individuals Build Muscle and Lose Fat at the Same
+  Time?* Strength Cond J. 2020;42(5):7–21.
+  → Most reliable in untrained, detrained and higher-body-fat populations;
+  recommends a small deficit with protein at the high end.
+- Longland TM, Oikawa SY, Mitchell CJ, Macdonald MJ, Phillips SM. *Higher
+  compared with lower dietary protein during an energy deficit combined with
+  intense exercise promotes greater lean mass gain and fat mass loss: a
+  randomized trial.* Am J Clin Nutr. 2016;103(3):738–46.
+  → 2.4 g/kg gained lean mass in a 40% deficit; 1.2 g/kg did not.
+- Garthe I, et al. 2011; Helms ER, et al. 2014 — as cited in §4.2.
+
+**Pace, when the goal is loss or gain.** §4.2's ranges are offered as three
+choices rather than one number: loss at 0.5 / 0.75 / 1.0% of body weight a week,
+gain from a 10 / 15 / 20% surplus. Recomp and maintain take no pace, because
+neither has a rate to choose.
+
+**The gentle end is the default, and this is not timidity.** For a sedentary
+80 kg man, 0.75%/wk needs a ~660 kcal/day deficit against a ~2370 maintenance,
+which lands under his ~1755 REE — straight into the §4.2 floor. A default that
+trips the safety net on every first run teaches people to ignore it. The faster
+paces stay one tap away, and say plainly when they would cross the floor.
 
 ---
 
