@@ -8,7 +8,7 @@ it is cheap context, not a changelog. Git history holds the detail.
 ## Status
 
 **Stage 0 — not started. Waiting for the user's go on the online-first plan.**
-No code written yet. Last updated: 2026-12-09
+No code written yet. Last updated: 2026-12-10
 
 Repo: https://github.com/mail6heatler/GRIT — `main`, pushed.
 
@@ -42,6 +42,7 @@ On go: rewrite CLAUDE.md locked decisions + ARCHITECTURE.md for online-first (Su
 Postgres as truth, Dexie as phone copy + outbox, rules 12–14, schema columns), then
 **Stage 0 (online):** Next.js + Supabase + sign-in + RLS schema + outbox + Serwist + CI + deploy.
 Stage list in the plan page supersedes ARCHITECTURE §7 once approved.
+Each stage's screens get a phone layout first, then a desktop layout (PC version) in the same stage.
 
 ## Blocked on the user
 
@@ -57,6 +58,10 @@ screen, so the engine is built generically and reads them from `profile`.
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
 
+- `2026-12-10` PC version added as a secondary target: same Next.js PWA, desktop breakpoints,
+  installable from Edge/Chrome. No second codebase. Phone remains the main goal.
+- `2026-12-10` Git: ask the user before every pull and push (commits stay automatic).
+  Identity and the per-device routine are in CLAUDE.md, since memory doesn't cross devices.
 - `2026-12-09` User asked to go online-first: cloud is the source of truth, the phone keeps
   an offline copy. Proposal published (`site/atoz.html`). **Not yet approved** — CLAUDE.md
   still says offline-only until the user says go.

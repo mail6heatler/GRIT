@@ -7,6 +7,7 @@ Plain-English overview: https://claude.ai/artifact/B8g9ZBb816FWwrGKcHFGjE
 
 - Next.js 15 (App Router) · TypeScript strict · Tailwind v4
 - Installable PWA via Serwist. Phone-first, one thumb, works at zero signal.
+- **PC version = the same app**, not a second codebase: wide layouts at desktop breakpoints, installable from Edge/Chrome. The phone stays the main target; every screen ships phone layout first.
 - **Dexie 4 (IndexedDB) is the only source of truth.** No backend, no sync, no auth.
 - Food: full USDA + Open Food Facts, served through a three-tier cache (ARCHITECTURE §2).
 - Charts Recharts · dates date-fns · tests Vitest · ephemeral UI state Zustand.
@@ -46,5 +47,9 @@ Section map: 1 REE · 2 TDEE · 3 exercise cost · 4 energy balance · 5 adaptiv
 ## Working agreements
 
 - Update `docs/STATE.md` at the end of any session that changed something. That file is how the next session resumes.
-- **Commit and push at the end of every task.** Standing authorisation — do not ask first. Write a real commit message; git history is free memory, so use it instead of writing status into new files. Never force-push. Never commit `.env*` or a `*.grit-export.json` data export.
+- **Git across devices.** The user works from more than one machine, so this repo is the only memory that travels.
+  - Session start: `git fetch`. If `origin/main` has commits you lack, **ask the user before pulling**.
+  - Task end: commit without asking, with a real message (git history is free memory, so use it instead of writing status into new files). Then **ask the user before pushing**.
+  - Commit as `mail6heatler <muzankibu977@gmail.com>`. If `git config user.name` is empty on this device, set both repo-locally before the first commit.
+  - Never force-push. Never commit `.env*` or a `*.grit-export.json` data export.
 - Do not create new top-level docs. Extend the three that exist.
