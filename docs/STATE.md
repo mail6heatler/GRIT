@@ -7,8 +7,9 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.3.1 pushed (2026-12-10).** 0.3.0 released green (dumbbell icon, recomp, pace, target
-weight, Hall forecast); 0.3.1 fixes the update check that made 0.3.0 look like it never arrived.
+**0.3.2 pushed (2026-12-10).** 0.3.0 was the look-and-goals release (dumbbell icon, recomp,
+pace, target weight, Hall forecast); 0.3.1 and 0.3.2 fix the update box around it. v0.3.0 and
+v0.3.1 released green.
 
 - Phone: install the APK from https://github.com/mail6heatler/GRIT/releases (latest).
   Later versions arrive as an update box in the app (notes + one tap + Android's "Update?").
@@ -63,6 +64,14 @@ stored git credential works).
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
 
+- `2026-12-10` **The update box can be made small, and goes away for good once you are current**
+  (user). A − button shrinks it to a pill above the tab bar; the choice is remembered per version
+  in `grit:updateMinimised`, so a reopen does not blow it back up, while *Later* still hides it for
+  24 h. When a check finds nothing newer the box is cleared rather than left sitting there, and
+  reopening while stuck on “Waiting for Android” forces a check whatever the 5-minute clock says,
+  so backing out of Android's installer no longer freezes the card. `appUpdate.test.ts` pins the
+  rule itself: equal, older, draft, pre-release, no APK, or an APK hosted off GitHub all offer
+  nothing, and a GitHub error throws rather than claiming you are up to date.
 - `2026-12-10` **Reopening the app checks for updates again after 5 minutes, not 60.** Android
   keeps the WebView alive, so reopening rarely remounts `AppUpdate` and its 2.5-second first
   check never runs twice. With the old hour-long gate a release could land and stay invisible

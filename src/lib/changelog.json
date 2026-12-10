@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.3.2",
+    "date": "2026-12-10",
+    "new": [
+      "The update box has a − button. It shrinks to a small “Update ready” pill above the tab bar, out of the way of everything, and opens again when you tap it. It stays small until you open it, even if you close and reopen GRIT."
+    ],
+    "fixed": [
+      "Once you are on the newest version, GRIT stops offering the update. If a box was left on screen from before, the next check clears it.",
+      "Backing out of Android's installer no longer leaves the box stuck on “Waiting for Android”: reopening GRIT checks again and shows you where you really are."
+    ]
+  },
+  {
     "version": "0.3.1",
     "date": "2026-12-10",
     "fixed": [

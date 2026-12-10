@@ -9,6 +9,7 @@ import { NotesList } from "./ReleaseNotes";
 import { Button } from "./ui";
 
 const LATER_KEY = "grit:updateLater";
+const MIN_KEY = "grit:updateMinimised";
 const CHECK_EVERY = 6 * 60 * 60 * 1000;
 /**
  * How stale a check has to be before reopening the app runs another one. Android keeps the
@@ -55,6 +56,23 @@ function snoozed(version: string): boolean {
   }
 }
 
+/** Small is remembered per version, so reopening the app does not blow the card back up. */
+function readMinimised(version: string): boolean {
+  try {
+    return localStorage.getItem(MIN_KEY) === version;
+  } catch {
+    return false;
+  }
+}
+function writeMinimised(version: string | null): void {
+  try {
+    if (version) localStorage.setItem(MIN_KEY, version);
+    else localStorage.removeItem(MIN_KEY);
+  } catch {
+    /* private mode: it just will not be remembered */
+  }
+}
+
 const mb = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
 
 /**
@@ -63,7 +81,10 @@ const mb = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
  */
 export default function AppUpdate() {
   const [stage, setStage] = useState<Stage>({ kind: "hidden" });
+  const [small, setSmall] = useState(false);
   const lastCheck = useRef(0);
+  const stageRef = useRef(stage);
+  stageRef.current = stage;
   const busy = stage.kind === "downloading" || stage.kind === "installing";
 
   const check = useCallback(async (manual: boolean) => {
@@ -81,15 +102,35 @@ export default function AppUpdate() {
     }
     localStorage.setItem(CHECKED_KEY, String(Date.now()));
     window.dispatchEvent(new Event(CHECKED_EVENT));
-    if (update && (manual || !snoozed(update.version))) setStage({ kind: "ready", update });
-    else if (manual) useUi.getState().setNote(`GRIT ${APP_VERSION} is the newest version.`);
+
+    // Already on the newest build: offer nothing, and clear anything left over from before.
+    if (!update) {
+      if (stageRef.current.kind !== "downloading") setStage({ kind: "hidden" });
+      writeMinimised(null);
+      setSmall(false);
+      if (manual) useUi.getState().setNote(`GRIT ${APP_VERSION} is the newest version.`);
+      return;
+    }
+
+    if (!manual && snoozed(update.version)) return;
+    // A download in flight owns the card; anything else can be replaced by what GitHub says now.
+    if (stageRef.current.kind === "downloading") return;
+    if (manual) {
+      writeMinimised(null);
+      setSmall(false);
+    } else {
+      setSmall(readMinimised(update.version));
+    }
+    setStage({ kind: "ready", update });
   }, []);
 
   useEffect(() => {
     const first = setTimeout(() => void check(false), 2500);
     const every = setInterval(() => void check(false), CHECK_EVERY);
     const onReopen = () => {
-      if (Date.now() - lastCheck.current > RECHECK_ON_OPEN_AFTER) void check(false);
+      // Back from Android's installer: find out whether it actually went in, whatever the clock says.
+      const mid = stageRef.current.kind === "installing" || stageRef.current.kind === "failed";
+      if (mid || Date.now() - lastCheck.current > RECHECK_ON_OPEN_AFTER) void check(false);
     };
     const onVisible = () => {
       if (document.visibilityState === "visible") onReopen();
@@ -148,10 +189,51 @@ export default function AppUpdate() {
 
   if (stage.kind === "hidden") return null;
   const { update } = stage;
+
   const later = () => {
     localStorage.setItem(LATER_KEY, JSON.stringify({ version: update.version, until: Date.now() + 24 * 3600 * 1000 }));
+    writeMinimised(null);
+    setSmall(false);
     setStage({ kind: "hidden" });
   };
+  const minimise = () => {
+    writeMinimised(update.version);
+    setSmall(true);
+  };
+  const expand = () => {
+    writeMinimised(null);
+    setSmall(false);
+  };
+
+  if (small) {
+    const label =
+      stage.kind === "downloading"
+        ? `Downloading ${stage.percent}%`
+        : stage.kind === "installing"
+          ? "Waiting for Android"
+          : stage.kind === "failed"
+            ? "Update did not finish"
+            : `Update ${update.version} ready`;
+    return (
+      <button
+        type="button"
+        onClick={expand}
+        aria-expanded="false"
+        aria-label={`${label}. Open the update.`}
+        className="rise fixed right-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex min-h-11 items-center gap-2 rounded-full bg-ink/95 px-4 text-[14px] font-bold text-bg shadow-lg md:bottom-6"
+      >
+        {stage.kind === "downloading" && (
+          <span className="h-1.5 w-10 overflow-hidden rounded-full bg-bg/25">
+            <span className="block h-full rounded-full bg-tur transition-[width]" style={{ width: `${stage.percent}%` }} />
+          </span>
+        )}
+        {label}
+        <span aria-hidden className="text-[11px] opacity-70">
+          ▲
+        </span>
+      </button>
+    );
+  }
 
   return (
     <div
@@ -159,10 +241,23 @@ export default function AppUpdate() {
       aria-label="Update"
       className="rise fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 mx-auto max-h-[70dvh] max-w-md overflow-y-auto rounded-2xl bg-ink px-4 py-3 text-bg shadow-lg md:bottom-6"
     >
-      <p className="font-bold">Update ready: GRIT {update.version}</p>
-      <p className="text-[13px] opacity-70">
-        You have {APP_VERSION} · {mb(update.sizeBytes)} download
-      </p>
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="font-bold">Update ready: GRIT {update.version}</p>
+          <p className="text-[13px] opacity-70">
+            You have {APP_VERSION} · {mb(update.sizeBytes)} download
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={minimise}
+          aria-label="Make this small"
+          title="Make this small"
+          className="-mt-1 -mr-2 grid size-11 shrink-0 place-items-center rounded-full text-xl font-bold opacity-70"
+        >
+          −
+        </button>
+      </div>
 
       {stage.kind === "ready" && <NotesList notes={update.notes} max={4} invert />}
 
