@@ -17,7 +17,7 @@ it is cheap context, not a changelog. Git history holds the detail.
   update box (APK) / update bar (website), CI that builds + signs + releases the APK.
 - `npm run check` = typecheck + lint + 39 tests, all pass; `npm run build` and
   `npm run build:apk` pass locally. Gradle runs only in CI (no JDK / Android SDK on this PC).
-- Not yet seen on a real phone: the app sign-in deep link (waits for the OAuth app).
+- Not yet seen on a real phone: the app sign-in deep link and sync to Neon.
 
 Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/plan.html`.
 
@@ -28,19 +28,16 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
    --billing-plan free_v3 -e production`, run from a folder linked with `vercel link --project
    grit --scope muzan-vercel`). Store `store_GWnee06TelVWb4T6`, Free plan, no card; sets
    `DATABASE_URL` (Production). Not live until the next deploy.
-   **Still by hand** (GitHub has no API for OAuth apps; secrets never go through chat):
-   - GitHub → Settings → Developer settings → OAuth Apps → New: homepage
-     `https://grit-pink.vercel.app`, callback `https://grit-pink.vercel.app/api/auth/callback`.
-     Paste Client ID and a new Client Secret into Vercel env `GITHUB_CLIENT_ID` /
-     `GITHUB_CLIENT_SECRET` (Production, Sensitive).
-   Then push a commit with `[deploy]` and test sign-in + sync on phone and PC.
+   OAuth app **done 2026-12-10** by the user (GitHub now labels the callback "Redirect URI").
+   `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` set (Production, Sensitive); deployed 0e4d00c;
+   `/api/auth/login` redirects to GitHub. **Next: user signs in on phone and PC and checks sync.**
 4. Before 2027: free Google "limited distribution" developer account; register app id
    `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).
 5. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
 
 ## Blocked on the user
 
-The GitHub OAuth app step above (APK installed, key folder backed up to Google Drive: done).
+Signing in on the phone and PC once, to prove sign-in + sync.
 
 ## How to check a build
 
