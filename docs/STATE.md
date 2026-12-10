@@ -7,8 +7,8 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.3.0 pushed (2026-12-10); 0.2.1 is what is on the phone until CI's release lands.**
-0.3.0 is the look-and-goals release: new dumbbell icon, recomp, pace, target weight and forecast.
+**0.3.1 pushed (2026-12-10).** 0.3.0 released green (dumbbell icon, recomp, pace, target
+weight, Hall forecast); 0.3.1 fixes the update check that made 0.3.0 look like it never arrived.
 
 - Phone: install the APK from https://github.com/mail6heatler/GRIT/releases (latest).
   Later versions arrive as an update box in the app (notes + one tap + Android's "Update?").
@@ -27,8 +27,8 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Next action
 
-1. **Watch CI finish the 0.3.0 release** and check the update box on the phone:
-   https://github.com/mail6heatler/GRIT/actions. The launcher icon changes with this one.
+1. **Check the update box on the phone.** If it still does not appear, Settings → *Check for
+   updates* forces one; it ignores every timer. The launcher icon changes with 0.3.0.
 2. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
 3. Before 2027: free Google "limited distribution" developer account; register app id
    `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).
@@ -63,6 +63,12 @@ stored git credential works).
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
 
+- `2026-12-10` **Reopening the app checks for updates again after 5 minutes, not 60.** Android
+  keeps the WebView alive, so reopening rarely remounts `AppUpdate` and its 2.5-second first
+  check never runs twice. With the old hour-long gate a release could land and stay invisible
+  for an hour of reopening the app — reported as "not getting the update notification", and
+  indistinguishable from a broken updater. Capacitor's `appStateChange` now backs up
+  `visibilitychange`, which Android does not always fire.
 - `2026-12-10` **0.3.0, the look-and-goals release** (user: "i like the duble logo and the rest you
   go with all in compacts and release a new version"). Logo = the dumbbell (G3 on the look picker),
   drawn once in `scripts/make-icons.mjs` (a dependency-free PNG rasteriser) and by hand in

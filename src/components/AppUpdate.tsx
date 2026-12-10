@@ -1,5 +1,6 @@
 "use client";
 
+import { App as NativeApp } from "@capacitor/app";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApkUpdater, findUpdate, type AvailableUpdate } from "@/lib/appUpdate";
 import { APP_VERSION } from "@/lib/mode";
@@ -9,7 +10,13 @@ import { Button } from "./ui";
 
 const LATER_KEY = "grit:updateLater";
 const CHECK_EVERY = 6 * 60 * 60 * 1000;
-const RECHECK_ON_OPEN_AFTER = 60 * 60 * 1000;
+/**
+ * How stale a check has to be before reopening the app runs another one. Android keeps the
+ * app alive in the background, so reopening it usually does not remount this component and
+ * the 2.5-second first check never runs again. At an hour, a release could land and stay
+ * invisible for an hour of reopening the app, which is exactly how it looks broken.
+ */
+const RECHECK_ON_OPEN_AFTER = 5 * 60 * 1000;
 const CHECK_EVENT = "grit:check-update";
 const CHECKED_KEY = "grit:updateCheckedAt";
 const CHECKED_EVENT = "grit:update-checked";
@@ -81,17 +88,32 @@ export default function AppUpdate() {
   useEffect(() => {
     const first = setTimeout(() => void check(false), 2500);
     const every = setInterval(() => void check(false), CHECK_EVERY);
+    const onReopen = () => {
+      if (Date.now() - lastCheck.current > RECHECK_ON_OPEN_AFTER) void check(false);
+    };
     const onVisible = () => {
-      if (document.visibilityState === "visible" && Date.now() - lastCheck.current > RECHECK_ON_OPEN_AFTER) void check(false);
+      if (document.visibilityState === "visible") onReopen();
     };
     const onManual = () => void check(true);
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener(CHECK_EVENT, onManual);
+    // Android does not always hide the WebView when the app goes to the background, so
+    // visibilitychange alone can miss a reopen. Capacitor's own signal does not.
+    let resumed: { remove: () => Promise<void> } | null = null;
+    let dropped = false;
+    void NativeApp.addListener("appStateChange", ({ isActive }) => {
+      if (isActive) onReopen();
+    }).then((h) => {
+      resumed = h;
+      if (dropped) void h.remove();
+    });
     return () => {
+      dropped = true;
       clearTimeout(first);
       clearInterval(every);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener(CHECK_EVENT, onManual);
+      void resumed?.remove();
     };
   }, [check]);
 

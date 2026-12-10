@@ -1,5 +1,12 @@
 [
   {
+    "version": "0.3.1",
+    "date": "2026-12-10",
+    "fixed": [
+      "GRIT now looks for an update when you reopen it, instead of waiting up to an hour. Reopening the app after a release went out could show nothing at all, which looked like updates were broken."
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-10",
     "new": [
