@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.3.6",
+    "date": "2026-12-11",
+    "new": [
+      "GRIT greets you. Today now opens with “Good evening, Rafi” instead of the word “Today”, and it changes with the time of day.",
+      "The dumbbell and the GRIT name sit beside the date at the top, so the app looks like GRIT from the inside too, not just on the icon.",
+      "The screen comes to life: cards rise in one after another as the opening screen fades, buttons press in under your thumb, the protein bar fills instead of appearing full, and the tab you are on lifts a little."
+    ]
+  },
+  {
     "version": "0.3.5",
     "date": "2026-12-10",
     "new": [

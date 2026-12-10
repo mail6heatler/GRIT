@@ -7,7 +7,8 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.3.5 released (2026-12-10), APK on the releases page.** 0.3.0 was the look-and-goals release (dumbbell icon, recomp,
+**0.3.6 pushed (2026-12-11): the greeting, the name on Today, and the motion pass.**
+0.3.5 released green (launch screen + light/dark switch). 0.3.0 was the look-and-goals release (dumbbell icon, recomp,
 pace, target weight, Hall forecast); 0.3.1–0.3.4 are update-box and layout fixes on top;
 0.3.5 adds the launch screen and the light/dark switch.
 
@@ -29,6 +30,17 @@ Also: **GitHub serves Actions logs only to signed-in users.** With no `gh` on th
 only readable signal from outside is the run page's annotations, so CI steps that can fail
 should echo `::error::` with the reason. Run pages and `releases.atom` on github.com are
 not under the API's 60/hour cap; `api.github.com` is, and that cap is shared with the phone.
+
+**Identity and motion (0.3.6).** The app never said its own name between the launch screen
+and Settings, and never addressed its one user — that was why it read as a web page. The
+dumbbell and GRIT now share Today's date line (no extra height), the heading is
+`greeting()` + `firstName()` from `src/lib/dates.ts`, and "Today" is gone (the tab bar
+already says it). Motion: `.booted .stagger > *` in globals.css rises the cards 50ms apart;
+the `booted` class is added in `App.tsx` as the launch screen starts to fade, because the
+app mounts behind it and the entrance would otherwise play unseen. Press feedback on
+Button/Chip/Card, `Bar` fills from 0 like `Ring`, the chosen tab icon lifts.
+`prefers-reduced-motion` already blanket-disables animation; checked the cards are then
+fully visible rather than stuck on the entrance's first frame.
 
 **Launch screen + theme (0.3.5).** Opening GRIT flipped from Android's teal start screen to
 a near-white page with a small logo, then the app — that flip was the reported "glitch".
@@ -70,7 +82,7 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Next action
 
-1. **Get 0.3.5 onto the phone.** Versions up to 0.3.3 carry the rate-limit bug, so the box may
+1. **Get 0.3.6 onto the phone.** Versions up to 0.3.3 carry the rate-limit bug, so the box may
    still not appear by itself on those: install the APK from
    https://github.com/mail6heatler/GRIT/releases once, by hand, and updates look after
    themselves from then on. Settings → *Check for updates* forces a check and now names the
