@@ -11,7 +11,13 @@ import { NextResponse } from "next/server";
  * window for every phone and PC together, from Vercel's address, not the user's.
  */
 const REPO = process.env.GITHUB_REPOSITORY ?? "mail6heatler/GRIT";
-const CACHE_SECONDS = 300;
+/**
+ * Short on purpose. This only has to stop a burst of checks from spending GitHub's hourly
+ * allowance; it must never be the reason a phone cannot see a release that is already out.
+ * Two minutes is at most 30 calls an hour to GitHub from Vercel, for every device at once.
+ */
+const CACHE_SECONDS = 120;
+const STALE_SECONDS = 60;
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +44,7 @@ function trim(rel: Record<string, unknown>) {
   };
 }
 
-const held = { "cache-control": `public, max-age=0, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=86400` };
+const held = { "cache-control": `public, max-age=0, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=${STALE_SECONDS}` };
 const notHeld = { "cache-control": "no-store" };
 
 export async function GET() {
