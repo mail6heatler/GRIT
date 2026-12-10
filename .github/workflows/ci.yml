@@ -111,5 +111,20 @@ jobs:
           V: ${{ steps.v.outputs.version }}
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk "grit-$V.apk"
-          gh release create "v$V" "grit-$V.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "GRIT $V" --notes-file "$RUNNER_TEMP/notes.md"
+          ls -l "grit-$V.apk"
+          gh --version | head -1
+          # Without this, a failure here is only visible in the logs, and the logs need a
+          # GitHub login. Putting the message in an annotation makes it readable from the
+          # run page by anyone, which is the difference between a five-minute fix and an hour.
+          NOTES=(--notes-file "$RUNNER_TEMP/notes.md")
+          if [ ! -s "$RUNNER_TEMP/notes.md" ]; then
+            echo "::warning::No release notes were written; falling back to generated ones."
+            NOTES=(--generate-notes)
+          fi
+          if ! OUT=$(gh release create "v$V" "grit-$V.apk" --repo "$GITHUB_REPOSITORY" \
+                       --target "$GITHUB_SHA" --title "GRIT $V" "${NOTES[@]}" 2>&1); then
+            echo "$OUT"
+            echo "::error::gh release create failed: ${OUT//$'\n'/ }"
+            exit 1
+          fi
+          echo "$OUT"
