@@ -44,10 +44,19 @@ jobs:
         run: |
           V=$(node -p "require('./package.json').version")
           echo "version=$V" >> "$GITHUB_OUTPUT"
-          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+          STATE=$(gh release view "v$V" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || echo missing)
+          if [ "$STATE" = "false" ]; then
             echo "new=false" >> "$GITHUB_OUTPUT"
             echo "v$V is already released. Nothing to build."
           else
+            # A draft means a half-finished attempt: gh creates the release as a draft,
+            # uploads the APK, then publishes it, so a failed upload leaves the draft
+            # behind. Nobody can see it and it has no tag, but `gh release view` finds it,
+            # which silently turns every later run into a 7-second no-op. Clear it out.
+            if [ "$STATE" = "true" ]; then
+              echo "::warning::Clearing a half-finished draft release for v$V and building it again."
+              gh release delete "v$V" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+            fi
             echo "new=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -112,7 +121,7 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk "grit-$V.apk"
           ls -l "grit-$V.apk"
-          gh --version | head -1
+          gh --version || true
           # Without this, a failure here is only visible in the logs, and the logs need a
           # GitHub login. Putting the message in an annotation makes it readable from the
           # run page by anyone, which is the difference between a five-minute fix and an hour.
@@ -121,10 +130,17 @@ jobs:
             echo "::warning::No release notes were written; falling back to generated ones."
             NOTES=(--generate-notes)
           fi
-          if ! OUT=$(gh release create "v$V" "grit-$V.apk" --repo "$GITHUB_REPOSITORY" \
+          # Uploading a few MB to GitHub fails now and then. Each failed attempt leaves a
+          # draft, so clear it before trying again or the next attempt reports a conflict.
+          for try in 1 2 3; do
+            if OUT=$(gh release create "v$V" "grit-$V.apk" --repo "$GITHUB_REPOSITORY" \
                        --target "$GITHUB_SHA" --title "GRIT $V" "${NOTES[@]}" 2>&1); then
-            echo "$OUT"
-            echo "::error::gh release create failed: ${OUT//$'\n'/ }"
-            exit 1
-          fi
-          echo "$OUT"
+              echo "$OUT"
+              exit 0
+            fi
+            echo "attempt $try failed: $OUT"
+            gh release delete "v$V" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag >/dev/null 2>&1 || true
+            sleep 10
+          done
+          echo "::error::Could not publish v$V after 3 tries: ${OUT//$'\n'/ }"
+          exit 1
