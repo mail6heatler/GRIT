@@ -5,7 +5,8 @@ These are documentation, not app code. Each page is private to the owner until s
 
 | File | Published title | Link | What it is | Last published |
 |---|---|---|---|---|
-| `logo-setup/` (design canvas: `canvas.json` + 7 `.dc.html` boards) | GRIT new logo and setup: pick your favourites | https://claude.ai/artifact/NetDEnrMjNT1BgrWRpgZBU | Options for the user to pick: 6 app icons (L1–L6), setup styles A (step by step), B (one page, live plan), C (chat), a shared "your plan" last screen, and 10 new setup questions (Q1–Q10). **Awaiting the user's picks** | 2026-12-10 |
+| `picks.html` | GRIT look picker | https://claude.ai/artifact/33ZdcxfSTL3PoBA2sJBNbS | **Current pick sheet.** One phone-first page: tap a logo (L1–L6), a setup style (A step by step, B one page, C chat; all end on "Your plan is ready") and extra setup questions (Q1–Q10), then Copy my picks. Picks remembered in the browser. **Awaiting the user's picks** | 2026-12-10 |
+| `logo-setup/` (design canvas: `canvas.json` + 7 `.dc.html` boards) | GRIT new logo and setup: pick your favourites | https://claude.ai/artifact/NetDEnrMjNT1BgrWRpgZBU | Options for the user to pick: 6 app icons (L1–L6), setup styles A (step by step), B (one page, live plan), C (chat), a shared "your plan" last screen, and 10 new setup questions (Q1–Q10). *Superseded by `picks.html` (the user found the canvas hard to see)* | 2026-12-10 |
 | `plan.html` | GRIT simple plan | https://claude.ai/artifact/AycbaRGSwX486X5GLBSWqB | **The current plan.** Android phone cycling the 6 screens, a "plan facts" label, calories out and in, Bangladeshi foods with Bangla names, the weight-prediction chart, 9 extras, the free tools with their logos, 6 build steps, limits. Was `atoz.html` ("GRIT A to Z") until 2026-12-10, same link. **Awaiting the user's go** | 2026-12-10 |
 | `story.html` | GRIT first 90 days | https://claude.ai/artifact/Uw57nfkq4tmyUS6fp6mqEH | Plain-English story of a Bangladeshi beginner's first 90 days: 9 chapters with phone screens, a 90-day trend chart, 26 features, limits. *Earlier, bigger scope* | 2026-12-10 |
 | `demo.html` | GRIT day walkthrough | https://claude.ai/artifact/G5StV2KUYGN4LTyLctDB7Q | 96-second animated walkthrough: one day on the phone, then the same app on a PC. 10 chapters, scrubber, `#chapter` links. *Earlier, bigger scope* | 2026-12-10 |
@@ -22,6 +23,7 @@ Publish the file as `index.html`. Before you republish, check the live version w
 
 | File | Slug |
 |---|---|
+| `picks.html` | `108ddfe9-d843-4a01-b4ae-debda56a4b61` |
 | `logo-setup/` | `af59fdc2-63a3-463b-9bab-464fe461f2a7` (Design type: publish files under `project/`, not `index.html`) |
 | `plan.html` | `50c9d601-8e15-4096-a211-eac689f22f26` |
 | `story.html` | `e23371d1-af5d-4853-8684-361f86e69b52` |

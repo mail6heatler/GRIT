@@ -7,7 +7,7 @@ The plan the user chose: https://claude.ai/artifact/AycbaRGSwX486X5GLBSWqB (`art
 
 - Next.js 15 (App Router) · TypeScript strict · Tailwind v4 · Node ≥ 20.9 (≥ 24 for `build:apk`; CI uses 24)
 - Installable PWA via Serwist. Phone-first, one thumb, works at zero signal. English UI, food names in Bangla and English.
-- **PC version = the same app**, not a second codebase: wide layouts at desktop breakpoints, installable from Edge/Chrome. The phone stays the main target; every screen ships phone layout first.
+- **PC version = the same app**, not a second codebase: wide layouts at desktop breakpoints, installable from Edge/Chrome. The phone stays the main target; every screen ships phone layout first. **PC is paused (user, 2026-12-10):** no PC layouts, PC screenshots or PC checks until the user brings it back. The website still deploys on a version bump, because the phone app's sign-in and sync run on it.
 - **Dexie 4 (IndexedDB) is the phone's working copy**: every screen reads it, every write lands there first and goes in an outbox. **Neon Postgres** (free, created from Vercel's Storage tab) is the cloud copy. Sync is last-write-wins by `updatedAt` (ARCHITECTURE §3).
 - Sign-in is GitHub login written in `src/server/` (no auth library). Only `ALLOWED_GITHUB_LOGIN` gets in.
 - **Android app = Capacitor 9** around the static export (`npm run build:apk`), installed from an APK. App id `io.github.mail6heatler.grit` and the signing key are permanent: changing either breaks updates. The key lives outside the repo (user's Desktop folder "GRIT signing key - KEEP SAFE" + GitHub secrets).

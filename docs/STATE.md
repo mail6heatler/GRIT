@@ -11,33 +11,39 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 - Phone: install the APK from https://github.com/mail6heatler/GRIT/releases (latest).
   Later versions arrive as an update box in the app (notes + one tap + Android's "Update?").
-- PC: https://grit-pink.vercel.app (Vercel deploys only on a version bump, or `[deploy]`).
+- Website https://grit-pink.vercel.app: the phone's API (sign-in, sync). PC use is paused.
 - Functions in `sin1` (Singapore). Neon should be Singapore too.
 - Built: Setup, Today, weigh-ins, typed steps, GitHub sign-in (web + app), cloud copy (Neon),
   update box (APK) / update bar (website), CI that builds + signs + releases the APK.
 - `npm run check` = typecheck + lint + 39 tests, all pass; `npm run build` and
   `npm run build:apk` pass locally. Gradle runs only in CI (no JDK / Android SDK on this PC).
-- Not yet seen on a real phone: the app sign-in deep link and sync to Neon.
+- Seen on the real phone: install, in-app update, GitHub sign-in from the app.
 
 Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/plan.html`.
 
 ## Next action
 
-2. ~~Neon~~ **done 2026-12-10** by Claude with the Vercel CLI already logged in on this PC
-   (`npx vercel integration add neon --name grit-db --meta region=sin1 --meta auth=false
-   --billing-plan free_v3 -e production`, run from a folder linked with `vercel link --project
-   grit --scope muzan-vercel`). Store `store_GWnee06TelVWb4T6`, Free plan, no card; sets
-   `DATABASE_URL` (Production). Not live until the next deploy.
-   OAuth app **done 2026-12-10** by the user (GitHub now labels the callback "Redirect URI").
-   `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` set (Production, Sensitive); deployed 0e4d00c;
-   `/api/auth/login` redirects to GitHub. **Next: user signs in on phone and PC and checks sync.**
-4. Before 2027: free Google "limited distribution" developer account; register app id
+1. **Waiting for the user's picks** on https://claude.ai/artifact/33ZdcxfSTL3PoBA2sJBNbS
+   (`artifacts/picks.html`): logo L1–L6, setup style A/B/C (all end on a "Your plan is ready"
+   screen), extra setup questions Q1–Q10. Then build: new launcher icon (`android/app/src/main/res/
+   mipmap-*`, adaptive foreground + `ic_launcher_background`), new Setup screen, and the chosen
+   questions (new `Profile` fields; any that change a formula go through `src/lib/engine/` +
+   EVIDENCE first). Ship as one version bump.
+2. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
+3. Before 2027: free Google "limited distribution" developer account; register app id
    `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).
-5. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
+
+Done 2026-12-10: Neon (`grit-db`, Singapore, free, created by Claude via the Vercel CLI already
+logged in on this PC: `npx vercel integration add neon … --billing-plan free_v3 -e production`
+from a folder linked with `vercel link --project grit --scope muzan-vercel`); GitHub OAuth app
+(user; GitHub now calls the callback "Redirect URI"); sign-in on the phone works.
+
+**PC is paused** (user, 2026-12-10): no PC layouts or PC checks. The website still deploys on a
+version bump because the phone's sign-in and sync run on it.
 
 ## Blocked on the user
 
-Signing in on the phone and PC once, to prove sign-in + sync.
+Picks on the look picker page.
 
 ## How to check a build
 

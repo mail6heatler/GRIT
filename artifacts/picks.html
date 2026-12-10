@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRIT look picker</title>
+<meta name="claude:search" content="A pick sheet for a gym app's new look. Tap one of six app icons, one of three setup screen styles shown as phone screens, and any extra setup questions, then copy the picks. Teal and gold, phone-first, like a sign-up form with big tap cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday: a clear pick sheet, big and friendly
+   IDEA a gym sign-up card: tick your choices, hand it over
+   PICTURE the home-screen preview: today's icon beside your pick, live
+   COLOUR GRIT deep teal field, white ground, gold for what is picked
+   TYPE Archivo condensed heavy + Source Sans 3
+   LAYOUT phone: one column, sticky picks bar at the bottom; wide: grids of 3 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1513);--ink:light-dark(#10201d,#e6efec);--mute:light-dark(#4a5d58,#a1b5b0);--line:light-dark(#d5dfdc,#2a3d38);--card:light-dark(#f3f6f5,#14201d);--teal:#0f6b60;--tealink:light-dark(#0f6b60,#62c6b6);--field:light-dark(#0f6b60,#0d3f39);--gold:#f2b134;--goldink:light-dark(#8a5300,#f6c661)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+h1,h2,h3{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:78%;font-weight:850;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,7vw,52px)}
+h2{font-size:clamp(30px,5vw,40px)}
+p{margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{background:var(--field);color:#fff;padding:32px 0 36px}
+.top p{color:#d7ebe6;max-width:34em;margin-top:10px}
+.home{margin-top:26px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;color:#fff}
+.app svg{width:88px;height:88px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.app small{font-size:14px;color:#cfe6e0}
+.arrow{font-size:34px;color:var(--gold);font-weight:700}
+.empty{width:88px;height:88px;border-radius:20px;border:3px dashed #8fc4b9;display:grid;place-items:center;font:800 34px Archivo,sans-serif;color:#8fc4b9}
+section{padding:40px 0 8px}
+.lead{color:var(--mute);margin:8px 0 20px;max-width:40em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px}
+.logos{grid-template-columns:repeat(auto-fit,minmax(min(160px,46%),1fr))}
+.pick{font:inherit;color:inherit;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:10px;position:relative}
+.pick:hover{border-color:var(--tealink)}
+.pick:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.pick[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold) inset}
+.pick svg.icon{width:100%;max-width:150px;height:auto;aspect-ratio:1;border-radius:24px;align-self:center}
+.pick b{font-size:19px}
+.pick span{color:var(--mute);font-size:16px;line-height:1.4}
+.pick .tag{position:absolute;top:10px;right:10px;background:var(--gold);color:#2a1c00;font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;display:none}
+.pick[aria-pressed=true] .tag{display:block}
+.style{display:flex;flex-direction:column;gap:14px;align-items:center}
+.style .pick{width:100%;align-items:center;text-align:center}
+.phone{width:300px;height:620px;border-radius:40px;background:#111;padding:10px;box-shadow:0 14px 30px rgba(0,0,0,.18);flex:none}
+.scr{width:100%;height:100%;border-radius:31px;overflow:hidden;position:relative;background:#f3f6f5;color:#10201d;font-size:14px;line-height:1.35;padding:28px 14px 0;display:flex;flex-direction:column;gap:10px;text-align:left}
+.scr h3{font-size:25px}
+.scr .m{color:#4a5d58}
+.bar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.bar i{height:5px;border-radius:3px;background:#d5dfdc}.bar i.on{background:#0f6b60}
+.opt{background:#fff;border:1.5px solid #d5dfdc;border-radius:14px;padding:11px;display:flex;gap:10px;align-items:center}
+.opt.sel{border:2.5px solid #0f6b60}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn{position:absolute;left:14px;right:14px;bottom:18px;background:#0f6b60;color:#fff;border-radius:14px;padding:13px;text-align:center;font-weight:700;font-size:16px}
+.sec{background:#fff;border:1.5px solid #d5dfdc;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.chip{border:1.5px solid #d5dfdc;border-radius:10px;padding:8px 4px;text-align:center;font-weight:700;font-size:13px;background:#fff}
+.chip.sel{border-color:#0f6b60;background:#e3f0ed;color:#0f6b60}
+.plan{position:absolute;left:0;right:0;bottom:0;background:#10201d;color:#e6efec;border-radius:22px 22px 0 0;padding:12px 14px 16px;display:flex;flex-direction:column;gap:8px}
+.plan .go{background:#f2b134;color:#2a1c00;border-radius:12px;padding:11px;text-align:center;font-weight:700}
+.chat{background:#0b1513;color:#e6efec}
+.b{max-width:86%;padding:8px 12px;border-radius:16px 16px 16px 5px;background:#172320;align-self:flex-start}
+.b.me{align-self:flex-end;background:#26806f;color:#fff;border-radius:16px 16px 5px 16px;font-weight:600}
+.ans{position:absolute;left:0;right:0;bottom:0;padding:10px 14px 18px;border-top:1px solid #263a35;background:#0b1513;display:flex;flex-direction:column;gap:7px}
+.ans div{border:1.5px solid #3b5550;border-radius:12px;padding:10px 12px;background:#172320}
+.ans small{color:#a1b5b0}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:12px}
+.q{flex-direction:row;align-items:flex-start;gap:12px}
+.box{width:28px;height:28px;border-radius:8px;border:2px solid var(--line);flex:none;display:grid;place-items:center;margin-top:2px;background:var(--bg)}
+.q[aria-pressed=true] .box{background:var(--gold);border-color:var(--gold)}
+.q[aria-pressed=true] .box::after{content:"";width:8px;height:14px;border:solid #2a1c00;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.q div{display:flex;flex-direction:column;gap:3px}
+.q em{font-style:normal;font-size:15px;color:var(--ink)}
+.last{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:20px;padding:20px;margin-top:20px}
+.last p{flex:1 1 260px}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--field);color:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.2);z-index:5}
+.sheet .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.sheet output{flex:1 1 100%;font-size:16px}
+.sheet #copy{flex:1 1 auto}
+.sheet output b{color:var(--gold)}
+.sheet button{font:700 17px "Source Sans 3",sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:var(--gold);color:#2a1c00;cursor:pointer}
+.sheet button.ghost{background:transparent;color:#fff;border:2px solid #8fc4b9}
+.sheet button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#manual{width:100%;font:16px "Source Sans 3",sans-serif;padding:8px;border-radius:10px;border:0;display:none}
+@media (prefers-reduced-motion:no-preference){.pick{transition:border-color .15s,box-shadow .15s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Pick GRIT&rsquo;s new look</h1>
+    <p>Tap one logo, one setup style and any extra questions. Then press <b>Copy my picks</b> at the bottom and paste it in the chat.</p>
+    <div class="home" aria-live="polite">
+      <div class="app"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#26806f"/><circle cx="50" cy="50" r="24" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="50" r="8" fill="#F2B134"/></svg>GRIT<small>today</small></div>
+      <span class="arrow" aria-hidden="true">&rarr;</span>
+      <div class="app" id="newApp"><span class="empty">?</span>GRIT<small>your pick</small></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="h-logo">
+    <h2 id="h-logo">1. Logo</h2>
+    <p class="lead">All six use GRIT&rsquo;s teal and gold. Tap the one you like.</p>
+    <div class="grid logos" id="logos"></div>
+  </section>
+
+  <section aria-labelledby="h-style">
+    <h2 id="h-style">2. Setup style</h2>
+    <p class="lead">This is the first screen you see after installing. Same questions, three ways to ask them.</p>
+    <div class="grid">
+      <div class="style">
+        <div class="phone" aria-hidden="true"><div class="scr">
+          <div class="bar"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          <span class="m" style="font-size:13px;font-weight:700">Step 2 of 6</span>
+          <h3>What do you want most?</h3>
+          <span class="m">Pick one. You can change it later.</span>
+          <div class="opt sel"><span class="ic" style="background:#e3f0ed;color:#0f6b60"><svg viewBox="0 0 24 24"><path d="M3 6l6 6 4-4 8 8"/><path d="M21 11v5h-5"/></svg></span><span><b>Lose fat</b><br><span class="m">Get leaner, keep your muscle.</span></span></div>
+          <div class="opt"><span class="ic" style="background:#fbefd6;color:#8a5300"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span><span><b>Build muscle</b><br><span class="m">Bigger and stronger, slowly.</span></span></div>
+          <div class="opt"><span class="ic" style="background:#e8eefb;color:#2f4fa8"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span><span><b>Get fit</b><br><span class="m">Same weight, fitter body.</span></span></div>
+          <div class="sec" style="background:#e3f0ed;border:0">This sets your daily food goal. It never goes below a safe floor.</div>
+          <div class="btn">Next</div>
+        </div></div>
+        <button type="button" class="pick" data-style="A" aria-pressed="false"><span class="tag">Picked</span><b>A &middot; Step by step</b><span>One question per screen, big tap cards, a progress bar and a short &ldquo;why we ask&rdquo;. About 6 screens.</span></button>
+      </div>
+
+      <div class="style">
+        <div class="phone" aria-hidden="true"><div class="scr">
+          <h3>Set up GRIT</h3>
+          <span class="m">Four short parts. Your plan updates as you go.</span>
+          <div class="sec"><b>1 &middot; You</b><div class="row3"><span class="chip">72.5 kg</span><span class="chip">5&prime;7&Prime;</span><span class="chip">Age 27</span></div></div>
+          <div class="sec"><b>2 &middot; Goal</b><div class="row3"><span class="chip sel">Lose fat</span><span class="chip">Muscle</span><span class="chip">Fitness</span></div></div>
+          <div class="sec"><b>3 &middot; Most of my day</b><div class="row3"><span class="chip sel">Sitting</span><span class="chip">On my feet</span><span class="chip">Heavy work</span></div></div>
+          <div class="sec"><b>4 &middot; Gym days a week</b><div class="row3"><span class="chip">3</span><span class="chip sel">4</span><span class="chip">5</span></div></div>
+          <div class="plan"><span style="font-size:12px;color:#a1b5b0">Your plan so far (example)</span><span style="font:850 24px Archivo,sans-serif;font-stretch:85%">2,050 kcal <span style="font-size:14px;color:#f6c661">&middot; 140 g protein</span></span><span class="go">Save and start</span></div>
+        </div></div>
+        <button type="button" class="pick" data-style="B" aria-pressed="false"><span class="tag">Picked</span><b>B &middot; One page</b><span>Everything on one scrolling page in four parts. Your daily calories update live at the bottom as you answer.</span></button>
+      </div>
+
+      <div class="style">
+        <div class="phone" aria-hidden="true"><div class="scr chat">
+          <b style="font:800 18px Archivo,sans-serif;font-stretch:85%">Setting up GRIT</b>
+          <span class="b">Hi, I&rsquo;m GRIT. A few quick questions and your plan is ready.</span>
+          <span class="b">What do you want most?</span>
+          <span class="b me">Lose fat</span>
+          <span class="b">Your weight today?</span>
+          <span class="b me">72.5 kg</span>
+          <span class="b">How does most of your day look?</span>
+          <div class="ans"><div><b>Sitting</b> <small>desk, study</small></div><div><b>On my feet</b> <small>shop, walking</small></div><div><b>Heavy work</b> <small>carrying, building</small></div></div>
+        </div></div>
+        <button type="button" class="pick" data-style="C" aria-pressed="false"><span class="tag">Picked</span><b>C &middot; Chat</b><span>GRIT asks like a friend and you tap answers. Feels quick and personal; a little slower to change one answer.</span></button>
+      </div>
+    </div>
+
+    <div class="last">
+      <div class="phone" aria-hidden="true" style="width:260px;height:520px"><div class="scr">
+        <span style="font-size:12px;font-weight:700;color:#8a5300">EXAMPLE NUMBERS</span>
+        <h3>Your plan is ready</h3>
+        <div style="background:#0f6b60;color:#fff;border-radius:16px;padding:14px"><span>Eat each day</span><br><b style="font:850 34px Archivo,sans-serif;font-stretch:85%">2,050 kcal</b></div>
+        <div class="row3"><span class="chip">140 g protein</span><span class="chip">60 g fat</span><span class="chip">238 g carbs</span></div>
+        <div class="sec" style="font-size:13px"><b>How GRIT got it</b>
+          <span>Body at rest 1,660</span><span>Moving around +330</span><span>Gym (4 days) +160</span><span>Digesting food +200</span><b>You burn 2,350, eat 300 less</b></div>
+      </div></div>
+      <p><b>Every style ends on this screen.</b> It shows your daily calories and protein straight away, and how GRIT worked them out, so the numbers never feel like magic. Nothing to pick here.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-q">
+    <h2 id="h-q">3. Extra setup questions</h2>
+    <p class="lead">Setup asks 9 things today. Tick any you want added. Each is one tap and makes GRIT smarter; none slows down daily logging.</p>
+    <div class="qs" id="qs"></div>
+  </section>
+</main>
+
+<div class="sheet">
+  <div class="wrap">
+    <output id="sum">Nothing picked yet.</output>
+    <button type="button" class="ghost" id="clear">Clear</button>
+    <button type="button" id="copy">Copy my picks</button>
+    <input id="manual" readonly aria-label="Your picks as text">
+  </div>
+</div>
+
+<script>
+{
+const G='#0F6B60',Y='#F2B134';
+const LOGOS=[
+ ['L1','Barbell G','The G from GRIT, with a barbell as its middle bar.',`<rect width="100" height="100" fill="${G}"/><path d="M68.4 31.6A26 26 0 1 0 74.4 58.9" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><line x1="50" y1="53" x2="86" y2="53" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="68" y="41" width="7" height="24" rx="2" fill="${Y}"/><rect x="77" y="45" width="5" height="16" rx="1.5" fill="${Y}"/>`],
+ ['L2','Weight plate','A gold gym plate with its three grip holes.',`<rect width="100" height="100" fill="${G}"/><circle cx="50" cy="50" r="34" fill="${Y}"/><circle cx="50" cy="50" r="24" fill="none" stroke="#C98A12" stroke-width="2.5"/><circle cx="50" cy="50" r="7" fill="${G}"/>${[0,120,240].map(a=>`<rect x="43" y="19" width="14" height="7" rx="3.5" fill="${G}" transform="rotate(${a} 50 50)"/>`).join('')}`],
+ ['L3','Dumbbell','A bold slanted dumbbell. Easiest to read when small.',`<rect width="100" height="100" fill="${G}"/><g transform="rotate(-35 50 50)"><rect x="30" y="46" width="40" height="8" rx="3" fill="#fff"/><rect x="17" y="30" width="11" height="40" rx="3" fill="${Y}"/><rect x="28" y="36" width="6" height="28" rx="2" fill="#F6C661"/><rect x="72" y="30" width="11" height="40" rx="3" fill="${Y}"/><rect x="66" y="36" width="6" height="28" rx="2" fill="#F6C661"/></g>`],
+ ['L4','Kettlebell','A white kettlebell with a small G pressed in.',`<rect width="100" height="100" fill="${G}"/><path d="M36 46V34A14 14 0 0 1 64 34V46" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="62" r="22" fill="#fff"/><path d="M56.4 55.6A9 9 0 1 0 58.5 65" fill="none" stroke="${G}" stroke-width="4" stroke-linecap="round"/><line x1="50.5" y1="63" x2="58.5" y2="63" stroke="${G}" stroke-width="4" stroke-linecap="round"/><rect x="34" y="82" width="32" height="5" rx="2.5" fill="${Y}"/>`],
+ ['L5','Lift and grow','A barbell over rising bars: you lift, numbers go up.',`<rect width="100" height="100" fill="${G}"/><line x1="16" y1="28" x2="84" y2="28" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="20" y="18" width="7" height="20" rx="2" fill="#fff"/><rect x="73" y="18" width="7" height="20" rx="2" fill="#fff"/><rect x="26" y="64" width="12" height="18" rx="2.5" fill="${Y}"/><rect x="44" y="53" width="12" height="29" rx="2.5" fill="${Y}"/><rect x="62" y="42" width="12" height="40" rx="2.5" fill="${Y}"/>`],
+ ['L6','The word GRIT','The full name, heavy and narrow, on a gold barbell.',`<rect width="100" height="100" fill="${G}"/><text x="50" y="59" text-anchor="middle" font-family="Archivo, Arial Narrow, sans-serif" font-weight="900" font-stretch="70%" font-size="31" fill="#fff">GRIT</text><line x1="27" y1="71" x2="73" y2="71" stroke="${Y}" stroke-width="3" stroke-linecap="round"/><rect x="29" y="64" width="5" height="14" rx="1.5" fill="${Y}"/><rect x="66" y="64" width="5" height="14" rx="1.5" fill="${Y}"/>`]
+];
+const QS=[
+ ['Q1','Target weight','A number, or “not sure yet”','Shows a likely date range for getting there.'],
+ ['Q2','How long you have trained','New · under 1 year · 1–3 years · 3+','Sets starting weights and how fast to add more.'],
+ ['Q3','Which days you train','Sat · Sun · Mon · Tue · Wed · Thu · Fri','Plans rest days and reminds you on the right days.'],
+ ['Q4','What time you train','Morning · Afternoon · Evening · Night','Sets the reminder time.'],
+ ['Q5','Other sports you play','Football · Cricket · Badminton · Running · None','Counts what those burn, so your food goal stays right.'],
+ ['Q6','Pain or injury','Knee · Lower back · Shoulder · Wrist · None','Leaves out exercises that load that spot.'],
+ ['Q7','Waist size (optional)','Inches or cm, with a picture of where to measure','A better body-fat guess than weight alone.'],
+ ['Q8','Rice in your meals','Every meal · Once a day · Rarely','Food ideas that fit a Bangladeshi plate.'],
+ ['Q9','Usual sleep','Under 6 h · 6–7 h · 7–8 h · 8 h or more','Short sleep slows recovery; GRIT can tell you.'],
+ ['Q10','Water reminders','On · Off','A gentle nudge to drink through the day.']
+];
+const KEY='grit-picks-v1';
+let s={logo:null,style:null,qs:[]};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)s={logo:v.logo??null,style:v.style??null,qs:Array.isArray(v.qs)?v.qs:[]}}catch(e){}
+const svg=(id,cls)=>`<svg class="${cls}" viewBox="0 0 100 100" role="img" aria-label="${id}">${LOGOS.find(l=>l[0]===id)[3]}</svg>`;
+const logosEl=document.getElementById('logos'),qsEl=document.getElementById('qs');
+logosEl.innerHTML=LOGOS.map(([id,name,line])=>`<button type="button" class="pick" data-logo="${id}" aria-pressed="false"><span class="tag">Picked</span>${svg(id,'icon')}<b>${id} · ${name}</b><span>${line}</span></button>`).join('');
+qsEl.innerHTML=QS.map(([id,t,a,w])=>`<button type="button" class="pick q" data-q="${id}" aria-pressed="false"><span class="box"></span><div><b>${id} · ${t}</b><em>${a}</em><span>${w}</span></div></button>`).join('');
+const sum=document.getElementById('sum'),newApp=document.getElementById('newApp'),manual=document.getElementById('manual');
+const text=()=>{const p=[];if(s.logo)p.push('Logo '+s.logo);if(s.style)p.push('setup '+s.style);if(s.qs.length)p.push('questions '+s.qs.join(' '));return p.join(', ')};
+function render(){
+  document.querySelectorAll('[data-logo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.logo===s.logo));
+  document.querySelectorAll('[data-style]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.style===s.style));
+  document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',s.qs.includes(b.dataset.q)));
+  newApp.innerHTML=(s.logo?svg(s.logo,''):'<span class="empty">?</span>')+'GRIT<small>'+(s.logo?'your pick, '+s.logo:'your pick')+'</small>';
+  const t=text();
+  sum.innerHTML=t?'Your picks: <b></b>':'Nothing picked yet.';
+  if(t)sum.querySelector('b').textContent=t;
+  manual.value=t;
+  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.logo){s.logo=s.logo===b.dataset.logo?null:b.dataset.logo}
+  else if(b.dataset.style){s.style=s.style===b.dataset.style?null:b.dataset.style}
+  else if(b.dataset.q){const q=b.dataset.q;s.qs=s.qs.includes(q)?s.qs.filter(x=>x!==q):QS.map(x=>x[0]).filter(x=>x===q||s.qs.includes(x))}
+  else if(b.id==='clear'){s={logo:null,style:null,qs:[]}}
+  else if(b.id==='copy'){
+    const t=text();
+    if(!t){sum.textContent='Pick something first.';return}
+    navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied!';setTimeout(()=>b.textContent='Copy my picks',2000)}).catch(()=>{manual.style.display='block';manual.focus();manual.select();b.textContent='Copy the text below'});
+    return;
+  }else return;
+  render();
+});
+render();
+}
+</script>
+</body>
+</html>
