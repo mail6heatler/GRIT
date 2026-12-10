@@ -7,8 +7,7 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**Step 1 built and pushed (2026-12-10). Not yet on Vercel: waiting for the user to approve
-the Vercel connector's team access.** Setup, Today, weigh-ins, typed steps, GitHub sign-in, cloud
+**Step 1 built and pushed (2026-12-10). Vercel project created; first deploy running.** Setup, Today, weigh-ins, typed steps, GitHub sign-in, cloud
 copy (Neon), phone preview, update bar, CI. Checked in the phone preview: every screen in
 light and dark, small and big phone, PC layout, the taps (weigh-in, steps, Why, Setup
 validation), offline reload, and the full update flow (bar → Update → new version, data kept).
@@ -18,12 +17,12 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Next action
 
-1. **Vercel project** linked to the repo (team `team_amXYVyLcdjQNwueNkh3NBxmO`, slug
-   `muzan-vercel`). The connector first needs the user to approve team access
-   (`authorize_team_access` gives a 10-minute link). Then: `create_git_project`,
-   `update_project` with `autoAssignCustomDomains: false` (release = promote) and
-   `ssoProtection: null` (test links open on the phone without a Vercel login; sandbox only).
-   Env (Production): `AUTH_SECRET` (random, sensitive), `ALLOWED_GITHUB_LOGIN=mail6heatler`.
+1. ~~Vercel project~~ **done 2026-12-10**: project `grit` (`prj_mMNa5X4GURa0weWDNUGyJ19Qu8Dt`),
+   team `team_amXYVyLcdjQNwueNkh3NBxmO` (slug `muzan-vercel`), linked to the repo, Node 22,
+   `autoAssignCustomDomains: false` (release = promote), `ssoProtection: null` (test links
+   open on the phone without a Vercel login; sandbox only). Env (Production): `AUTH_SECRET`
+   (sensitive), `ALLOWED_GITHUB_LOGIN=mail6heatler`. If the connector says 403 for this team
+   again, `authorize_team_access` gives the user a 10-minute approval link.
 2. **The user does two things by hand** (secrets never go through chat):
    - Vercel → Storage → Create Database → Neon → Free → connect to the GRIT project
      (Production). Stop if it asks for a card. This sets `DATABASE_URL`.
