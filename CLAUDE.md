@@ -5,7 +5,7 @@ The plan the user chose: https://claude.ai/artifact/AycbaRGSwX486X5GLBSWqB (`art
 
 ## Locked decisions
 
-- Next.js 15 (App Router) · TypeScript strict · Tailwind v4 · Node ≥ 20.9
+- Next.js 15 (App Router) · TypeScript strict · Tailwind v4 · Node ≥ 20.9 (≥ 24 for `build:apk`; CI uses 24)
 - Installable PWA via Serwist. Phone-first, one thumb, works at zero signal. English UI, food names in Bangla and English.
 - **PC version = the same app**, not a second codebase: wide layouts at desktop breakpoints, installable from Edge/Chrome. The phone stays the main target; every screen ships phone layout first.
 - **Dexie 4 (IndexedDB) is the phone's working copy**: every screen reads it, every write lands there first and goes in an outbox. **Neon Postgres** (free, created from Vercel's Storage tab) is the cloud copy. Sync is last-write-wins by `updatedAt` (ARCHITECTURE §3).

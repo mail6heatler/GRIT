@@ -90,11 +90,19 @@ jobs:
 
       - name: Check the signature
         if: steps.v.outputs.new == 'true'
+        env:
+          # SHA-256 of the GRIT signing certificate. Android refuses an update signed with any other key.
+          GRIT_CERT_SHA256: f7848f1ed34075771242430bc3d770104ff75354b6053c565a73c04fa7248bd5
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
+          ls -la android/app/build/outputs/apk/release/
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
-          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
-          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | head -1
+          OUT=$("$ANDROID_HOME/build-tools/$BT/apksigner" verify --verbose --print-certs "$APK" 2>&1) || { echo "$OUT"; exit 1; }
+          echo "$OUT" | grep -v "^WARNING" || true
+          if ! echo "$OUT" | tr -d ': ' | tr 'A-F' 'a-f' | grep -q "$GRIT_CERT_SHA256"; then
+            echo "::error::The APK is not signed with the GRIT key"; exit 1
+          fi
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | head -1 || true
 
       - name: Publish the release
         if: steps.v.outputs.new == 'true'
