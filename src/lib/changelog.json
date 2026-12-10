@@ -1,5 +1,15 @@
 [
   {
+    "version": "0.3.4",
+    "date": "2026-12-10",
+    "fixed": [
+      "Updates actually arrive. GRIT asked GitHub directly, and GitHub only allows 60 questions an hour from one internet address — shared with every other device on your WiFi. Once that ran out GitHub said no, and GRIT showed nothing at all. It now asks the GRIT website, which asks GitHub once for everybody.",
+      "A look for updates that fails now tries again a minute and a half later, a few times over, instead of going quiet for six hours.",
+      "Settings says so in red when the last look failed, with the reason, instead of silently showing an old “Looked 3 hours ago”.",
+      "A check is no longer blocked by Android claiming the phone is offline when it is not."
+    ]
+  },
+  {
     "version": "0.3.3",
     "date": "2026-12-10",
     "new": [

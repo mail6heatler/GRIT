@@ -11,7 +11,7 @@ import { startNativeSignIn } from "@/lib/nativeAuth";
 import { readLatestTarget } from "@/lib/repo";
 import { useUi } from "@/lib/store";
 import { syncNow } from "@/lib/sync";
-import { lastUpdateCheck, onUpdateChecked, requestUpdateCheck } from "./AppUpdate";
+import { lastUpdateCheck, lastUpdateError, onUpdateChecked, requestUpdateCheck } from "./AppUpdate";
 import { NotesList } from "./ReleaseNotes";
 import { signOut } from "./useAppEffects";
 import { IconBack, IconChevron, IconCloud } from "./icons";
@@ -27,6 +27,7 @@ export default function Settings({ profile }: { profile: Profile }) {
   const sandbox = isSandbox();
   const native = isNativeApp();
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);
   // What's new is long, so the box starts closed and remembers how you left it.
   const [openNotes, setOpenNotes] = useState(false);
   useEffect(() => {
@@ -48,7 +49,10 @@ export default function Settings({ profile }: { profile: Profile }) {
   };
   useEffect(() => {
     if (!native) return;
-    const read = () => setCheckedAt(lastUpdateCheck());
+    const read = () => {
+      setCheckedAt(lastUpdateCheck());
+      setCheckError(lastUpdateError());
+    };
     read();
     return onUpdateChecked(read);
   }, [native]);
@@ -140,8 +144,11 @@ export default function Settings({ profile }: { profile: Profile }) {
               <p className="text-[13px] text-mute">
                 {native ? "Android app" : "Website"} · build {COMMIT}
               </p>
-              {native && checkedAt && (
-                <p className="text-[13px] text-mute">Looked {formatDistanceToNow(checkedAt, { addSuffix: true })}</p>
+              {native && checkError ? (
+                <p className="text-[13px] text-bad">Could not look: {checkError}</p>
+              ) : (
+                native &&
+                checkedAt && <p className="text-[13px] text-mute">Looked {formatDistanceToNow(checkedAt, { addSuffix: true })}</p>
               )}
             </div>
             <button

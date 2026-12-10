@@ -7,9 +7,20 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.3.3 pushed (2026-12-10).** 0.3.0 was the look-and-goals release (dumbbell icon, recomp,
-pace, target weight, Hall forecast); 0.3.1–0.3.3 are update-box and layout fixes on top.
+**0.3.4 pushed (2026-12-10).** 0.3.0 was the look-and-goals release (dumbbell icon, recomp,
+pace, target weight, Hall forecast); 0.3.1–0.3.4 are update-box and layout fixes on top.
 v0.3.0, v0.3.1 and v0.3.2 released green.
+
+**Why the phone saw no update box — found, 2026-12-10.** GitHub caps unauthenticated
+api.github.com calls at **60 an hour per IP address**, shared by every device on the WiFi.
+This PC's own diagnostics spent the whole budget (`X-RateLimit-Remaining: 0`), so the
+phone's check got a 403, and a failed automatic check was silent: no box, no message, and
+nothing again for six hours. Nothing was wrong with the releases. 0.3.4 fixes it:
+`/api/release` on the website mirrors the newest release (CDN-cached 5 min, CORS for
+`https://localhost`, optional `GITHUB_TOKEN`), `findUpdate` asks that first and falls back
+to api.github.com, a failed check retries at 90s × n up to 4 times, and Settings shows the
+failure in red. **Never diagnose this by curling api.github.com from the user's network** —
+it causes the bug. Use the mirror, or `gh` (not installed on the ACER PC).
 
 - Phone: install the APK from https://github.com/mail6heatler/GRIT/releases (latest).
   Later versions arrive as an update box in the app (notes + one tap + Android's "Update?").
@@ -17,7 +28,7 @@ v0.3.0, v0.3.1 and v0.3.2 released green.
 - Functions in `sin1` (Singapore). Neon should be Singapore too.
 - Built: Setup, Today, weigh-ins, typed steps, GitHub sign-in (web + app), cloud copy (Neon),
   update box (APK) / update bar (website), CI that builds + signs + releases the APK.
-- `npm run check` = typecheck + lint + **59 tests**, all pass; `npm run build` passes.
+- `npm run check` = typecheck + lint + **72 tests**, all pass; `npm run build` passes.
   Gradle runs only in CI (no JDK / Android SDK on either PC).
 - **`npm run build:apk` would not run on the ACER PC**: it parks `src/app/api` with a rename,
   and the editor's tsserver holds a handle on the folder, so Windows refuses with EPERM. Close
@@ -28,8 +39,11 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Next action
 
-1. **Check the update box on the phone.** If it still does not appear, Settings → *Check for
-   updates* forces one; it ignores every timer. The launcher icon changes with 0.3.0.
+1. **Get 0.3.4 onto the phone.** Versions up to 0.3.3 carry the rate-limit bug, so the box may
+   still not appear by itself: install the APK from
+   https://github.com/mail6heatler/GRIT/releases once, by hand, and updates look after
+   themselves from then on. Settings → *Check for updates* forces a check and now names the
+   reason when it fails. The launcher icon changes with 0.3.0.
 2. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
 3. Before 2027: free Google "limited distribution" developer account; register app id
    `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).

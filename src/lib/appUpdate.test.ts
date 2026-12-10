@@ -7,11 +7,26 @@ const APK = {
   size: 1_600_000,
 };
 
-function answer(body: unknown, status = 200) {
+type Reply = { status: number; body?: unknown } | "offline";
+
+/** Answers the website mirror and api.github.com separately, the way the phone sees them. */
+function serve(routes: { mirror: Reply; github: Reply }) {
+  const calls: string[] = [];
   vi.stubGlobal(
     "fetch",
-    vi.fn(async () => ({ ok: status >= 200 && status < 300, status, json: async () => body }) as unknown as Response),
+    vi.fn(async (url: string) => {
+      calls.push(url);
+      const r = url.includes("api.github.com") ? routes.github : routes.mirror;
+      if (r === "offline") throw new TypeError("Failed to fetch");
+      return { ok: r.status >= 200 && r.status < 300, status: r.status, json: async () => r.body } as unknown as Response;
+    }),
   );
+  return calls;
+}
+
+/** Both sources healthy and agreeing, which is the normal case. */
+function answer(rel: unknown) {
+  return serve({ mirror: { status: 200, body: { release: rel } }, github: { status: 200, body: rel } });
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -59,12 +74,40 @@ describe("findUpdate offers nothing once you are on the newest build", () => {
   });
 
   it("treats no releases at all as up to date", async () => {
-    answer({}, 404);
+    serve({ mirror: { status: 200, body: { release: null } }, github: { status: 404, body: {} } });
     expect(await findUpdate("0.3.1")).toBeNull();
   });
+});
 
-  it("throws when GitHub refuses, so the app can say so instead of claiming it is newest", async () => {
-    answer({}, 403);
+describe("findUpdate survives GitHub's rate limit, which is shared by IP address", () => {
+  const NEWER = { tag_name: "v0.3.2", body: "### Fixed\n- a thing", assets: [APK] };
+
+  it("finds the update through the website even when GitHub refuses the phone", async () => {
+    const calls = serve({ mirror: { status: 200, body: { release: NEWER } }, github: { status: 403, body: {} } });
+    const u = await findUpdate("0.3.1");
+    expect(u!.version).toBe("0.3.2");
+    // The mirror answered, so GitHub was never asked and its cap was never touched.
+    expect(calls.some((c) => c.includes("api.github.com"))).toBe(false);
+  });
+
+  it("falls back to GitHub when the website is down", async () => {
+    const calls = serve({ mirror: { status: 502, body: {} }, github: { status: 200, body: NEWER } });
+    expect((await findUpdate("0.3.1"))!.version).toBe("0.3.2");
+    expect(calls.some((c) => c.includes("api.github.com"))).toBe(true);
+  });
+
+  it("falls back to GitHub when the website cannot be reached at all", async () => {
+    serve({ mirror: "offline", github: { status: 200, body: NEWER } });
+    expect((await findUpdate("0.3.1"))!.version).toBe("0.3.2");
+  });
+
+  it("throws when both ways fail, so the app can say so instead of claiming it is newest", async () => {
+    serve({ mirror: { status: 502, body: {} }, github: { status: 403, body: {} } });
     await expect(findUpdate("0.3.1")).rejects.toThrow("403");
+  });
+
+  it("throws when there is no internet, rather than reporting up to date", async () => {
+    serve({ mirror: "offline", github: "offline" });
+    await expect(findUpdate("0.3.1")).rejects.toThrow(/fetch/i);
   });
 });

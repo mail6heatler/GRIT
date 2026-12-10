@@ -18,8 +18,17 @@ const CHECK_EVERY = 6 * 60 * 60 * 1000;
  * invisible for an hour of reopening the app, which is exactly how it looks broken.
  */
 const RECHECK_ON_OPEN_AFTER = 5 * 60 * 1000;
+/**
+ * A check can fail for reasons that have nothing to do with this phone: GitHub caps
+ * unauthenticated calls at 60 an hour per IP address, shared with everything else on the
+ * WiFi. Waiting six hours after one of those turns a passing problem into a broken app,
+ * so a failed check is retried soon, a few times, backing off each time.
+ */
+const RETRY_AFTER_FAIL = 90 * 1000;
+const RETRIES = 4;
 const CHECK_EVENT = "grit:check-update";
 const CHECKED_KEY = "grit:updateCheckedAt";
+const FAILED_KEY = "grit:updateCheckFailed";
 const CHECKED_EVENT = "grit:update-checked";
 
 /** Settings → "Check for updates". */
@@ -33,7 +42,12 @@ export function lastUpdateCheck(): number | null {
   return Number.isFinite(v) && v > 0 ? v : null;
 }
 
-/** Calls `onChange` after each successful check. Returns the unsubscribe. */
+/** Why the last look for an update failed, or null if it worked. Shown in Settings. */
+export function lastUpdateError(): string | null {
+  return localStorage.getItem(FAILED_KEY);
+}
+
+/** Calls `onChange` after each check, worked or not. Returns the unsubscribe. */
 export function onUpdateChecked(onChange: () => void): () => void {
   window.addEventListener(CHECKED_EVENT, onChange);
   return () => window.removeEventListener(CHECKED_EVENT, onChange);
@@ -73,6 +87,15 @@ function writeMinimised(version: string | null): void {
   }
 }
 
+function writeFailure(why: string | null): void {
+  try {
+    if (why) localStorage.setItem(FAILED_KEY, why);
+    else localStorage.removeItem(FAILED_KEY);
+  } catch {
+    /* private mode: it just will not be remembered */
+  }
+}
+
 const mb = (bytes: number) => `${(bytes / 1_048_576).toFixed(1)} MB`;
 
 /**
@@ -83,23 +106,39 @@ export default function AppUpdate() {
   const [stage, setStage] = useState<Stage>({ kind: "hidden" });
   const [small, setSmall] = useState(false);
   const lastCheck = useRef(0);
+  const fails = useRef(0);
+  const retry = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const checkRef = useRef<(manual: boolean) => void>(() => {});
   const stageRef = useRef(stage);
   stageRef.current = stage;
   const busy = stage.kind === "downloading" || stage.kind === "installing";
 
   const check = useCallback(async (manual: boolean) => {
-    if (isOffline()) {
-      if (manual) useUi.getState().setNote("No internet. Try again when you are online.");
+    // Only the manual check trusts this flag: Android's WebView sometimes reports offline
+    // while the connection is fine, and that must not be what stops updates arriving.
+    if (manual && isOffline()) {
+      useUi.getState().setNote("No internet. Try again when you are online.");
       return;
     }
+    if (retry.current) clearTimeout(retry.current);
     lastCheck.current = Date.now();
     let update: AvailableUpdate | null;
     try {
       update = await findUpdate(APP_VERSION);
-    } catch {
-      if (manual) useUi.getState().setNote("Could not reach GitHub. Try again in a minute.");
+    } catch (e) {
+      const why = e instanceof Error && e.message ? e.message : "GitHub could not be reached";
+      writeFailure(why);
+      window.dispatchEvent(new Event(CHECKED_EVENT));
+      if (manual) {
+        useUi.getState().setNote(`Could not look for updates: ${why}.`);
+      } else if (fails.current < RETRIES) {
+        fails.current += 1;
+        retry.current = setTimeout(() => checkRef.current(false), RETRY_AFTER_FAIL * fails.current);
+      }
       return;
     }
+    fails.current = 0;
+    writeFailure(null);
     localStorage.setItem(CHECKED_KEY, String(Date.now()));
     window.dispatchEvent(new Event(CHECKED_EVENT));
 
@@ -123,6 +162,7 @@ export default function AppUpdate() {
     }
     setStage({ kind: "ready", update });
   }, []);
+  checkRef.current = check;
 
   useEffect(() => {
     const first = setTimeout(() => void check(false), 2500);
@@ -151,6 +191,7 @@ export default function AppUpdate() {
     return () => {
       dropped = true;
       clearTimeout(first);
+      if (retry.current) clearTimeout(retry.current);
       clearInterval(every);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener(CHECK_EVENT, onManual);

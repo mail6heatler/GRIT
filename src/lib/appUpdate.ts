@@ -1,4 +1,5 @@
 import { registerPlugin, type PluginListenerHandle } from "@capacitor/core";
+import { apiUrl } from "./api";
 import { fromMarkdown, isNewer, type ReleaseNotes } from "./releaseNotes";
 
 /**
@@ -36,18 +37,55 @@ interface GhRelease {
   assets?: { name: string; browser_download_url: string; size: number }[];
 }
 
-/** null when up to date. Throws when GitHub cannot be reached or refuses (e.g. rate limit). */
-export async function findUpdate(current: string): Promise<AvailableUpdate | null> {
-  const r = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-    headers: { accept: "application/vnd.github+json" },
+/**
+ * Two ways to the same answer, best first.
+ *
+ * 1. The website's own mirror. GitHub's cap of 60 calls an hour is **per IP**, so a phone
+ *    shares it with every other device on the WiFi and with everyone behind the carrier's
+ *    NAT. Spent by someone else, the app's check fails and no update ever appears. The
+ *    mirror is cached, so GitHub counts one call for all of them.
+ * 2. api.github.com, in case the website is down or the deploy predates the mirror.
+ */
+function sources(): { url: string; mirror: boolean }[] {
+  return [
+    { url: apiUrl("/api/release"), mirror: true },
+    { url: `https://api.github.com/repos/${REPO}/releases/latest`, mirror: false },
+  ];
+}
+
+/** The newest release, or null when the repo has none. Throws when the source cannot answer. */
+async function load(src: { url: string; mirror: boolean }): Promise<GhRelease | null> {
+  const r = await fetch(src.url, {
+    headers: { accept: src.mirror ? "application/json" : "application/vnd.github+json" },
     cache: "no-store",
   });
-  if (r.status === 404) return null; // no release yet
-  if (!r.ok) throw new Error(`GitHub answered ${r.status}`);
-  const rel = (await r.json()) as GhRelease;
+  if (!src.mirror && r.status === 404) return null; // no release yet
+  if (!r.ok) throw new Error(`${src.mirror ? "The website" : "GitHub"} answered ${r.status}`);
+  if (!src.mirror) return (await r.json()) as GhRelease;
+  const body = (await r.json()) as { release?: GhRelease | null };
+  return body.release ?? null;
+}
+
+function pick(rel: GhRelease, current: string): AvailableUpdate | null {
   const version = (rel.tag_name ?? "").replace(/^v/, "");
   if (rel.draft || rel.prerelease || !isNewer(version, current)) return null;
   const apk = rel.assets?.find((a) => a.name.endsWith(".apk"));
   if (!apk || !apk.browser_download_url.startsWith("https://github.com/")) return null;
   return { version, notes: fromMarkdown(rel.body ?? ""), apkUrl: apk.browser_download_url, sizeBytes: apk.size };
+}
+
+/** null when up to date. Throws only when no source could answer, so "up to date" is never a guess. */
+export async function findUpdate(current: string): Promise<AvailableUpdate | null> {
+  let last: Error | null = null;
+  for (const src of sources()) {
+    let rel: GhRelease | null;
+    try {
+      rel = await load(src);
+    } catch (e) {
+      last = e instanceof Error ? e : new Error(String(e));
+      continue;
+    }
+    return rel ? pick(rel, current) : null;
+  }
+  throw last ?? new Error("GitHub could not be reached");
 }
