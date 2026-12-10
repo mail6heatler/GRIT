@@ -7,8 +7,8 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**Stage 0 — not started.** Planning complete, no code written yet.
-Last updated: 2026-12-06
+**Stage 0 — not started. Waiting for the user's go on the online-first plan.**
+No code written yet. Last updated: 2026-12-09
 
 Repo: https://github.com/mail6heatler/GRIT — `main`, pushed.
 
@@ -22,21 +22,26 @@ Repo: https://github.com/mail6heatler/GRIT — `main`, pushed.
 | `site/index.html` | Published plain-English overview page (documentation, not app code) |
 | `site/promo.html` | Published animated promo reel, 10 timed scenes (documentation, not app code) |
 | `site/ui.html` | Published phone-screen mockup: 5 interactive app screens, dark and light (documentation, not app code) |
+| `site/atoz.html` | Published "GRIT A to Z" online-first proposal: 3 UI directions, pipelines, A–Z features, tools, stages, AI cost, decision form (documentation, not app code) |
 
 Published overview: https://claude.ai/artifact/B8g9ZBb816FWwrGKcHFGjE
 Published promo reel: https://claude.ai/artifact/CfqV2yxRomx8FmrKBjn3Ns
 Published phone screens: https://claude.ai/artifact/5eS3h9cEZMZZpPsRJUJRny
+Published A-to-Z plan: https://claude.ai/artifact/AycbaRGSwX486X5GLBSWqB
 
 The phone mockup is the reference for Stage 2 UI work: screen layouts, the tab bar,
 the provenance tags and the dark/light app palettes are all settled there.
 
 ## Next action
 
-**Stage 0:** scaffold the repo — Next.js 15 + TypeScript + Tailwind v4, Dexie schema v1
-from ARCHITECTURE §4, Serwist PWA shell, installable and empty.
-Then **Stage 1:** `src/lib/engine/` with its Vitest suite, written before any UI.
+**Wait for the user's "go"** on `site/atoz.html` (the proposal moves GRIT online-first).
+Their picks: look (A Logbook / B One button / C Ask GRIT), cloud (Supabase recommended),
+AI model (Claude Opus 5.5 default, Haiku 5.5 cheaper, or none), sign-in, gym equipment, days a week.
 
-Build order in full: ARCHITECTURE §7.
+On go: rewrite CLAUDE.md locked decisions + ARCHITECTURE.md for online-first (Supabase
+Postgres as truth, Dexie as phone copy + outbox, rules 12–14, schema columns), then
+**Stage 0 (online):** Next.js + Supabase + sign-in + RLS schema + outbox + Serwist + CI + deploy.
+Stage list in the plan page supersedes ARCHITECTURE §7 once approved.
 
 ## Blocked on the user
 
@@ -52,6 +57,9 @@ screen, so the engine is built generically and reads them from `profile`.
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
 
+- `2026-12-09` User asked to go online-first: cloud is the source of truth, the phone keeps
+  an offline copy. Proposal published (`site/atoz.html`). **Not yet approved** — CLAUDE.md
+  still says offline-only until the user says go.
 - `2026-12-05` Food logging set to "full database + barcode", highest-friction option.
   Mitigated by the three-tier cache and the 60-second daily budget rather than downgraded.
 - `2026-12-05` Local-only storage, no cloud sync. Makes export a first-class feature.
