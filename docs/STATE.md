@@ -40,8 +40,13 @@ Today / Workout / Food / Weight / Progress, teal + turmeric, light and dark. `ui
    "Download" prompt (Android always asks once to install). Signing key in a GitHub secret + a backup copy.
    Proposed flow: test link first, the user says "release", then it reaches the phone.
 
-**Waiting on:** the user's "go", plus a Supabase account connected via claude.ai Connectors (Vercel is
-already connected: Hobby plan, GitHub login). Node.js must be installed on this PC first (winget).
+**Waiting on:** the user's "go". Vercel is already connected (Hobby plan, GitHub login).
+Node.js must be installed on this PC first (winget).
+**Proposed 2026-12-10, waiting for the user's OK:** drop Supabase for **Neon Postgres created from Vercel's
+Storage tab** (Vercel has had no database of its own since Dec 2024). One account and no 7-day pause
+(Neon sleeps after 5 min and wakes on the next request). The trade: Claude writes sign-in itself (GitHub
+login via Auth.js) and server data routes instead of RLS. The photo is stored small in the DB, so no Blob.
+Stop if any step asks for a card. Plan page still says Supabase; update it if approved.
 
 **The simple plan is decided and published (2026-12-10).** The user found the
 earlier plan too complicated and asked for a straight, plain app. What they chose:
@@ -70,8 +75,8 @@ user's phone first). Every step: phone layout first, then PC.
 
 ## Blocked on the user
 
-The go, and a Supabase account connected in claude.ai Connectors. Gym equipment and training days
-are now questions on the in-app Setup screen.
+The go, and OK on Neon-via-Vercel vs Supabase. Gym equipment and training days are now questions
+on the in-app Setup screen.
 
 ## Decision log
 
