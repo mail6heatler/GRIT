@@ -7,8 +7,20 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.3.4 pushed (2026-12-10).** 0.3.0 was the look-and-goals release (dumbbell icon, recomp,
-pace, target weight, Hall forecast); 0.3.1–0.3.4 are update-box and layout fixes on top.
+**0.3.5 pushed (2026-12-10).** 0.3.0 was the look-and-goals release (dumbbell icon, recomp,
+pace, target weight, Hall forecast); 0.3.1–0.3.4 are update-box and layout fixes on top;
+0.3.5 adds the launch screen and the light/dark switch.
+
+**Launch screen + theme (0.3.5).** Opening GRIT flipped from Android's teal start screen to
+a near-white page with a small logo, then the app — that flip was the reported "glitch".
+`src/components/Launch.tsx` now matches the native start screen exactly (teal, mark dead
+centre at 150dp, GRIT + "Lift. Log. Repeat." hung below so the logo does not move), is in
+the server-rendered HTML, and fades after 750 + 300 ms. Android gets its own
+`drawable-xxxhdpi/splash_icon.png` (art 0.52) so its circular mask cannot clip it.
+`src/lib/theme.ts` holds the system/light/dark choice; a script in `layout.tsx`'s head pins
+`data-theme` before the first paint (in React it flashes the phone's theme first). Settings
+→ **Look**. Still following the phone: the Android **status bar** — matching it needs
+`@capacitor/status-bar`, deliberately not added yet (new native dep, only CI can build it).
 v0.3.0, v0.3.1 and v0.3.2 released green.
 
 **Why the phone saw no update box — found, 2026-12-10.** GitHub caps unauthenticated
@@ -28,7 +40,7 @@ it causes the bug. Use the mirror, or `gh` (not installed on the ACER PC).
 - Functions in `sin1` (Singapore). Neon should be Singapore too.
 - Built: Setup, Today, weigh-ins, typed steps, GitHub sign-in (web + app), cloud copy (Neon),
   update box (APK) / update bar (website), CI that builds + signs + releases the APK.
-- `npm run check` = typecheck + lint + **72 tests**, all pass; `npm run build` passes.
+- `npm run check` = typecheck + lint + **78 tests**, all pass; `npm run build` passes.
   Gradle runs only in CI (no JDK / Android SDK on either PC).
 - **`npm run build:apk` would not run on the ACER PC**: it parks `src/app/api` with a rename,
   and the editor's tsserver holds a handle on the folder, so Windows refuses with EPERM. Close
@@ -39,8 +51,8 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Next action
 
-1. **Get 0.3.4 onto the phone.** Versions up to 0.3.3 carry the rate-limit bug, so the box may
-   still not appear by itself: install the APK from
+1. **Get 0.3.5 onto the phone.** Versions up to 0.3.3 carry the rate-limit bug, so the box may
+   still not appear by itself on those: install the APK from
    https://github.com/mail6heatler/GRIT/releases once, by hand, and updates look after
    themselves from then on. Settings → *Check for updates* forces a check and now names the
    reason when it fails. The launcher icon changes with 0.3.0.

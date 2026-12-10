@@ -1,5 +1,17 @@
 [
   {
+    "version": "0.3.5",
+    "date": "2026-12-10",
+    "new": [
+      "A proper opening screen: the dumbbell, GRIT, and “Lift. Log. Repeat.” on the brand teal. It matches Android's own start screen exactly, so starting GRIT is one smooth screen instead of a flicker.",
+      "Light or dark, your choice. Settings → Look → Phone, Light or Dark. It starts on Phone, following your phone's own setting, and it is remembered."
+    ],
+    "fixed": [
+      "The flash on the way in is gone. GRIT used to jump from Android's teal start screen to a near-white page with a small logo on it before the app appeared.",
+      "The start screen has its own icon, drawn small enough that Android cannot clip the plates off it."
+    ]
+  },
+  {
     "version": "0.3.4",
     "date": "2026-12-10",
     "fixed": [
