@@ -19,6 +19,25 @@ validation), offline reload, and the full update flow (bar → Update → new ve
 
 Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/plan.html`.
 
+## Proposed 2026-12-10, waiting for the user's OK
+
+User: "I don't need the preview"; wants to install an **APK** and get in-app update notices
+(new / changed / removed / fixed) with download + update, driven by GitHub pushes. Proposal:
+- Capacitor APK with the web build **inside** (opens offline). App id `io.github.mail6heatler.grit`.
+  APK build = static export with `pageExtensions: ['tsx']` so `route.ts`/`manifest.ts` drop out; no SW.
+- GitHub Actions builds + signs the APK when `package.json` version changes (free, public repo)
+  and publishes a GitHub Release with the APK + a notes JSON. CI must pass first.
+- App checks `api.github.com/repos/mail6heatler/GRIT/releases/latest` on open + every few hours;
+  sheet with the notes → small Kotlin plugin downloads the APK and opens Android's installer
+  (`REQUEST_INSTALL_PACKAGES`). Android always asks one "Update?" tap. Data kept (same key + origin).
+- Sign-in from the app: GitHub login in the browser → deep link back with a token; API accepts
+  `Authorization: Bearer` + CORS for `https://localhost`. Neon + OAuth app jobs still needed.
+- PC keeps the website; Vercel builds only on a version bump so phone and PC update together.
+- Remove `/preview`; keep `?sandbox=1` for Claude's own screenshot checks.
+- Signing key: made once, GitHub secrets + the user's backup copy. Before 2027: free Google
+  "limited distribution" developer account to register the app (developer verification goes global 2027).
+- Release trigger default: a version bump when a feature is done, not every push.
+
 ## Next action
 
 1. ~~Vercel project~~ **done 2026-12-10**: project `grit` (`prj_mMNa5X4GURa0weWDNUGyJ19Qu8Dt`),
