@@ -7,7 +7,7 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.2.0: Android APK with in-app updates, built and pushed (2026-12-10).**
+**0.2.1 on the user's phone (2026-12-10).** The in-app update (0.2.0 → 0.2.1) worked end to end on the real phone.
 
 - Phone: install the APK from https://github.com/mail6heatler/GRIT/releases (latest).
   Later versions arrive as an update box in the app (notes + one tap + Android's "Update?").
@@ -17,13 +17,12 @@ it is cheap context, not a changelog. Git history holds the detail.
   update box (APK) / update bar (website), CI that builds + signs + releases the APK.
 - `npm run check` = typecheck + lint + 39 tests, all pass; `npm run build` and
   `npm run build:apk` pass locally. Gradle runs only in CI (no JDK / Android SDK on this PC).
-- Not yet seen on a real phone: the update box download/install and the app sign-in deep link.
+- Not yet seen on a real phone: the app sign-in deep link (waits for the OAuth app).
 
 Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/plan.html`.
 
 ## Next action
 
-1. User installs `grit-0.2.0.apk` on the phone (allow "Install unknown apps" for the browser).
 2. ~~Neon~~ **done 2026-12-10** by Claude with the Vercel CLI already logged in on this PC
    (`npx vercel integration add neon --name grit-db --meta region=sin1 --meta auth=false
    --billing-plan free_v3 -e production`, run from a folder linked with `vercel link --project
@@ -35,15 +34,13 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
      Paste Client ID and a new Client Secret into Vercel env `GITHUB_CLIENT_ID` /
      `GITHUB_CLIENT_SECRET` (Production, Sensitive).
    Then push a commit with `[deploy]` and test sign-in + sync on phone and PC.
-3. Ship **0.2.1** (small fix or note) to prove the update box end to end on the phone.
 4. Before 2027: free Google "limited distribution" developer account; register app id
    `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).
 5. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
 
 ## Blocked on the user
 
-Installing 0.2.0, the GitHub OAuth app step above, and backing up the Desktop folder
-"GRIT signing key - KEEP SAFE" (e.g. to Google Drive).
+The GitHub OAuth app step above (APK installed, key folder backed up to Google Drive: done).
 
 ## How to check a build
 
