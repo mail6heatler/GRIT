@@ -42,13 +42,13 @@ Section map: 1 REE · 2 TDEE · 3 exercise cost · 4 energy balance · 5 adaptiv
 6 macros · 7 training · 8 recovery · 9 anthropometrics · 10 supplements · 11 health floors ·
 12 data sources · 13 design rules.
 
-`site/` holds the published overview page. It is documentation, not app code — do not read it unless editing that page.
+`artifacts/` holds every published page (overview, plan, walkthrough, story…), indexed with links and slugs in `artifacts/README.md`. They are documentation, not app code — do not read them unless editing one. Every new page goes in that folder and gets a row in the README.
 
 ## Working agreements
 
 - Update `docs/STATE.md` at the end of any session that changed something. That file is how the next session resumes.
 - **Git across devices.** The user works from more than one machine, so this repo is the only memory that travels.
-  - **Do not ask permission for routine work** (user's standing instruction, 2026-12-10): pull, commit, push and republish site pages without asking.
+  - **Do not ask permission for anything routine** (user's standing instruction, 2026-12-10): bash, edits, pull, commit, push and publishing artifacts, all without asking. The committed `.claude/settings.json` allows every tool so no prompts appear on any device; it denies force-push.
   - Session start: `git fetch`, then fast-forward `main` if `origin/main` is ahead. Stop and ask only if it cannot fast-forward.
   - Task end: commit with a real message (git history is free memory, so use it instead of writing status into new files), then push.
   - Commit as `mail6heatler <muzankibu977@gmail.com>`. If `git config user.name` is empty on this device, set both repo-locally before the first commit.

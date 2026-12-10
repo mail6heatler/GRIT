@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRIT first 90 days</title>
+<meta name="claude:search" content="A plain-English story of a beginner's first 90 days at a local gym in Bangladesh using GRIT, a free gym and food tracker. Nine chapters walk through setup, logging lifts, typing meals like roti and dal, a wedding weigh-in, weekly reviews, a missed Eid week and progress, each beside a small phone screen. A 90-day weight-trend chart in a deep teal band maps the chapters, followed by all 26 features in one line each and honest limits. Also a user story, onboarding guide or feature tour.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and warm: short plain sentences for someone new to the gym
+   IDEA a training diary set like a timetable: big hanging day numbers, one route of stops
+   PICTURE 90 days on one line: morning weigh-ins, the trend, gym days, the nine chapter stops
+   COLOUR GRIT teal field edge to edge, white ground, near-black ink, turmeric for gym days
+   TYPE Archivo wide 800 for titles and days + Source Sans 3 for reading
+   LAYOUT teal band: title and lede over a full-width chart; chapters as day | story | phone; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1513);--ink:light-dark(#10201d,#e6efec);--mute:light-dark(#4a5d58,#a1b5b0);--band:light-dark(#0f6b60,#0b4740);--acc:light-dark(#0f6b60,#62c6b6);--tur:#f2b134;--line:light-dark(#dbe4e1,#22332f);--card:light-dark(#f2f6f5,#12201d);--scr:light-dark(#fff,#16241f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.day b,.big{font-family:Archivo,"Arial Narrow",system-ui,sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:0}
+a{color:var(--acc)}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,4vw,56px);align-items:end}
+h1{font-size:clamp(34px,5.2vw,52px);text-wrap:balance}
+.lede{margin:0;color:#e4f2ef;max-width:60ch}
+.hero .note{margin:8px 0 0;font-size:14px;color:#bfdcd6}
+.fig{position:relative;height:clamp(300px,34vw,380px);margin-top:clamp(20px,3vw,34px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:14px "Source Sans 3",sans-serif;fill:#d9ede8;paint-order:stroke;stroke:var(--band);stroke-width:4px;stroke-linejoin:round}
+svg .b{font-weight:700;fill:#fff}
+svg .st{font-weight:800;fill:var(--band);stroke:none;font-size:15px}
+svg a{cursor:pointer}
+svg a:hover circle{fill:var(--tur)}
+svg a:focus{outline:none}
+svg a:focus-visible circle{stroke:var(--tur);stroke-width:4}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;margin:12px 0 0;padding:0;list-style:none;font-size:14px;color:#d5ebe6}
+.key i{display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border-radius:2px;background:var(--tur)}
+.key .d{width:7px;height:7px;border-radius:50%;background:#fff;vertical-align:1px}
+.key .l{width:18px;height:3px;background:#fff;vertical-align:3px}
+.key .f{opacity:.3}
+.key .c{width:14px;height:14px;border-radius:50%;background:#fff}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:thin}
+nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--card)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.ch{display:grid;grid-template-columns:150px minmax(0,1fr) 260px;gap:clamp(20px,3vw,48px);padding-block:clamp(32px,4vw,56px);border-top:1px solid var(--line)}
+.chs .ch:first-child{border-top:0}
+.day{display:flex;flex-direction:column;gap:6px}
+.day .n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--band);color:#fff;font-weight:700;font-size:15px}
+.day b{font-size:26px;white-space:nowrap}
+.day span{color:var(--mute);font-size:15px}
+.txt h2{font-size:26px;margin-bottom:14px;text-wrap:balance}
+.txt p{margin:0 0 12px;max-width:62ch}
+.fs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.fs a{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:5px 12px 5px 5px;border:1px solid var(--line);border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+.fs a:hover{border-color:var(--acc)}
+.fs b,.az>b{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:7px;background:var(--tur);color:#2a1c00;font:800 15px Archivo,sans-serif}
+.ph{justify-self:end;align-self:start;width:100%;max-width:260px;padding:9px;border-radius:34px;background:#0c1614;box-shadow:0 18px 40px -26px #062b25}
+.scr{display:flex;flex-direction:column;gap:9px;min-height:390px;padding:10px 14px 16px;border-radius:26px;background:var(--scr);color:var(--ink);font-size:14px;line-height:1.35}
+.sb{display:flex;justify-content:space-between;padding:0 4px 6px;font-size:14px;font-weight:600;color:var(--mute)}
+.scr h3{font-size:17px}
+.big{font-size:26px}
+.r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.r>span:last-child{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--card);color:var(--mute);font-size:14px;font-weight:600;white-space:nowrap}
+.tag.m{background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.tag.o{background:color-mix(in srgb,var(--tur) 30%,transparent);color:light-dark(#6b4500,#f6c661)}
+.cs{display:flex;flex-wrap:wrap;gap:6px}
+.cs span{padding:5px 11px;border-radius:999px;background:var(--card);font-weight:600}
+.cs .on{background:var(--band);color:#fff}
+.cs.d{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.cs.d span{padding:5px 0;text-align:center}
+.btn{display:block;padding:10px;border-radius:12px;background:var(--band);color:#fff;font-weight:700;text-align:center}
+.btn.g{background:var(--card);color:var(--ink)}
+.bar{height:8px;margin-top:4px;border-radius:5px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar.w i{background:var(--tur)}
+.say{align-self:flex-end;max-width:90%;padding:8px 12px;border-radius:14px 14px 4px 14px;background:var(--band);color:#fff;font-weight:600}
+.off{align-self:flex-start;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--tur) 30%,transparent);color:light-dark(#6b4500,#f6c661);font-weight:700}
+.box{padding:10px 12px;border-radius:14px;background:var(--card)}
+.mu{color:var(--mute)}
+.lap{justify-self:end;align-self:start;width:100%;max-width:300px}
+.lap .ph{max-width:none;padding:8px;border-radius:12px 12px 4px 4px}
+.lap .scr{min-height:0;border-radius:5px;padding:12px}
+.lap .base{height:12px;margin:0 -6%;border-radius:2px 2px 10px 10px;background:#33413e}
+.wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.wk div{padding:8px;border-radius:8px;background:var(--card)}
+.wk b{display:block}
+.groups{display:grid;gap:0;margin-top:22px}
+.grp{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px 32px;padding:20px 0;border-top:1px solid var(--line)}
+.grp h3{font-size:17px}
+.grp .its{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+.az{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:8px 0}
+.az strong{display:block}
+.az a{font-size:14px;white-space:nowrap}
+.sec h2{font-size:26px;text-wrap:balance}
+.sec>.wrap>p{margin:10px 0 0;color:var(--mute);max-width:62ch}
+.lim{columns:2 320px;column-gap:48px;margin:22px 0 0;padding:0;list-style:none}
+.lim li{break-inside:avoid;padding:12px 0;border-top:1px solid var(--line)}
+.lim strong{display:block}
+.cost{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(18px,4vw,56px);align-items:start}
+.cost h2{font-size:clamp(34px,5.2vw,52px)}
+.cost ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cost li{color:#e4f2ef}
+.cost li strong{display:block;color:#fff}
+.foot{margin-top:clamp(28px,4vw,48px);padding-top:18px;border-top:1px solid #ffffff33;font-size:14px;color:#bfdcd6}
+.foot a{color:#fff}
+@media(max-width:960px){.ch{grid-template-columns:minmax(0,1fr) 240px}.day{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px}.cost ul{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.grp{grid-template-columns:minmax(0,1fr)}.grp .its{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.top,.cost{grid-template-columns:minmax(0,1fr)}.ch{grid-template-columns:minmax(0,1fr)}.ph,.lap{justify-self:center;max-width:290px}.lap{max-width:320px}}
+@media(prefers-reduced-motion:no-preference){svg circle,svg rect{transition:fill .15s}}
+</style>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="wrap">
+    <div class="top">
+      <h1>Your first 90 days with GRIT</h1>
+      <div>
+        <p class="lede">You've just joined a local gym in Bangladesh. You've never tracked food or lifted properly. This is your first three months with GRIT, in plain words: what you tap, what it tells you, and why. Each stop on the line below is a chapter.</p>
+        <p class="note">A sample story. The person and the numbers are made up, and the app isn't built yet.</p>
+      </div>
+    </div>
+    <div class="fig"><svg id="map" role="group" aria-label="90 days of morning weigh-ins and the trend line, falling from 78.0 to 73.6 kg, with gym days and nine chapter stops"></svg></div>
+    <ul class="key">
+      <li><i class="d"></i>scale, each morning</li>
+      <li><i class="l"></i>trend</li>
+      <li><i></i>gym day</li>
+      <li><i class="f"></i>missed gym day</li>
+      <li><i class="c"></i>chapter: tap to jump</li>
+    </ul>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Chapters">
+  <a href="#ch1">1 Set up</a><a href="#ch2">2 First gym day</a><a href="#ch3">3 Food</a><a href="#ch4">4 Real burn</a><a href="#ch5">5 Wedding</a><a href="#ch6">6 Stronger</a><a href="#ch7">7 Eid break</a><a href="#ch8">8 Laptop</a><a href="#ch9">9 Day 90</a><a href="#az">All features</a><a href="#limits">Limits</a><a href="#cost">Cost</a>
+</nav>
+
+<main class="band chs"><div class="wrap">
+
+<article class="ch" id="ch1">
+  <div class="day"><span class="n">1</span><b>Day 1</b><span>Friday, at home</span></div>
+  <div class="txt">
+    <h2>Set it up in five minutes. It costs nothing.</h2>
+    <p>Open the GRIT link in Chrome and tap Install. It sits on your home screen like any app. No Play Store, no card, no ads.</p>
+    <p>Sign in with your email. Now your phone and your laptop share the same data.</p>
+    <p>Answer a few questions: age, height (feet and inches is fine), weight, how much you move on a normal day, and your goal. In this story: 78 kg, a desk job, and the goal to lose fat but keep muscle.</p>
+    <p>GRIT gives you two numbers to follow: <strong>2,000 kcal</strong> and <strong>140 g of protein</strong> a day. Tap any number and it shows how it got there, step by step.</p>
+    <p>Then tell it what your gym has. Yours has dumbbells, a bench, a Smith machine and a cable machine, and you can come 3 days a week. GRIT builds a full-body plan for Saturday, Monday and Wednesday.</p>
+    <div class="fs" data-f="GXWUS"></div>
+  </div>
+  <div class="ph"><div class="scr">
+    <div class="sb"><span>8:40 pm</span><span>Wi-Fi</span></div>
+    <h3>Your targets</h3>
+    <div><div class="big">2,000 kcal</div><span class="tag">estimated</span></div>
+    <div class="r"><span>Protein</span><span>140 g</span></div>
+    <div class="r"><span>Fat, at least</span><span>50 g</span></div>
+    <div class="r"><span>Burn, first guess</span><span>2,450 kcal</span></div>
+    <h3>Your plan: full body</h3>
+    <div class="cs d"><span class="on">Sat</span><span>Sun</span><span class="on">Mon</span><span>Tue</span><span class="on">Wed</span></div>
+    <a class="mu" href="#az-X">Why these numbers?</a>
+  </div></div>
+</article>
+
+<article class="ch" id="ch2">
+  <div class="day"><span class="n">2</span><b>Day 2</b><span>Saturday, at the gym</span></div>
+  <div class="txt">
+    <h2>First gym day: the app tells you what to do</h2>
+    <p>Open Today. It shows Day A: five exercises, in order.</p>
+    <p>Not sure how to do one? Tap it. You get a picture and three short tips, like "feet flat, bar to mid-chest".</p>
+    <p>Logging a set takes two taps. The weight and reps are already filled in from the plan. Bench press: 30 kg for 10.</p>
+    <p>GRIT asks how many more reps you could have done. This is called RIR, reps in reserve. In the first weeks, stop with 2 or 3 left. Good form comes first.</p>
+    <p>It does the plate maths too: 30 kg is the 20 kg bar plus 5 kg on each side. The rest timer starts by itself.</p>
+    <p>The gym is in a basement with no signal. That's fine. Everything saves on the phone and sends itself when you're back online.</p>
+    <div class="fs" data-f="LEO"></div>
+  </div>
+  <div class="ph"><div class="scr">
+    <div class="sb"><span>6:15 pm</span><span>No signal</span></div>
+    <span class="off">2 sets waiting to send</span>
+    <h3>Bench press</h3>
+    <span class="mu">Day A · set 2 of 3</span>
+    <div class="big">30 kg × 10</div>
+    <div><span class="mu">Reps left in the tank (RIR)</span>
+      <div class="cs" style="margin-top:6px"><span>1</span><span>2</span><span class="on">3</span><span>4+</span></div></div>
+    <div class="r"><span>Plates each side</span><span>5 kg</span></div>
+    <div class="r"><span>Rest</span><span>1:12</span></div>
+    <span class="btn">Log set</span>
+  </div></div>
+</article>
+
+<article class="ch" id="ch3">
+  <div class="day"><span class="n">3</span><b>Day 5</b><span>Tuesday, all week</span></div>
+  <div class="txt">
+    <h2>Food: type it the way you'd say it</h2>
+    <p>Breakfast was 2 roti, dal and an egg. Type exactly that. GRIT finds each food and adds it up: 468 kcal and 22 g of protein.</p>
+    <p>Lunch is bhaat with Ammu's chicken curry. Home food isn't in any database, so you save it once as <strong>My dish</strong>: what went in the pot, and how many plates it makes. After that, "1 plate" is one tap.</p>
+    <p>At the tea stall, singara and cha with sugar is a Quick add from your recent foods. A packet of biscuits? Scan the barcode.</p>
+    <p>A bar at the top shows how much protein is left for the day. If it's low by evening, GRIT points to foods you already eat: eggs, fish, chicken, dal, doi.</p>
+    <p>Most days, all your logging takes less than a minute.</p>
+    <div class="fs" data-f="NKQBM"></div>
+  </div>
+  <div class="ph"><div class="scr">
+    <div class="sb"><span>8:05 am</span><span>4G</span></div>
+    <h3>Breakfast</h3>
+    <span class="say">2 roti, dal, 1 egg</span>
+    <div class="r"><span>Roti × 2</span><span>240</span></div>
+    <div class="r"><span>Dal, 1 bowl</span><span>150</span></div>
+    <div class="r"><span>Egg, boiled</span><span>78</span></div>
+    <div class="r"><span><b>468 kcal</b></span><span>22 g protein</span></div>
+    <div>Today: 468 of 2,000 kcal<div class="bar"><i style="width:23%"></i></div></div>
+    <div>Protein: 22 of 140 g<div class="bar w"><i style="width:16%"></i></div></div>
+  </div></div>
+</article>
+
+<article class="ch" id="ch4">
+  <div class="day"><span class="n">4</span><b>Day 22</b><span>Friday</span></div>
+  <div class="txt">
+    <h2>Week 3: GRIT stops guessing and learns your real burn</h2>
+    <p>For three weeks you logged food and weighed in most mornings. Now GRIT can compare the two.</p>
+    <p>Your first burn was a guess from a formula: 2,450 kcal a day. Your real numbers say about 2,350. GRIT switches to the real one, and every number shows a small tag so you know which is which: <strong>measured</strong>, <strong>estimated</strong> or <strong>modeled</strong>.</p>
+    <p>Every Friday you get a short review. This week: you lost 0.9 kg in 3 weeks, a bit slower than your goal. It offers one change, not ten: eat 100 kcal less (1,900), or walk 2,000 more steps a day. You choose. No AI writes this; it's fixed sentences built from your numbers.</p>
+    <p>There's a safety floor. If you try to set 1,200 kcal, GRIT says no and explains why. Too little food costs you muscle and energy.</p>
+    <div class="fs" data-f="ACHG"></div>
+  </div>
+  <div class="ph"><div class="scr">
+    <div class="sb"><span>10:30 am</span><span>Wi-Fi</span></div>
+    <h3>Friday review</h3>
+    <div class="r"><span>Trend, 3 weeks</span><span>−0.9 kg</span></div>
+    <div class="r"><span>Goal pace</span><span>−0.45 kg/wk</span></div>
+    <div class="r"><span>Real burn <span class="tag m">measured</span></span><span>2,350</span></div>
+    <div class="r"><span>First guess <span class="tag">estimated</span></span><span>2,450</span></div>
+    <div class="box"><b>One change:</b> eat 100 kcal less, 2,000 → 1,900. Or walk 2,000 more steps a day.</div>
+    <span class="btn">Use 1,900 kcal</span>
+    <span class="btn g">Not now</span>
+  </div></div>
+</article>
+
+<article class="ch" id="ch5">
+  <div class="day"><span class="n">5</span><b>Day 39</b><span>Monday morning</span></div>
+  <div class="txt">
+    <h2>A wedding: the scale jumps, the trend doesn't</h2>
+    <p>Last night was your cousin's wedding: kacchi biryani, borhani, then firni. Log it roughly, or just Quick add a number. It's one night.</p>
+    <p>This morning the scale says 77.3 kg, up 1.3 kg. Don't panic. GRIT draws a trend line through all your weigh-ins, and the trend moved only 0.1 kg. The jump is salt, rice and water, not fat. It goes away in 3 or 4 days. You can see it on the big chart at the top.</p>
+    <p>Weigh in the same way each day: in the morning, after the toilet, before food. It's one tap.</p>
+    <div class="fs" data-f="TQZ"></div>
+  </div>
+  <div class="ph"><div class="scr">
+    <div class="sb"><span>7:02 am</span><span>Wi-Fi</span></div>
+    <h3>Weight</h3>
+    <svg viewBox="0 0 220 90" width="100%" aria-hidden="true" style="display:block">
+      <path d="M8 40 C60 46 110 50 212 54" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/>
+      <g fill="var(--mute)"><circle cx="8" cy="34" r="3"/><circle cx="30" cy="46" r="3"/><circle cx="52" cy="40" r="3"/><circle cx="74" cy="50" r="3"/><circle cx="96" cy="44" r="3"/><circle cx="118" cy="52" r="3"/><circle cx="140" cy="48" r="3"/><circle cx="162" cy="54" r="3"/></g>
+      <circle cx="190" cy="16" r="5" fill="var(--tur)"/>
+    </svg>
+    <div class="r"><span>Scale today</span><span>77.3 kg <span class="mu">+1.3</span></span></div>
+    <div class="r"><span>Trend</span><span>76.2 kg <span class="mu">+0.1</span></span></div>
+    <div class="box">Salt, rice and water. The scale should come back in 3 or 4 days.</div>
+  </div></div>
+</article>
+
+<article class="ch" id="ch6">
+  <div class="day"><span class="n">6</span><b>Day 48</b><span>Wednesday</span></div>
+  <div class="txt">
+    <h2>Getting stronger, one small step at a time</h2>
+    <p>When you hit all your reps with 2 left in the tank, GRIT adds 2.5 kg next time. Your bench went from 30 kg on day 2 to 42.5 kg today.</p>
+    <p>It knows which plates your gym has. No 1.25 kg plates? Tell it once, and it adds reps instead of weight.</p>
+    <p>A small chart counts your hard sets for each muscle every week. If one muscle gets too little, like shoulders here, it tells you.</p>
+    <p>Smith machine taken? Swap to dumbbell press in one tap. The plan keeps working. And if a lift gets stuck two sessions in a row, GRIT suggests a lighter week to recover, then you climb again.</p>
+    <div class="fs" data-f="PVWL"></div>
+  </div>
+  <div class="ph"><div class="scr">
+    <div class="sb"><span>6:40 pm</span><span>No signal</span></div>
+    <h3>Next set</h3>
+    <div class="big">Bench 42.5 × 8</div>
+    <span class="mu">Last time 40 kg × 8, 2 left. Plates each side: 10 + 1.25 kg</span>
+    <h3>Hard sets this week</h3>
+    <div>Chest 9<div class="bar"><i style="width:75%"></i></div></div>
+    <div>Back 10<div class="bar"><i style="width:83%"></i></div></div>
+    <div>Legs 12<div class="bar"><i style="width:100%"></i></div></div>
+    <div>Shoulders 4<div class="bar w"><i style="width:33%"></i></div></div>
+    <div class="box">Shoulders are low. Add 2 sets of side raises?</div>
+  </div></div>
+</article>
+
+<article class="ch" id="ch7">
+  <div class="day"><span class="n">7</span><b>Day 62</b><span>Wednesday</span></div>
+  <div class="txt">
+    <h2>Missed a week for Eid? No problem.</h2>
+    <p>You went to the village for Eid. Seven days, no gym, lots of meat, semai and pitha. You logged some days and skipped others.</p>
+    <p>Back home, there's no broken streak and no red warning. GRIT says welcome back, and your first session is one step lighter so you ease back in.</p>
+    <p>You picked two reminders: a weigh-in nudge at 7 am, and a gym nudge at 6 pm on training days. Turn any of them off whenever you like.</p>
+    <p>A five-second check-in asks about sleep, energy and soreness, from 1 to 5. On a bad day the coach goes easy on you.</p>
+    <div class="fs" data-f="ZRJ"></div>
+  </div>
+  <div class="ph"><div class="scr">
+    <div class="sb"><span>5:55 pm</span><span>4G</span></div>
+    <h3>Welcome back</h3>
+    <span class="mu">7 days away. That's fine.</span>
+    <div class="box"><b>Today: Day B, one step lighter</b><br>Squat 57.5 kg (was 60) · Row 35 kg</div>
+    <h3>Quick check-in</h3>
+    <div class="r"><span>Sleep</span><span>4 / 5</span></div>
+    <div class="r"><span>Energy</span><span>3 / 5</span></div>
+    <div class="r"><span>Soreness</span><span>2 / 5</span></div>
+    <span class="btn">Start Day B</span>
+  </div></div>
+</article>
+
+<article class="ch" id="ch8">
+  <div class="day"><span class="n">8</span><b>Day 70</b><span>Thursday night</span></div>
+  <div class="txt">
+    <h2>Plan the week on your laptop</h2>
+    <p>Open the same link on your laptop in Chrome or Edge, and install it there too. Same sign-in, same data.</p>
+    <p>The big screen is better for some jobs: planning next week, looking at all your charts at once, or typing a dish with nine ingredients on a real keyboard.</p>
+    <p>If the power goes and the Wi-Fi dies, the phone and the laptop both keep working. They catch up when the internet comes back.</p>
+    <div class="fs" data-f="FSO"></div>
+  </div>
+  <div class="lap"><div class="ph"><div class="scr">
+    <h3>Next week</h3>
+    <div class="wk"><div><b>Sat</b>Day A</div><div><b>Mon</b>Day B</div><div><b>Wed</b>Day A</div></div>
+    <div class="r"><span>Ammu's chicken curry</span><span>6 plates</span></div>
+    <div class="r"><span>9 ingredients, per plate</span><span>340 kcal</span></div>
+    <div class="r"><span>Protein per plate</span><span>28 g</span></div>
+  </div></div><div class="base"></div></div>
+</article>
+
+<article class="ch" id="ch9">
+  <div class="day"><span class="n">9</span><b>Day 90</b><span>Wednesday</span></div>
+  <div class="txt">
+    <h2>Day 90: look how far you've come</h2>
+    <p>Once a month you take two progress photos, front and side, in the same light. Only you can see them.</p>
+    <p>Sample results: trend weight 78.0 to 73.6 kg, waist down 5 cm, bench 30 to 45 kg, squat 40 to 70 kg.</p>
+    <p>What next? GRIT shows a range, not a promise: keep going and by day 180 you'd likely be 70 to 72 kg. Bodies slow down as they get lighter, so a range is the honest answer.</p>
+    <p>Your data is yours. Download everything as one file, any time. At the end of the year, Year in review shows your total sets, best lifts and days logged. Later you can connect Strava or a smart scale if you want.</p>
+    <div class="fs" data-f="PDYI"></div>
+  </div>
+  <div class="ph"><div class="scr">
+    <div class="sb"><span>9:10 pm</span><span>Wi-Fi</span></div>
+    <h3>Day 90</h3>
+    <div class="r"><span>Trend weight</span><span>78.0 → 73.6 kg</span></div>
+    <div class="r"><span>Waist</span><span>92 → 87 cm</span></div>
+    <div class="r"><span>Bench</span><span>30 → 45 kg</span></div>
+    <div class="r"><span>Squat</span><span>40 → 70 kg</span></div>
+    <div class="r"><span>Days logged</span><span>81 of 90</span></div>
+    <div class="box">Day 180, if you keep going: <b>70–72 kg</b> <span class="tag o">modeled</span></div>
+    <span class="btn g">Download all my data</span>
+  </div></div>
+</article>
+
+</div></main>
+
+<section class="band sec" id="az" style="background:var(--card)"><div class="wrap">
+  <h2>Everything GRIT does, in one line each</h2>
+  <p>All 26 features, grouped by where you'd use them. Each one links to the chapter where it shows up.</p>
+  <div class="groups" id="groups"></div>
+</div></section>
+
+<section class="band sec" id="limits"><div class="wrap">
+  <h2>Honest limits, especially for Bangladesh</h2>
+  <ul class="lim">
+    <li><strong>The food lists are mostly American.</strong> Rice, roti and dal are there, but most home dishes aren't. Save each one once as My dish.</li>
+    <li><strong>Portion words are a guess.</strong> "1 plate of rice" can be 200 or 500 kcal. Weigh your rice once or twice to learn your own plate.</li>
+    <li><strong>Many local packets aren't in the barcode database yet.</strong> Type the label once and it's saved for next time.</li>
+    <li><strong>No special Ramadan mode yet.</strong> Log sehri and iftar like any other meal. The day totals still work.</li>
+    <li><strong>Steps and sleep don't come in on their own.</strong> Type them, or leave them out.</li>
+    <li><strong>The rest timer can pause on some Android phones</strong> when the screen locks. Keep the screen on during sets.</li>
+    <li><strong>It isn't medical advice.</strong> If you have diabetes, blood pressure problems or an injury, talk to a doctor first.</li>
+    <li><strong>The big one: GRIT is still a plan.</strong> Nothing is built yet. This story shows how it will work.</li>
+  </ul>
+</div></section>
+
+<footer class="hero band" id="cost"><div class="wrap">
+  <div class="cost">
+    <h2>It costs 0 taka</h2>
+    <ul>
+      <li><strong>No fee, no ads, no card.</strong> You don't need a dual-currency card for anything.</li>
+      <li><strong>It runs on free plans.</strong> Supabase keeps your data, Vercel serves the app, GitHub holds the backups.</li>
+      <li><strong>No paid AI.</strong> Food matching and the Friday review use plain rules, so there's nothing to pay for.</li>
+    </ul>
+  </div>
+  <p class="foot">Sample story: the person, numbers and days are made up to show how the app works, and food calories are rough examples. More about GRIT: <a href="https://claude.ai/artifact/G5StV2KUYGN4LTyLctDB7Q">96-second walkthrough</a> · <a href="https://claude.ai/artifact/AycbaRGSwX486X5GLBSWqB">the full A to Z plan</a></p>
+</div></footer>
+
+<script>
+{
+const AZ={
+A:['Adaptive burn','After 3 weeks it learns how much you really burn, from your food and your weight.',4],
+B:['Barcode scan','Point the camera at a packet to log it.',3],
+C:['Weekly coach','Every Friday: what happened, and one small change.',4],
+D:['Data you own','Download everything as one file, any time.',9],
+E:['Exercise library','A picture and short tips for every exercise.',2],
+F:['Full-size PC view','The same app, laid out wide for a laptop or desktop.',8],
+G:['Goals','Your calorie and protein targets, with the reason for every change.',1],
+H:['Health floors','Refuses to set your food too low to be safe.',4],
+I:['Integrations','Optional, and last: Strava and smart scales.',9],
+J:['Journal check-in','Sleep, energy and soreness in five seconds.',7],
+K:['My dishes','Save home food once, then log it in one tap.',3],
+L:['Lift logger','Sets, reps and weight in two taps, with a rest timer and plate maths.',2],
+M:['Macros','Protein, carbs and fat for each meal and each day.',3],
+N:['Word logging','Type "2 roti, dal, 1 egg" and it finds each food. No AI.',3],
+O:['Offline copy','Works with no signal, and sends everything later.',2],
+P:['Progress','The next weight to lift, plus photos and measurements.',6],
+Q:['Quick add','Pick from recent foods, or just type a number.',3],
+R:['Reminders','Nudges you choose, at times you choose.',7],
+S:['Sync and sign-in','Phone and laptop share one account.',1],
+T:['Trend weight','A smooth line that ignores daily water swings.',5],
+U:['Units and dates','kg or lb, cm or feet and inches.',1],
+V:['Volume per muscle','Hard sets for each muscle, every week.',6],
+W:['Workout builder','A plan built from your gym\'s equipment and your free days.',1],
+X:['Explain any number','Tap a number to see how it was worked out.',1],
+Y:['Year in review','Your whole year of training on one page.',9],
+Z:['Zero guilt','No streaks to break and no shaming. Just welcome back.',7]
+};
+const G=[['In the gym','ELWVP'],['Food','NBKQM'],['Your body','TAJH'],['Coach and plan','GCXZR'],['Phone, PC and your data','OSFUDYI']];
+document.querySelectorAll('.fs').forEach(el=>{el.innerHTML=[...el.dataset.f].map(k=>`<a href="#az-${k}"><b>${k}</b>${AZ[k][0]}</a>`).join('')});
+document.getElementById('groups').innerHTML=G.map(([h,ks])=>`<div class="grp"><h3>${h}</h3><div class="its">${[...ks].map(k=>{const[n,t,c]=AZ[k];return `<div class="az" id="az-${k}"><b>${k}</b><div><strong>${n}</strong>${t} <a href="#ch${c}">Chapter ${c}</a></div></div>`}).join('')}</div></div>`).join('');
+
+const s=document.getElementById('map');
+const D=90,K=[[1,78],[21,77.1],[38,76.12],[54,75.2],[61,75.4],[90,73.6]];
+const tr=d=>{let i=0;while(i<K.length-2&&d>K[i+1][0])i++;const[a,va]=K[i],[b,vb]=K[i+1];return va+(vb-va)*(d-a)/(b-a)+0.1*Math.exp(-(((d-40)/3)**2))};
+let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const away=d=>d>=55&&d<=61;
+const bump={39:1.15,40:.75,41:.4,42:.15,62:.9,63:.5,64:.2};
+const SC=[];
+for(let d=1;d<=D;d++){const n=(rnd()-.5)*.8;SC.push(away(d)||d%13===0?null:tr(d)+(bump[d]!=null?bump[d]:n))}
+SC[37]=76.0;SC[38]=77.3;
+const missed=new Set([18,46]);
+const gym=d=>d>=2&&[0,2,4].includes((d-2)%7);
+const ST=[[1,1],[2,2],[3,5],[4,22],[5,39],[6,48],[7,62],[8,70],[9,90]];
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+  const nar=W<560,L=nar?30:46,R=nar?14:86,T=22;
+  const yB=H-(nar?104:118),sy=yB+16,ch=14,yR=H-(nar?30:48),pw=W-L-R;
+  const x=d=>L+(d-1)/(D-1)*pw,lo=72.8,hi=79.2,y=v=>T+(hi-v)/(hi-lo)*(yB-T);
+  let o=`<rect x="${x(54.5)}" y="${T-6}" width="${x(61.5)-x(54.5)}" height="${sy+ch-T+6}" fill="#fff" opacity=".09" rx="4"/>`;
+  o+=`<text x="${(x(54.5)+x(61.5))/2}" y="${T+10}" text-anchor="middle">${nar?'Eid':'Eid, away'}</text>`;
+  for(const v of [74,76,78])o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#fff" opacity=".18"/><text x="${L-8}" y="${y(v)+5}" text-anchor="end">${v}${v===78&&!nar?' kg':''}</text>`;
+  SC.forEach((v,i)=>{if(v!=null)o+=`<circle cx="${x(i+1)}" cy="${y(v)}" r="${nar?2:2.6}" fill="#fff" opacity=".6"/>`});
+  let p='';for(let d=1;d<=D;d+=.5)p+=(d===1?'M':'L')+x(d).toFixed(1)+' '+y(tr(d)).toFixed(1);
+  o+=`<path d="${p}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`;
+  if(!nar)o+=`<text x="${x(90)+12}" y="${y(73.6)+5}" class="b">73.6 kg</text><text x="${x(90)+12}" y="${y(73.6)+23}">trend</text>`;
+  const wx=x(39),wy=y(77.3),ly=y(78.75);
+  o+=`<line x1="${wx}" x2="${wx}" y1="${ly+6}" y2="${wy-7}" stroke="#fff" opacity=".7"/><text x="${wx}" y="${ly}" text-anchor="middle">${nar?'Wedding':'Wedding: scale +1.3 kg, trend +0.1'}</text>`;
+  const cw=Math.max(1.6,pw/D-1.4);
+  for(let d=1;d<=D;d++){const cx=x(d);o+=gym(d)?`<rect x="${cx-cw/2}" y="${sy}" width="${cw}" height="${ch}" fill="var(--tur)" rx="1.5"${away(d)||missed.has(d)?' opacity=".3"':''}/>`:`<circle cx="${cx}" cy="${sy+ch/2}" r="1.3" fill="#fff" opacity=".4"/>`}
+  if(!nar)o+=`<text x="${L-8}" y="${sy+12}" text-anchor="end">gym</text>`;
+  o+=`<line x1="${x(1)}" x2="${x(90)}" y1="${yR}" y2="${yR}" stroke="#fff" opacity=".35" stroke-width="2"/>`;
+  const g=nar?27:36,px=ST.map(([n,d])=>x(d));
+  for(let i=1;i<px.length;i++)px[i]=Math.max(px[i],px[i-1]+g);
+  px[px.length-1]=Math.min(px[px.length-1],x(90));
+  for(let i=px.length-2;i>=0;i--)px[i]=Math.min(px[i],px[i+1]-g);
+  const r=nar?12:14;
+  ST.forEach(([n,d],i)=>{
+    o+=`<path d="M${x(d)} ${sy+ch+3}L${px[i]} ${yR-r}" stroke="#fff" opacity=".35" fill="none"/>`;
+    o+=`<a href="#ch${n}" aria-label="Chapter ${n}, day ${d}"><circle cx="${px[i]}" cy="${yR}" r="${r}" fill="#fff"/><text x="${px[i]}" y="${yR+5}" text-anchor="middle" class="st">${n}</text></a>`;
+    const sp=(i===0||px[i]-px[i-1]>=58)&&(i===px.length-1||px[i+1]-px[i]>=58);
+    if(!nar&&sp)o+=`<text x="${px[i]}" y="${yR+34}" text-anchor="middle">Day ${d}</text>`;
+  });
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>

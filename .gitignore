@@ -14,7 +14,7 @@ dist/
 .playwright-mcp/
 *.png
 !public/**/*.png
-!site/**/*.png
+!artifacts/**/*.png
 
 # os
 Thumbs.db
