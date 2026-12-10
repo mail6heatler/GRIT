@@ -76,8 +76,8 @@ export default function Today({ profile }: { profile: Profile }) {
       <Card>
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
           <Ring value={eaten.value} max={goal?.value ?? 1}>
-            <span className="display num text-[28px] font-extrabold leading-none">{n0(left)}</span>
-            <span className="text-[13px] text-mute">kcal left</span>
+            <span className="display num block text-[26px] leading-none font-extrabold tracking-tight">{n0(left)}</span>
+            <span className="mt-1 block text-[12.5px] leading-none text-mute">kcal left</span>
           </Ring>
           <dl className="grid gap-1.5 text-[15px]">
             <Row k="Eaten" v={n0(eaten.value)} />

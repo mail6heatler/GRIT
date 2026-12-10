@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.3.3",
+    "date": "2026-12-10",
+    "new": [
+      "The version box in Settings opens and closes with an arrow. It starts closed, so Settings is short again, and it stays how you leave it. GRIT's version and the Check for updates button are always on show."
+    ],
+    "fixed": [
+      "“Check for updates” has its own full-width row instead of being squeezed beside the version, where its text wrapped into a mess.",
+      "The calories-left number sits properly inside its circle. Four digits used to touch the ring."
+    ]
+  },
+  {
     "version": "0.3.2",
     "date": "2026-12-10",
     "new": [

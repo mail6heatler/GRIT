@@ -14,9 +14,11 @@ import { syncNow } from "@/lib/sync";
 import { lastUpdateCheck, onUpdateChecked, requestUpdateCheck } from "./AppUpdate";
 import { NotesList } from "./ReleaseNotes";
 import { signOut } from "./useAppEffects";
-import { IconBack, IconCloud } from "./icons";
+import { IconBack, IconChevron, IconCloud } from "./icons";
 import { Avatar } from "./Setup";
 import { Button, Card, n0 } from "./ui";
+
+const NOTES_OPEN_KEY = "grit:whatsNewOpen";
 
 export default function Settings({ profile }: { profile: Profile }) {
   const { setOverlay, sync, account, online } = useUi();
@@ -25,6 +27,25 @@ export default function Settings({ profile }: { profile: Profile }) {
   const sandbox = isSandbox();
   const native = isNativeApp();
   const [checkedAt, setCheckedAt] = useState<number | null>(null);
+  // What's new is long, so the box starts closed and remembers how you left it.
+  const [openNotes, setOpenNotes] = useState(false);
+  useEffect(() => {
+    try {
+      setOpenNotes(localStorage.getItem(NOTES_OPEN_KEY) === "1");
+    } catch {
+      /* private mode: it just starts closed every time */
+    }
+  }, []);
+  const toggleNotes = () => {
+    setOpenNotes((was) => {
+      try {
+        localStorage.setItem(NOTES_OPEN_KEY, was ? "0" : "1");
+      } catch {
+        /* nothing to remember it with */
+      }
+      return !was;
+    });
+  };
   useEffect(() => {
     if (!native) return;
     const read = () => setCheckedAt(lastUpdateCheck());
@@ -113,33 +134,49 @@ export default function Settings({ profile }: { profile: Profile }) {
         </Card>
 
         <Card>
-          <div className="flex items-start justify-between gap-2">
-            <div>
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
               <p className="font-bold">GRIT {APP_VERSION}</p>
               <p className="text-[13px] text-mute">
                 {native ? "Android app" : "Website"} · build {COMMIT}
               </p>
               {native && checkedAt && (
-                <p className="text-[13px] text-mute">Looked for updates {formatDistanceToNow(checkedAt, { addSuffix: true })}</p>
+                <p className="text-[13px] text-mute">Looked {formatDistanceToNow(checkedAt, { addSuffix: true })}</p>
               )}
             </div>
-            {native && !sandbox && (
-              <Button kind="ghost" onClick={() => requestUpdateCheck()} disabled={offline}>
-                Check for updates
-              </Button>
-            )}
+            <button
+              type="button"
+              onClick={toggleNotes}
+              aria-expanded={openNotes}
+              aria-controls="whats-new"
+              aria-label={openNotes ? "Hide what's new" : "Show what's new"}
+              className="grid size-11 shrink-0 place-items-center rounded-full text-mute"
+            >
+              <IconChevron className={`size-6 transition-transform ${openNotes ? "rotate-180" : ""}`} />
+            </button>
           </div>
-          <p className="mt-3 text-[14px] font-bold">What&apos;s new</p>
-          <ul className="mt-1 space-y-4">
-            {CHANGELOG.slice(0, 5).map((r) => (
-              <li key={r.version}>
-                <p className="text-[14px] text-mute">
-                  {r.version} · {r.date}
-                </p>
-                <NotesList notes={r} />
-              </li>
-            ))}
-          </ul>
+
+          {native && !sandbox && (
+            <Button kind="ghost" onClick={() => requestUpdateCheck()} disabled={offline} className="mt-2 w-full">
+              Check for updates
+            </Button>
+          )}
+
+          {openNotes && (
+            <div id="whats-new">
+              <p className="mt-3 text-[14px] font-bold">What&apos;s new</p>
+              <ul className="mt-1 space-y-4">
+                {CHANGELOG.slice(0, 5).map((r) => (
+                  <li key={r.version}>
+                    <p className="text-[14px] text-mute">
+                      {r.version} · {r.date}
+                    </p>
+                    <NotesList notes={r} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </Card>
       </div>
     </div>

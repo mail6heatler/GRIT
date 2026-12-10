@@ -74,7 +74,7 @@ export function Chip({ on, children, onClick }: { on: boolean; children: ReactNo
   );
 }
 
-export function Ring({ value, max, size = 112, stroke = 12, children }: { value: number; max: number; size?: number; stroke?: number; children?: ReactNode }) {
+export function Ring({ value, max, size = 124, stroke = 11, children }: { value: number; max: number; size?: number; stroke?: number; children?: ReactNode }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const [shown, setShown] = useState(0);
@@ -99,7 +99,10 @@ export function Ring({ value, max, size = 112, stroke = 12, children }: { value:
           strokeDashoffset={c * (1 - shown)}
         />
       </svg>
-      <div className="absolute inset-0 grid place-content-center text-center">{children}</div>
+      {/* Padded in past the stroke, so a four-digit number never touches the ring. */}
+      <div className="absolute inset-0 grid place-content-center text-center leading-none" style={{ padding: stroke + 7 }}>
+        {children}
+      </div>
     </div>
   );
 }

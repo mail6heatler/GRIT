@@ -12,6 +12,11 @@ const base = {
 
 type P = SVGProps<SVGSVGElement>;
 
+export const IconChevron = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M6 9.5l6 6 6-6" />
+  </svg>
+);
 export const IconToday = (p: P) => (
   <svg {...base} {...p}>
     <rect x="3.5" y="5" width="17" height="15" rx="3" />
