@@ -7,7 +7,11 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**Step 1 built and pushed (2026-12-10). Vercel project created; first deploy running.** Setup, Today, weigh-ins, typed steps, GitHub sign-in, cloud
+**Step 1 built, pushed and deployed (2026-12-10). Not released yet.**
+
+- Test link (always the latest `main`): https://grit-git-main-muzan-vercel.vercel.app/preview
+- Real app address (empty until the first promote): https://grit-pink.vercel.app
+- Functions run in `sin1` (Singapore), nearest to Bangladesh; Neon should be Singapore too. Setup, Today, weigh-ins, typed steps, GitHub sign-in, cloud
 copy (Neon), phone preview, update bar, CI. Checked in the phone preview: every screen in
 light and dark, small and big phone, PC layout, the taps (weigh-in, steps, Why, Setup
 validation), offline reload, and the full update flow (bar → Update → new version, data kept).
