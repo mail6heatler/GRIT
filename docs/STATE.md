@@ -24,9 +24,12 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 ## Next action
 
 1. User installs `grit-0.2.0.apk` on the phone (allow "Install unknown apps" for the browser).
-2. **The user does two things by hand** (secrets never go through chat):
-   - Vercel → Storage → Create Database → Neon → Free → Singapore → connect to `grit`
-     (Production). Stop if it asks for a card. This sets `DATABASE_URL`.
+2. ~~Neon~~ **done 2026-12-10** by Claude with the Vercel CLI already logged in on this PC
+   (`npx vercel integration add neon --name grit-db --meta region=sin1 --meta auth=false
+   --billing-plan free_v3 -e production`, run from a folder linked with `vercel link --project
+   grit --scope muzan-vercel`). Store `store_GWnee06TelVWb4T6`, Free plan, no card; sets
+   `DATABASE_URL` (Production). Not live until the next deploy.
+   **Still by hand** (GitHub has no API for OAuth apps; secrets never go through chat):
    - GitHub → Settings → Developer settings → OAuth Apps → New: homepage
      `https://grit-pink.vercel.app`, callback `https://grit-pink.vercel.app/api/auth/callback`.
      Paste Client ID and a new Client Secret into Vercel env `GITHUB_CLIENT_ID` /
@@ -39,7 +42,7 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Blocked on the user
 
-Installing 0.2.0, the Neon + OAuth app steps above, and backing up the Desktop folder
+Installing 0.2.0, the GitHub OAuth app step above, and backing up the Desktop folder
 "GRIT signing key - KEEP SAFE" (e.g. to Google Drive).
 
 ## How to check a build
