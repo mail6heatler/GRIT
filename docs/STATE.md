@@ -7,7 +7,7 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**Stage 0 — not started. Waiting for the user's go on the online-first plan.**
+**Not started. Waiting for the user's go on the simple plan (`artifacts/plan.html`).**
 No code written yet. Last updated: 2026-12-10
 
 Repo: https://github.com/mail6heatler/GRIT — `main`, pushed.
@@ -19,71 +19,68 @@ Repo: https://github.com/mail6heatler/GRIT — `main`, pushed.
 | `CLAUDE.md` | Locked decisions + the 11 rules that must not break |
 | `docs/EVIDENCE.md` | ~45 primary sources + every formula, in 13 numbered sections |
 | `docs/ARCHITECTURE.md` | Stack, three-tier food cache, Dexie schema v1, build order |
-| `artifacts/` | Every published page (6 so far: overview, promo, phone screens, A to Z plan, walkthrough, 90-day story). **`artifacts/README.md` is the index**: title, link, slug, date for each. Documentation, not app code |
+| `artifacts/` | Every published page (6 so far: simple plan, 90-day story, walkthrough, phone screens, promo, overview). **`artifacts/README.md` is the index**: title, link, slug, date for each. Documentation, not app code |
 | `.claude/settings.json` | Committed permissions: every tool allowed (no prompts on any device), force-push denied |
 
-The phone mockup (`artifacts/ui.html`) is the reference for Stage 2 UI work: screen layouts, the tab bar,
-the provenance tags and the dark/light app palettes are all settled there.
+The phone screens in `artifacts/plan.html` are the UI reference: 6 screens, tab bar
+Today / Workout / Food / Weight / Progress, teal + turmeric, light and dark. `ui.html` is an older, busier look.
 
 ## Next action
 
-**The user finds the plan too complicated (2026-12-10) and gave a simpler scope.** Their list:
-one-time profile setup (name, photo, weight, height, age, sex, gym questions; editable later);
-calorie burn from phone steps plus a workout library with the right fields per activity (sets/reps/kg
-for lifts, time/distance for running, time for boxing etc.); food logging by hand or online search,
-Bangladesh-aware; predicted weight from the equations, corrected by real weigh-ins; progress graph;
-$0; online and offline. Claude replied: agree, cut the extras (coach, journal, explain screen, year in
-review, integrations, 3 looks). Its notes: a web app can't count steps itself, so v1 types steps and
-v2 may wrap Android with Health Connect. Bundle the Bangladesh food composition table offline. Each
-weigh-in should teach the burn estimate, not just overwrite it. Its suggested extras: copy yesterday,
-water counter, rest timer + plates, PR badges, reminders, Bangla food names, Ramadan slots, export.
-**Waiting on:** Android or iPhone? Bangla UI? Rewrite the plan page to the simple version?
+**The simple plan is decided and published (2026-12-10); waiting for "go".** The user found the
+earlier plan too complicated and asked for a straight, plain app. What they chose:
 
-Older: the user's "go" was pending on `artifacts/atoz.html` (the proposal moves GRIT online-first).
-Their picks: look (A Logbook / B One button / C Ask GRIT), cloud (Supabase recommended),
-sign-in, gym equipment, days a week. (AI is decided: none, under the $0 rule.)
-User said **do not start yet** (2026-12-10).
+- **Android phone.** English UI, food names in Bangla and English. PC runs the same app in Chrome.
+- **6 screens:** Setup (once, editable: name, photo, weight, height, age, sex, goal, "most of my day",
+  gym equipment, days a week), Today, Workout, Food, Weight, Progress.
+- **Burn** = rest (Mifflin) + digesting food + everyday moving + steps + workouts, net of resting.
+  Workout library with per-activity fields (lifts sets/reps/kg; run time/distance; boxing rounds/min/how hard).
+- **Food:** Bangladesh food composition table bundled offline; Open Food Facts (BD first) + USDA online;
+  manual entry and saved dishes.
+- **Weight:** predicted daily from in minus out, corrected by weigh-ins; the burn estimate learns over ~3 weeks.
+- **9 extras:** copy yesterday, favourites/recent, water, rest timer + plates, personal bests,
+  reminders, Bangla food names, backup + download, safety check (floors, rule 9).
+- **Left out:** Ramadan mode, weekly coach, journal, AI, year in review, other-app links, 3 looks,
+  the explain-every-number screen. Provenance still lives in the data (rule 4), just with no screen.
+- **$0, no card; online and offline:** Supabase Free + Dexie copy/outbox, Vercel Hobby, GitHub Actions
+  (daily backup keeps Supabase awake, and it builds the APK).
 
-On go: rewrite CLAUDE.md locked decisions + ARCHITECTURE.md for online-first and $0 (Supabase
-Postgres as truth, Dexie as phone copy + outbox, rules 12–14, schema columns), then
-**Stage 0 (online):** Next.js + Supabase + sign-in + RLS schema + outbox + Serwist + CI + deploy.
-Stage list in the plan page supersedes ARCHITECTURE §7 once approved.
-Each stage's screens get a phone layout first, then a desktop layout (PC version) in the same stage.
+On go: rewrite CLAUDE.md locked decisions + ARCHITECTURE.md for this plan (Supabase Postgres as
+truth, Dexie as phone copy + outbox, six build steps replacing Stages 0–7), then **Step 1:** Next.js +
+Supabase sign-in + RLS schema + outbox + Serwist + CI + Vercel deploy, with Setup, Today, weigh-ins and
+typed-in steps. Steps 2–6: Workout · Food · Weight prediction · Progress + extras · Android wrapper
+(Capacitor, Health Connect steps, APK from GitHub Actions, no Play Store; test Health Connect on the
+user's phone first). Every step: phone layout first, then PC.
 
 ## Blocked on the user
 
-Needed before the workout module (Stage 2), not before Stage 0–1:
-
-- [ ] What equipment does the gym have? (full rack / machines only / dumbbells / cables)
-- [ ] How many days a week can you train?
-
-Body stats, age and goal are **not** blockers — they belong in the app's own onboarding
-screen, so the engine is built generically and reads them from `profile`.
+Only the go. Gym equipment and training days are now questions on the in-app Setup screen.
 
 ## Decision log
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
 
+- `2026-12-10` **Simple plan adopted** (user: "keep it straight and plain"): Android, English UI +
+  Bangla food names, 6 screens + 9 extras, no Ramadan mode. Six build steps replace Stages 0–7.
+  Plan page rewritten in place: `artifacts/plan.html` (was `atoz.html`), same link, now titled
+  "GRIT simple plan". The story, walkthrough, phone-screens and overview pages show the earlier scope.
 - `2026-12-10` `site/` renamed `artifacts/` (index.html → overview.html) with a README index, so every
   page is trackable across devices. New page: "GRIT first 90 days", a plain-English story for a
-  Bangladeshi beginner (`artifacts/story.html`). Its Bangladesh limits (no Ramadan mode, local foods
-  and packets missing, portion words are guesses) are worth designing for in Stage 4.
+  Bangladeshi beginner (`artifacts/story.html`).
 - `2026-12-10` No permission prompts at all: committed `.claude/settings.json` allows every tool.
 - `2026-12-10` **Totally free is a hard rule:** $0 a month and no card on file anywhere. Supabase
   Free, Vercel Hobby, GitHub Actions, USDA + Open Food Facts all qualify. Paid AI (Anthropic API)
-  is out, so Stages 5 and 7 lose their AI parts; the rules-based coach stays. The off-site backup
-  moves from Cloudflare R2 (asks for a card) to an encrypted dump in a private GitHub repo.
+  is out. The off-site backup moves from Cloudflare R2 (asks for a card) to an encrypted dump in a
+  private GitHub repo.
 - `2026-12-10` PC version added as a secondary target: same Next.js PWA, desktop breakpoints,
   installable from Edge/Chrome. No second codebase. Phone remains the main goal.
 - `2026-12-10` Git: pull, commit and push without asking. The user said "don't ask for my permission
   for anything", which replaced an earlier ask-first rule. Identity and the routine live in CLAUDE.md.
-- `2026-12-10` Plan page updated for the free version: no AI, rule 13 is now "$0 and no card",
-  backup to a private GitHub repo, PC view as feature F, Stage 5 is word logging (no AI).
 - `2026-12-10` Walkthrough video published (`artifacts/demo.html`). It is an animated page, not an MP4:
   this PC has no Node, so recording a video file would need Node + Playwright installed first.
 - `2026-12-09` User asked to go online-first: cloud is the source of truth, the phone keeps
-  an offline copy. Proposal published (`artifacts/atoz.html`). **Not yet approved** — CLAUDE.md
-  still says offline-only until the user says go.
+  an offline copy. Proposal published (then `artifacts/atoz.html`, now `plan.html`). **Not yet
+  approved** — CLAUDE.md still says offline-only until the user says go.
 - `2026-12-05` Food logging set to "full database + barcode", highest-friction option.
   Mitigated by the three-tier cache and the 60-second daily budget rather than downgraded.
 - `2026-12-05` Local-only storage, no cloud sync. Makes export a first-class feature.

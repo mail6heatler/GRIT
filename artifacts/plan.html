@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRIT simple plan</title>
+<meta name="claude:search" content="The plan for GRIT, a plain, free gym and food tracker for an Android phone, in English with Bangla food names. A tappable phone mock-up cycles through six screens (setup, today, workout, food, weight, progress) beside a nutrition-label style summary. Below: how calories burned and eaten are counted, a table of Bangladeshi foods, an animated chart of weight predictions learning from weigh-ins, extras, free tools with logos, build steps and honest limits. Also an app spec or product roadmap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Noto+Sans+Bengali:wght@500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and plain: a straight app, said in short sentences
+   IDEA a product spec shaped like a food-packet nutrition label, beside the working app
+   PICTURE a tappable Android phone cycling through the six screens, with the GRIT mark drawing itself
+   COLOUR GRIT teal fields edge to edge, white ground, near-black ink, turmeric accent
+   TYPE Archivo wide 800 for titles and the label, Source Sans 3 to read, Noto Sans Bengali for food names
+   LAYOUT first screen: words and screen list | phone | plan facts; 720px: two columns, facts below; phone: title, phone, list */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1513);--ink:light-dark(#10201d,#e6efec);--mute:light-dark(#4a5d58,#a1b5b0);--band:light-dark(#0f6b60,#0b4740);--acc:light-dark(#0f6b60,#62c6b6);--acc2:light-dark(#0f6b60,#2f9e8f);--accm:light-dark(#5f9f96,#3f8f84);--accl:light-dark(#a9cec8,#2a5b54);--tur:#f2b134;--turd:light-dark(#c47c0c,#d99a2b);--tur2:light-dark(#9a5d00,#f6c661);--line:light-dark(#dbe4e1,#22332f);--card:light-dark(#f2f6f5,#12201d);--abg:light-dark(#f3f6f5,#0e1715);--acard:light-dark(#fff,#172320)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-family:Archivo,"Arial Narrow",system-ui,sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+h3{font-size:17px;letter-spacing:-.01em;line-height:1.25}
+p{margin:0}
+.band{padding-block:clamp(32px,4.5vw,68px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--band);color:#fff}
+.tint{background:var(--card)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr);gap:clamp(20px,3.2vw,48px);align-items:start}
+.brand{display:flex;align-items:center;gap:12px}
+.mk{flex:none;width:46px;height:46px;fill:none;stroke:#fff;stroke-width:8.5;stroke-linecap:round}
+.mk .hub{fill:var(--tur);stroke:none}
+.wm{font:900 30px/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:.02em}
+h1{margin-top:26px;font-size:clamp(34px,4.4vw,52px)}
+.lede{margin:14px 0 20px;max-width:46ch;color:#e2f1ee}
+.tabs{display:grid;gap:4px}
+.tab{position:relative;display:block;width:100%;padding:9px 14px 12px;border:0;border-radius:12px;background:transparent;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.tab b{display:block;font-size:17px;line-height:1.3}
+.tab span{display:block;font-size:15px;line-height:1.35;color:#cfe6e1}
+.tab:hover{background:#ffffff14}
+.tab[aria-selected=true]{background:#ffffff26}
+.tab:focus-visible{outline:2px solid var(--tur);outline-offset:2px}
+.tab i{position:absolute;left:14px;right:14px;bottom:5px;height:2px;border-radius:2px;background:#ffffff26;overflow:hidden;opacity:0}
+.tab i::after{content:"";display:block;width:0;height:100%;background:var(--tur)}
+.run .tab[aria-selected=true] i{opacity:1}
+.run .tab[aria-selected=true] i::after{animation:fill 5s linear forwards}
+@keyframes fill{to{width:100%}}
+.phone{position:relative;width:300px;height:620px;padding:9px;border-radius:46px;background:#0a1110;box-shadow:inset 0 0 0 2px #2a3633,0 30px 60px -28px #01130f}
+.cam{position:absolute;z-index:3;top:20px;left:50%;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#000;box-shadow:0 0 0 2px #1c2725}
+.scr{height:100%;overflow:hidden;border-radius:37px;background:var(--abg)}
+.facts{justify-self:end;width:100%;max-width:360px;padding:8px 12px 10px;border:2px solid #111;background:#fff;color:#111;font:15px/1.3 "Source Sans 3",sans-serif}
+.facts h2{margin-bottom:4px;font:900 36px/1 Archivo,sans-serif;font-stretch:78%;letter-spacing:-.01em}
+.fr{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px solid #111}
+.fr b{text-align:right}
+.fr.big{padding:6px 0;border-top:0;font:900 22px/1.15 Archivo,sans-serif;font-stretch:80%}
+.k8{height:10px;margin-top:4px;background:#111}
+.k4{height:5px;margin-top:2px;background:#111}
+.fn{margin-top:6px;font-size:13px;line-height:1.35}
+@media(prefers-reduced-motion:no-preference){
+.mk .ring{stroke-dasharray:120;stroke-dashoffset:120;animation:draw .9s ease-out .15s forwards}
+.mk .barl{stroke-dasharray:22;stroke-dashoffset:22;animation:draw .45s ease-out .95s forwards}
+.mk .hub{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .45s cubic-bezier(.3,1.6,.6,1) 1.3s forwards}
+.app{animation:rise .35s ease-out}
+.cur{animation:blink 1s steps(1) infinite}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes blink{50%{opacity:0}}
+.app{display:flex;flex-direction:column;height:100%;color:var(--ink);font-size:14px;line-height:1.35}
+.sb{display:flex;align-items:center;justify-content:space-between;height:38px;padding:8px 24px 0 26px;font-size:13px;font-weight:700}
+.sb .ic{display:flex;align-items:center;gap:5px}
+.sb svg{width:auto;height:11px;fill:currentColor}
+.sb .dim{opacity:.3}
+.bd{flex:1;display:flex;flex-direction:column;gap:9px;padding:6px 14px 10px;overflow:hidden}
+.tb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:58px;border-top:1px solid var(--line);background:var(--acard)}
+.tb span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);font-size:13px;font-weight:600}
+.tb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tb .on{color:var(--acc2)}
+.gs{display:grid;place-items:center;height:16px}
+.gs.t{background:var(--acard)}
+.gs i{width:92px;height:4px;border-radius:2px;background:var(--ink);opacity:.3}
+.h{font:800 21px/1.1 Archivo,sans-serif;font-stretch:112%;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px}
+.cd{padding:10px 12px;border-radius:16px;background:var(--acard)}
+.rw{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nm{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chs{display:flex;flex-wrap:wrap;gap:6px}
+.pc{padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--acard);font-size:13px;font-weight:600}
+.pc.on{border-color:var(--acc2);background:var(--acc2);color:#fff}
+.bt{display:block;padding:10px;border-radius:14px;background:var(--acc2);color:#fff;font-weight:700;text-align:center}
+.bt.g{padding:9px 4px;border:1px solid var(--line);background:var(--acard);color:var(--ink);font-size:13px}
+.bt.s{display:inline-block;flex:none;padding:7px 12px;border-radius:11px}
+.fd{padding:5px 10px;border:1px solid var(--line);border-radius:12px;background:var(--acard)}
+.fd small{display:block;color:var(--mute);font-size:13px}
+.fd b{font-size:15px}
+.lb{display:block;margin-bottom:4px;color:var(--mute);font-size:13px;font-weight:600}
+.av{position:relative;flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--tur);color:#2a1c00;font:800 22px/1 Archivo,sans-serif}
+.av.sm{width:34px;height:34px;font-size:15px}
+.av em{position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:22px;height:22px;border:2px solid var(--abg);border-radius:50%;background:var(--acc2)}
+.av em svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
+.sg{display:flex;gap:4px;margin-top:3px}
+.sg span{flex:1;padding:3px 0;border-radius:8px;background:var(--abg);font-size:13px;font-weight:600;text-align:center}
+.sg .on{background:var(--acc2);color:#fff}
+.sg.w{padding:3px;border-radius:12px;background:var(--acard)}
+.sg.w span{padding:6px 0;background:transparent}
+.sg.w .on{background:var(--acc2)}
+.stp{display:flex;align-items:center;gap:12px}
+.stp i{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:var(--acard);font-style:normal;font-weight:700}
+.ringc{display:grid;grid-template-columns:108px minmax(0,1fr);gap:14px;align-items:center}
+.ringc .rw{padding:3px 0}
+.rg{position:relative;width:108px;height:108px}
+.rg.sm{width:44px;height:44px}
+.rg .tx{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.bign{font:800 26px/1.05 Archivo,sans-serif;font-stretch:112%}
+.prg{width:100%;height:100%;transform:rotate(-90deg)}
+.prg circle{fill:none}
+.trk{stroke:var(--line)}
+.arc{stroke:var(--acc2);stroke-linecap:round;stroke-dasharray:var(--c);stroke-dashoffset:var(--c);transition:stroke-dashoffset 1.1s ease}
+.go .arc{stroke-dashoffset:var(--off)}
+.br{height:6px;margin-top:6px;border-radius:4px;background:var(--line);overflow:hidden}
+.br i{display:block;width:0;height:100%;background:var(--acc2);transition:width 1s ease}
+.go .br i{width:var(--w)}
+.wd{display:flex;gap:3px;margin-top:6px}
+.wd i{width:9px;height:9px;border:1.5px solid var(--acc2);border-radius:50%}
+.wd .f{background:var(--acc2)}
+.of{padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--tur) 28%,transparent);color:var(--tur2);font-size:13px;font-weight:700;white-space:nowrap}
+.st{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.st .k{color:var(--mute);font-weight:700}
+.st.now{color:var(--acc2);font-weight:700}
+.nb{margin-left:4px;padding:1px 7px;border-radius:999px;background:var(--tur);color:#2a1c00;font-size:13px;font-weight:700}
+.ck{width:16px;height:16px;fill:none;stroke:var(--acc2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.tm{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center}
+.pl8{display:block;width:100%;height:24px;margin-top:4px}
+.pl8 rect{fill:var(--mute)}
+.pl8 .p{fill:var(--acc2)}
+.sr{display:flex;align-items:center;gap:8px;padding:8px 12px;border:1.5px solid var(--acc2);border-radius:12px;background:var(--acard);font-weight:600}
+.sr svg{width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.cur{width:1.5px;height:16px;margin-left:-6px;background:var(--acc2)}
+.fi{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
+.fi+.fi{border-top:1px solid var(--line)}
+.ad{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc2);color:#fff;font-weight:700}
+.ml{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0}
+.ml+.ml{border-top:1px solid var(--line)}
+.mc{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.mc b{color:var(--ink)}
+.mini{display:block;width:100%;height:auto;margin-top:6px}
+.mini .tl{fill:none;stroke:var(--acc2);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.mini .dd circle{fill:var(--mute)}
+.mini .dd2 circle{fill:var(--acc2)}
+.mini .ar{fill:var(--acc2);opacity:.12}
+.mini .pp{fill:var(--acard);stroke:var(--acc2);stroke-width:2.5}
+.mini .wi{fill:var(--tur)}
+.inp{flex:1;padding:7px 10px;border:1.5px solid var(--acc2);border-radius:10px;background:var(--abg);font-size:18px;font-weight:700}
+.ok{background:color-mix(in srgb,var(--acc2) 12%,var(--acard))}
+.lnk{color:var(--acc2);font-size:13px;font-weight:700}
+nav.scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:thin}
+nav a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;color:var(--ink);font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:var(--card)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.sec h2{font-size:clamp(26px,3vw,34px)}
+.lead{max-width:64ch;margin-top:10px;color:var(--mute)}
+.hero .lead{color:#d3e9e4}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,4vw,56px)}
+.stk{display:flex;height:40px;margin-top:22px;border-radius:10px;overflow:hidden}
+.stk i{width:var(--w);background:var(--c)}
+.stk i+i{border-left:2px solid var(--bg)}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 28px;margin:16px 0 0;padding:0;list-style:none}
+.leg li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start}
+.leg i{width:14px;height:14px;margin-top:5px;border-radius:4px;background:var(--c)}
+.leg small{display:block;color:var(--mute);font-size:14px}
+.leg b{font-variant-numeric:tabular-nums}
+.tot{max-width:70ch;margin-top:18px}
+.sub2{margin-top:clamp(28px,4vw,44px)}
+.sub2 p{margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{padding:8px 10px;border-bottom:2px solid var(--ink);color:var(--mute);font-size:14px;font-weight:600;text-align:left}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.tw{margin-top:20px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:24px}
+.ib{display:grid;place-items:center;width:44px;height:44px;margin-bottom:12px;border-radius:12px;background:var(--card);color:var(--acc)}
+.tint .ib{background:var(--bg)}
+.ib svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib span{font:600 22px/1 "Noto Sans Bengali",sans-serif}
+.three p,.ex p{margin-top:6px}
+.tt{margin-top:clamp(28px,4vw,44px)}
+.small{margin-top:10px;color:var(--mute);font-size:14px}
+.bn{font-family:"Noto Sans Bengali",sans-serif;font-weight:500;color:var(--mute)}
+.wgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(22px,4vw,56px);align-items:start}
+.pwl{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none}
+.wtxt>p{margin-top:16px;color:var(--mute)}
+.ctl{display:flex;align-items:center;gap:14px}
+.pl{flex:none;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--acc2);color:#fff;font:700 16px "Source Sans 3",sans-serif;cursor:pointer}
+.pl:focus-visible{outline:2px solid var(--tur);outline-offset:2px}
+input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--acc)}
+.out{min-height:3.2em;margin-top:6px;font-weight:600}
+.fig{position:relative;height:clamp(280px,30vw,360px);margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#wsv text{font:14px "Source Sans 3",sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+#wsv .gl{stroke:var(--line)}
+#wsv .fg{fill:none;stroke:var(--mute);stroke-width:2;stroke-dasharray:6 6;opacity:.8}
+#wsv .dt{fill:var(--ink);opacity:.5}
+#wsv .sl{fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#wsv .td{stroke:var(--mute);stroke-dasharray:2 4;opacity:.6}
+#wsv .pr{fill:none;stroke:var(--tur2);stroke-width:3;stroke-dasharray:7 6;stroke-linecap:round}
+#wsv .pe{fill:var(--tur2)}
+#wsv .pt{fill:var(--tur2);font-weight:700}
+.key2{display:flex;flex-wrap:wrap;gap:6px 20px;margin:10px 0 0;padding:0;list-style:none;color:var(--mute);font-size:14px}
+.key2 i{display:inline-block;margin-right:7px;vertical-align:middle}
+.k-d{width:8px;height:8px;border-radius:50%;background:var(--ink);opacity:.5}
+.k-s{width:18px;height:3px;background:var(--acc)}
+.k-p{width:18px;border-top:3px dashed var(--tur2)}
+.k-f{width:18px;border-top:2px dashed var(--mute)}
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:26px}
+.ex>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.ex .ib{margin:0}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+.tcard{padding:16px;border:1px solid #ffffff26;border-radius:14px;background:#ffffff12}
+.lg{width:30px;height:30px;fill:#fff}
+.lg.ln{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tcard h3{margin-top:12px}
+.tcard p{margin-top:4px;color:#d3e9e4;font-size:15px;line-height:1.45}
+.tcard small{display:block;margin-top:8px;color:#ffd987;font-size:14px;font-weight:700}
+.meters{display:grid;gap:12px;max-width:940px;margin-top:30px}
+.mt{display:grid;grid-template-columns:190px minmax(0,1fr) 300px;gap:16px;align-items:center;font-size:15px}
+.mb{height:10px;border-radius:6px;background:#ffffff26;overflow:hidden}
+.mb i{display:block;height:100%;border-radius:6px;background:var(--tur)}
+.mv{color:#d3e9e4}
+.nt{margin-top:16px;color:#d3e9e4;font-size:15px}
+.route{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;margin:32px 0 0;padding:0;list-style:none}
+.route::before{content:"";position:absolute;top:17px;left:18px;right:18px;height:3px;background:var(--line)}
+.route li{position:relative}
+.dot{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;margin-bottom:14px;border-radius:50%;background:var(--band);color:#fff;font-weight:800;box-shadow:0 0 0 5px var(--bg)}
+.route li:last-child .dot{background:var(--tur);color:#2a1c00}
+.route p{margin-top:6px;color:var(--mute);font-size:16px}
+.lim{margin:18px 0 0;padding:0;list-style:none}
+.lim li{padding:12px 0;border-top:1px solid var(--line)}
+.dec{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.dec span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:15px;font-weight:600}
+.dec svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#next>p{margin-top:16px}
+.gobox{margin-top:20px;padding:18px 20px;border-radius:14px;background:var(--band);color:#fff;font-size:18px}
+.ft{padding-block:28px}
+.ftr{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px}
+.ftr p{color:#cfe6e1;font-size:15px}
+.mk.s{width:34px;height:34px}
+.ftr .wm{font-size:22px}
+@media(max-width:1060px){.hgrid{grid-template-columns:minmax(0,1fr) 300px}.facts{grid-column:1/-1;justify-self:stretch;max-width:none}.facts .rows{columns:2 260px;column-gap:28px}.facts .rows .fr{break-inside:avoid}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.route{grid-template-columns:minmax(0,1fr);gap:20px}.route::before{top:18px;bottom:18px;left:17px;right:auto;width:3px;height:auto}.route li{padding-left:56px}.dot{position:absolute;top:-5px;left:0;margin:0}}
+@media(max-width:900px){.ex{grid-template-columns:repeat(2,minmax(0,1fr))}.three,.wgrid,.two{grid-template-columns:minmax(0,1fr)}.mt{grid-template-columns:minmax(0,1fr);gap:4px}}
+@media(max-width:640px){.hgrid{grid-template-columns:minmax(0,1fr);gap:18px}.intro{display:contents}.brand{order:1}h1{order:2;margin:0}.lede{order:3;margin:0}.phone{order:4;justify-self:center}.tabs{order:5}.facts{order:6}.ex,.tools{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:first-child{display:block;text-align:left}.stack td:first-child::before{content:none}}
+@media(max-width:350px){.phone{transform:scale(.9);transform-origin:top center;margin-bottom:-62px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band" id="top">
+  <div class="wrap hgrid">
+    <div class="intro">
+      <div class="brand">
+        <svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><path class="ring" d="M48.09 18.5A21 21 0 1 0 53 32"/><path class="barl" d="M53 32H32"/><circle class="hub" cx="32" cy="32" r="5.2"/></svg>
+        <span class="wm">GRIT</span>
+      </div>
+      <h1>GRIT, made simple</h1>
+      <p class="lede">A plain gym and food tracker for your Android phone. It counts what you eat and what you burn, predicts your weight, and learns from your weigh-ins. Free, with or without internet.</p>
+      <div class="tabs" id="tabs" role="tablist" aria-label="App screens"></div>
+    </div>
+    <div class="phone"><div class="cam"></div><div class="scr" id="scr" role="tabpanel"></div></div>
+    <aside class="facts" aria-label="Plan facts">
+      <h2>Plan facts</h2>
+      <div class="fr">Serving size <b>1 person</b></div>
+      <div class="k8"></div>
+      <div class="fr big">Cost per month <b>0 taka</b></div>
+      <div class="k4"></div>
+      <div class="rows">
+        <div class="fr">Card needed <b>No</b></div>
+        <div class="fr">Ads <b>None</b></div>
+        <div class="fr">Screens <b>6</b></div>
+        <div class="fr">Phone <b>Android</b></div>
+        <div class="fr">Steps <b>Counted automatically*</b></div>
+        <div class="fr">Computer <b>Same app in Chrome</b></div>
+        <div class="fr">Works offline <b>Yes</b></div>
+        <div class="fr">Syncs when online <b>Yes</b></div>
+        <div class="fr">Language <b>English</b></div>
+        <div class="fr">Food names <b>Bangla and English</b></div>
+        <div class="fr">AI <b>None</b></div>
+        <div class="fr">Your data <b>Yours to download</b></div>
+      </div>
+      <div class="k4"></div>
+      <p class="fn">* From Step 6, the Android app. Until then you type your steps. Nothing is built yet: this is the plan.</p>
+    </aside>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#top">Screens</a><a href="#burn">Calories out</a><a href="#food">Calories in</a><a href="#weight">Weight</a><a href="#extras">Extras</a><a href="#cost">Cost</a><a href="#steps">Build steps</a><a href="#limits">Limits</a><a href="#next">What's next</a>
+</nav>
+
+<section class="band sec" id="burn"><div class="wrap">
+  <h2>Calories out: your body, your steps, your workouts</h2>
+  <p class="lead">GRIT adds up what you burn from five parts. Workouts and steps count only the extra above resting, so nothing is counted twice.</p>
+  <div class="stk" role="img" aria-label="A gym day: 2,530 kcal, two thirds of it the body at rest">
+    <i style="--w:68.4%;--c:var(--acc)"></i><i style="--w:7.9%;--c:var(--accm)"></i><i style="--w:7.9%;--c:var(--accl)"></i><i style="--w:9.9%;--c:var(--tur)"></i><i style="--w:5.9%;--c:var(--turd)"></i>
+  </div>
+  <ul class="leg">
+    <li><i style="--c:var(--acc)"></i><span>Body at rest<small>from your setup answers</small></span><b>1,730</b></li>
+    <li><i style="--c:var(--accm)"></i><span>Digesting food<small>about a tenth of what you eat</small></span><b>200</b></li>
+    <li><i style="--c:var(--accl)"></i><span>Everyday moving<small>mostly sitting, from your setup</small></span><b>200</b></li>
+    <li><i style="--c:var(--tur)"></i><span>Steps<small>8,100 steps</small></span><b>250</b></li>
+    <li><i style="--c:var(--turd)"></i><span>Workout<small>gym, 45 minutes</small></span><b>150</b></li>
+  </ul>
+  <p class="tot">A gym day comes to <b>2,530 kcal</b> and a rest day to about 2,380, so the first guess averages about 2,450 a day. Your weigh-ins then teach GRIT the real number.</p>
+  <div class="two sub2">
+    <div><h3>Steps come from the phone itself</h3><p>Android keeps your steps in Health Connect, its health store, filled by your phone's health app, like Samsung Health or Google Fit. The Android version of GRIT, Step 6, reads them by itself. Until then, you copy the day's steps from that app, or skip it.</p></div>
+    <div><h3>Every activity asks only what fits</h3><p>Lifting needs sets, reps and weight. Running needs time and distance. Boxing needs rounds and how hard. Calories come from standard values for each activity (the Compendium of Physical Activities), worked out for your weight.</p></div>
+  </div>
+  <div class="scroll tw"><table class="stack">
+    <thead><tr><th>Activity</th><th>You enter</th><th>Example</th><th class="n">About, at 78 kg</th></tr></thead>
+    <tbody>
+      <tr><td><b>Gym lifts</b>, from the exercise library</td><td>sets, reps, kg</td><td>Bench press 3 × 8 at 40 kg, in a 45 min session</td><td class="n">150 kcal</td></tr>
+      <tr><td><b>Running or walking</b></td><td>time, distance</td><td>25 min, 4 km</td><td class="n">300 kcal</td></tr>
+      <tr><td><b>Cycling</b></td><td>time, distance</td><td>40 min, 12 km</td><td class="n">320 kcal</td></tr>
+      <tr><td><b>Boxing</b></td><td>rounds, minutes, how hard</td><td>6 rounds × 3 min, hard</td><td class="n">170 kcal</td></tr>
+      <tr><td><b>Football, cricket, badminton</b></td><td>time, how hard</td><td>Football, 60 min, medium</td><td class="n">490 kcal</td></tr>
+      <tr><td><b>Swimming</b></td><td>time, how hard</td><td>30 min, easy</td><td class="n">200 kcal</td></tr>
+      <tr><td><b>Skipping rope</b></td><td>time</td><td>10 min</td><td class="n">110 kcal</td></tr>
+      <tr><td><b>Yoga or stretching</b></td><td>time</td><td>20 min</td><td class="n">40 kcal</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band sec" id="food" style="padding-top:0"><div class="wrap">
+  <h2>Calories in: Bangladeshi food built in, the rest online</h2>
+  <p class="lead">Every food shows calories, protein, carbs and fat. There are three ways to add one.</p>
+  <div class="three">
+    <div><span class="ib"><svg viewBox="0 0 24 24"><path d="M5 4.5h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3z"/><path d="M5 16.5a3 3 0 0 1 3-3h11"/></svg></span><h3>Pick from the Bangladeshi list</h3><p>Built into the app, so it works offline. Bangla names with English: search "bhaat" or "rice". The values come from Bangladesh's food composition table (Dhaka University, 2013).</p></div>
+    <div><span class="ib"><svg viewBox="0 0 24 24"><path d="M4 6v12M7 6v12M10.5 6v12M14 6v12M16.5 6v12M20 6v12"/></svg></span><h3>Search online or scan a packet</h3><p>When you're online, GRIT searches Open Food Facts, Bangladeshi products first, and USDA's food database for anything else. A food you've used once stays on the phone.</p></div>
+    <div><span class="ib"><svg viewBox="0 0 24 24"><path d="M4.5 19.5l4-1 11-11-3-3-11 11z"/><path d="M14 6.5l3 3"/></svg></span><h3>Type it yourself</h3><p>Grams, pieces, cups or plates, or the numbers from a label. Save home cooking once as a dish: what went in the pot, and how many plates it makes.</p></div>
+  </div>
+  <h3 class="tt">Some of the built-in foods</h3>
+  <div class="scroll tw"><table class="stack">
+    <thead><tr><th>Food</th><th>In English</th><th>Portion</th><th class="n">Calories</th><th class="n">Protein</th></tr></thead>
+    <tbody id="foods"></tbody>
+  </table></div>
+  <p class="small">Sample values, rounded, for a typical home portion. The app will use the official table.</p>
+</div></section>
+
+<section class="band sec tint" id="weight"><div class="wrap wgrid">
+  <div class="wtxt">
+    <h2>Weight: GRIT predicts, you weigh, it learns</h2>
+    <ul class="pwl">
+      <li><b>Predict.</b> Every day GRIT works out your weight from what you ate minus what you burned. About 7,700 kcal is 1 kg.</li>
+      <li><b>Weigh.</b> When you can, step on a scale in the morning before food, and type the number.</li>
+      <li><b>Learn.</b> If the scale keeps disagreeing, GRIT changes its idea of how much you burn. After about three weeks, its predictions match the scale.</li>
+    </ul>
+    <p>One weigh-in never resets everything, because water alone moves the scale 1 to 2 kg in a day. You can change your start weight any time.</p>
+  </div>
+  <div>
+    <div class="ctl"><button type="button" class="pl" id="wplay">Play</button><input type="range" id="wday" min="1" max="28" value="28" aria-label="Day of the 28"></div>
+    <p class="out" id="wout"></p>
+    <div class="fig"><svg id="wsv" role="img" aria-label="28 days of weigh-ins, GRIT's weight line and its prediction for the next week"></svg></div>
+    <ul class="key2"><li><i class="k-d"></i>your weigh-ins</li><li><i class="k-s"></i>GRIT's weight</li><li><i class="k-p"></i>its prediction, a week ahead</li><li><i class="k-f"></i>the first guess, never corrected</li></ul>
+  </div>
+</div></section>
+
+<section class="band sec" id="extras"><div class="wrap">
+  <h2>Nine small extras that help</h2>
+  <div class="ex" id="ex"></div>
+</div></section>
+
+<section class="hero band sec" id="cost"><div class="wrap">
+  <h2>It costs 0 taka a month</h2>
+  <p class="lead">Every tool here has a free plan that never asks for a card, and your use stays far below each limit.</p>
+  <div class="tools" id="tools"></div>
+  <div class="meters" id="meters"></div>
+  <p class="nt">Supabase pauses a free project after 7 days with no use. The daily backup keeps it awake.</p>
+</div></section>
+
+<section class="band sec" id="steps"><div class="wrap">
+  <h2>Built in six steps, usable from the first</h2>
+  <p class="lead">Each step ends with something you can use. Every screen gets its phone layout first, then its PC layout.</p>
+  <ol class="route" id="route"></ol>
+</div></section>
+
+<section class="band sec tint" id="limits"><div class="wrap two">
+  <div>
+    <h2>Honest limits</h2>
+    <ul class="lim">
+      <li>Calories burned are always estimates. A formula can be 10% off, so your weigh-ins do the correcting.</li>
+      <li>Steps are automatic only from Step 6. Health Connect should work with an app installed from a file, but we'll test it on your phone first.</li>
+      <li>A phone's step counter misses steps when the phone isn't on you.</li>
+      <li>Portions are guesses unless you weigh. "1 plate of bhaat" can be 300 or 600 kcal.</li>
+      <li>Many local packets aren't in the barcode database yet. Add one once and it's saved.</li>
+      <li>If GRIT goes unused for 7 days, Supabase's free plan pauses it. The daily backup keeps it awake, and a paused project keeps your data.</li>
+      <li>It isn't medical advice.</li>
+    </ul>
+  </div>
+  <div id="next">
+    <h2>Decided, and what's next</h2>
+    <div class="dec" id="dec"></div>
+    <p><b>Left out to keep it plain:</b> the weekly coach, journal, AI, year in review, links to other apps, three design looks and Ramadan mode.</p>
+    <div class="gobox"><b>Say "go"</b> and I start Step 1: sign-in, the offline copy, Setup and Today.</div>
+  </div>
+</div></section>
+
+<footer class="hero band ft"><div class="wrap ftr">
+  <span class="brand"><svg class="mk s" viewBox="0 0 64 64" aria-hidden="true"><path d="M48.09 18.5A21 21 0 1 0 53 32"/><path d="M53 32H32"/><circle class="hub" cx="32" cy="32" r="5.2"/></svg><span class="wm">GRIT</span></span>
+  <p>The plan, updated 10 December 2026. Every number on this page is a sample, and nothing is built yet.</p>
+</div></footer>
+
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CK='<svg class="ck" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>';
+const SIG='<svg viewBox="0 0 16 12"><path d="M1 11h2.2V8H1zM5 11h2.2V6H5zM9 11h2.2V3.5H9zM13 11h2.2V1H13z"/></svg>';
+const WIFI='<svg viewBox="0 0 16 12"><path d="M8 11.6l2.1-2.4a3 3 0 0 0-4.2 0zM3.6 6.8a6.2 6.2 0 0 1 8.8 0l-1.4 1.5a4.2 4.2 0 0 0-6 0zM1.2 4.3a9.6 9.6 0 0 1 13.6 0l-1.4 1.5a7.6 7.6 0 0 0-10.8 0z"/></svg>';
+const BAT='<svg viewBox="0 0 25 12"><rect x="1" y="1.5" width="20" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="3.5" width="13" height="5" rx="1"/><rect x="22" y="4.5" width="2" height="3" rx="1"/></svg>';
+const CAM='<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>';
+const TN=['Today','Workout','Food','Weight','Progress'];
+const TI=['<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>','<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>','<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0z"/><path d="M9 8c0-1.6 1.6-1.6 1.6-3.2M13.4 8c0-1.6 1.6-1.6 1.6-3.2"/>','<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M8.5 10a5 5 0 0 1 7 0M12 10l1.6-2"/>','<path d="M3.5 19.5h17M5.5 15l4-4.5 3.5 3 6-6.5"/>'];
+const SC=[
+{t:'Setup, once',d:'Name, photo, body and gym questions. Edit any time.',tm:'8:30',tab:-1,h:`<div><div class="h">Set up GRIT</div><div class="sub">One time. Change any of it later.</div></div>
+<div class="rw" style="justify-content:flex-start;gap:12px"><div class="av">R<em><svg viewBox="0 0 24 24">${CAM}</svg></em></div><div class="fd" style="flex:1"><small>Name</small><b>Rafi</b></div></div>
+<div class="g2"><div class="fd"><small>Weight</small><b>78 kg</b></div><div class="fd"><small>Height</small><b>5 ft 7 in</b></div><div class="fd"><small>Age</small><b>24</b></div><div class="fd"><small>Gender</small><div class="sg"><span class="on">Male</span><span>Female</span></div></div></div>
+<div><span class="lb">Goal</span><div class="chs"><span class="pc on">Lose fat</span><span class="pc">Gain muscle</span><span class="pc">Fitness</span></div></div>
+<div><span class="lb">Most of my day</span><div class="chs"><span class="pc on">Sitting</span><span class="pc">Walking</span><span class="pc">Heavy work</span></div></div>
+<div><span class="lb">My gym has</span><div class="chs"><span class="pc on">Dumbbells</span><span class="pc on">Barbell</span><span class="pc">Machines</span></div></div>
+<div class="rw"><span class="lb" style="margin:0">Gym days a week</span><span class="stp"><i>−</i><b>3</b><i>+</i></span></div>
+<span class="bt" style="margin-top:auto">Save</span>`},
+{t:'Today',d:'Calories left, protein, steps, water, workout.',tm:'8:45',tab:0,h:`<div class="rw"><div><div class="sub">Thursday 10 December</div><div class="h">Today</div></div><div class="av sm">R</div></div>
+<div class="cd ringc"><div class="rg"><svg class="prg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" class="trk" stroke-width="12"/><circle cx="60" cy="60" r="50" class="arc" stroke-width="12" style="--c:314.2;--off:114.2"/></svg><div class="tx"><span class="bign">727</span><span class="sub">kcal left</span></div></div>
+<div><div class="rw"><span class="sub">Eaten</span><span class="nm">1,273</span></div><div class="rw"><span class="sub">Goal</span><span class="nm">2,000</span></div><div class="rw"><span class="sub">Burned</span><span class="nm">2,140</span></div></div></div>
+<div class="g2"><div class="cd"><div class="sub">Protein</div><b class="nm">58 / 140 g</b><div class="br"><i style="--w:41%"></i></div></div><div class="cd"><div class="sub">Steps</div><b class="nm">6,240</b><div class="sub">about 190 kcal</div></div><div class="cd"><div class="sub">Water</div><b class="nm">5 of 8</b><div class="wd"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div></div><div class="cd"><div class="sub">Workout</div><b>Gym, 45 min ${CK}</b><div class="sub">about 150 kcal</div></div></div>
+<div class="cd rw"><div><div class="sub">Weight, predicted</div><b class="nm">76.8 kg</b></div><span class="bt s">Weigh in</span></div>`},
+{t:'Workout',d:'Gym lifts and other sports, each with its own fields.',tm:'6:42',tab:1,off:1,h:`<div class="rw"><div class="h">Workout</div><span class="of">Offline, saved</span></div>
+<div class="chs"><span class="pc on">Gym</span><span class="pc">Run</span><span class="pc">Boxing</span><span class="pc">More</span></div>
+<div class="cd"><div class="rw"><b>Bench press</b><span class="sub">set 3 of 3</span></div>
+<div class="st"><span class="k">1</span><span>40 kg × 8 <span class="nb">New best</span></span>${CK}</div>
+<div class="st"><span class="k">2</span><span>40 kg × 8</span>${CK}</div>
+<div class="st now"><span class="k">3</span><span>40 kg × 7</span><span class="sub">now</span></div></div>
+<div class="g2"><div class="cd tm"><div class="rg sm"><svg class="prg" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" class="trk" stroke-width="5"/><circle cx="24" cy="24" r="20" class="arc" stroke-width="5" style="--c:125.7;--off:25.1"/></svg></div><div><b class="nm">1:12</b><div class="sub">rest</div></div></div>
+<div class="cd"><div class="sub">Plates each side</div><b>10 kg</b><svg class="pl8" viewBox="0 0 100 26"><rect x="0" y="11" width="100" height="4" rx="2"/><rect x="17" y="2" width="9" height="22" rx="2" class="p"/><rect x="74" y="2" width="9" height="22" rx="2" class="p"/></svg></div></div>
+<div class="cd"><div class="sub">Yesterday</div><b>Boxing, 6 × 3 min, hard</b><div class="sub">about 170 kcal</div></div>`},
+{t:'Food',d:'Bangladeshi foods built in, the rest online.',tm:'8:50',tab:2,h:`<div class="rw"><div class="h">Food</div><span class="sub nm">1,273 / 2,000 kcal</span></div>
+<div class="sr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span>bhaat</span><i class="cur"></i></div>
+<div class="cd"><div class="fi"><div><b>Bhaat</b> <span class="bn">ভাত</span><div class="sub">Rice, 1 cup, 210 kcal</div></div><span class="ad">+</span></div><div class="fi"><div><b>Bhaat, 1 plate</b><div class="sub">2 cups, 420 kcal</div></div><span class="ad">+</span></div></div>
+<div class="cd"><div class="ml"><div><b>Breakfast</b><div class="sub">Ruti × 2, dal, dim</div></div><span class="nm">468</span></div><div class="ml"><div><b>Lunch</b><div class="sub">Bhaat 1.5 cups, murgir mangsho</div></div><span class="nm">575</span></div><div class="ml"><div><b>Snack</b><div class="sub">Singara, cha</div></div><span class="nm">230</span></div></div>
+<div class="mc"><span>Protein <b>58 g</b></span><span>Carbs <b>162 g</b></span><span>Fat <b>43 g</b></span></div>
+<div class="g2"><span class="bt g">Copy yesterday</span><span class="bt g">Scan barcode</span></div>`},
+{t:'Weight',d:'GRIT predicts it. Your weigh-ins correct it.',tm:'7:02',tab:3,h:`<div class="h">Weight</div>
+<div class="cd"><div class="sub">Predicted for today</div><div class="bign">76.8 kg</div><div class="sub">From what you ate and burned</div><svg class="mini" viewBox="0 0 240 78"><path d="M6 18L228 58" class="tl"/><g class="dd"><circle cx="6" cy="14" r="3"/><circle cx="24" cy="24" r="3"/><circle cx="42" cy="19" r="3"/><circle cx="60" cy="30" r="3"/><circle cx="96" cy="31" r="3"/><circle cx="114" cy="40" r="3"/><circle cx="132" cy="34" r="3"/><circle cx="150" cy="44" r="3"/><circle cx="186" cy="47" r="3"/><circle cx="204" cy="55" r="3"/></g><circle cx="228" cy="58" r="5" class="pp"/><circle cx="228" cy="50" r="4.5" class="wi"/></svg></div>
+<div class="cd"><div class="sub">Weigh in, morning, before food</div><div class="rw" style="margin-top:6px"><span class="inp">77.0</span><span class="sub">kg</span><span class="bt s">Save</span></div></div>
+<div class="cd ok"><b>Saved: 0.2 kg over the prediction.</b><div class="sub">GRIT now thinks you burn 2,330 kcal a day, not 2,340.</div></div>
+<span class="lnk">Change start weight</span>`},
+{t:'Progress',d:'Graphs of weight, calories, lifts and steps.',tm:'9:15',tab:4,h:`<div class="h">Progress</div>
+<div class="sg w"><span class="on">Weight</span><span>Calories</span><span>Lifts</span><span>Steps</span></div>
+<div class="cd"><svg class="mini" viewBox="0 0 240 92"><path d="M10 14L67 32L124 56L181 74L230 80L230 92L10 92Z" class="ar"/><path d="M10 14L67 32L124 56L181 74L230 80" class="tl"/><g class="dd2"><circle cx="10" cy="14" r="3.5"/><circle cx="67" cy="32" r="3.5"/><circle cx="124" cy="56" r="3.5"/><circle cx="181" cy="74" r="3.5"/><circle cx="230" cy="80" r="3.5"/></g></svg><div class="rw" style="margin-top:6px"><span class="sub">4 weeks: 78.0 to 76.9 kg</span><b class="nm">−1.1 kg</b></div></div>
+<div class="cd"><div class="sub">Best lifts, 4 weeks</div><div class="rw"><span>Bench press</span><span class="nm">30 → 40 kg</span></div><div class="rw"><span>Squat</span><span class="nm">40 → 55 kg</span></div><div class="rw"><span>Deadlift</span><span class="nm">50 → 70 kg</span></div></div>
+<div class="g2"><div class="cd"><div class="sub">Eaten, average</div><b class="nm">1,980 kcal</b></div><div class="cd"><div class="sub">Steps, average</div><b class="nm">7,400</b></div></div>`}
+];
+const tabs=document.getElementById('tabs'),scr=document.getElementById('scr');
+tabs.innerHTML=SC.map((s,i)=>`<button type="button" class="tab" role="tab" id="t${i}" aria-controls="scr" aria-selected="false" tabindex="-1"><b>${s.t}</b><span>${s.d}</span><i></i></button>`).join('');
+const btns=[...tabs.querySelectorAll('.tab')];
+let cur=0,running=!reduce,iv=0;
+const show=i=>{
+  cur=i;const s=SC[i],t=s.tab;
+  const sb=`<div class="sb"><span>${s.tm}</span><span class="ic">${s.off?SIG.replace('<svg','<svg class="dim"'):SIG+WIFI}${BAT}</span></div>`;
+  const tb=t<0?'':`<div class="tb">${TN.map((n,j)=>`<span${j===t?' class="on"':''}><svg viewBox="0 0 24 24">${TI[j]}</svg>${n}</span>`).join('')}</div>`;
+  scr.innerHTML=`<div class="app">${sb}<div class="bd">${s.h}</div>${tb}<div class="gs${t<0?'':' t'}"><i></i></div></div>`;
+  scr.setAttribute('aria-labelledby','t'+i);
+  btns.forEach((b,j)=>{b.setAttribute('aria-selected',String(j===i));b.tabIndex=j===i?0:-1});
+  const a=scr.firstElementChild;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add('go')));
+  if(running){tabs.classList.remove('run');void tabs.offsetWidth;tabs.classList.add('run')}
+};
+const stop=()=>{running=false;clearInterval(iv);tabs.classList.remove('run')};
+btns.forEach((b,i)=>b.addEventListener('click',()=>{stop();show(i)}));
+tabs.addEventListener('keydown',e=>{const k={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!k)return;e.preventDefault();stop();const n=(cur+k+SC.length)%SC.length;show(n);btns[n].focus()});
+show(0);
+if(running)iv=setInterval(()=>show((cur+1)%SC.length),5000);
+
+const FOODS=[['Bhaat','ভাত','Boiled rice','1 cup (160 g)',210,4],['Ruti','রুটি','Flatbread','1 piece (40 g)',120,4],['Porota','পরোটা','Paratha','1 piece (80 g)',260,5],['Dal','ডাল','Lentil soup','1 bowl (200 g)',150,9],['Dim','ডিম','Egg, boiled','1 egg',78,6],['Rui maach','রুই মাছ','Rohu fish curry','1 piece with gravy',190,18],['Murgir mangsho','মুরগির মাংস','Chicken curry','1 serving (150 g)',260,24],['Gorur mangsho','গরুর মাংস','Beef curry','1 serving (150 g)',330,26],['Khichuri','খিচুড়ি','Rice and lentils','1 plate (300 g)',420,13],['Singara','সিঙ্গারা','Samosa','1 piece',160,3],['Cha','চা','Milk tea with sugar','1 cup',70,2],['Doi','দই','Yogurt','1 cup (150 g)',95,5]];
+document.getElementById('foods').innerHTML=FOODS.map(f=>`<tr><td><b>${f[0]}</b> <span class="bn">${f[1]}</span></td><td>${f[2]}</td><td>${f[3]}</td><td class="n">${f[4]} kcal</td><td class="n">${f[5]} g</td></tr>`).join('');
+
+const EX=[
+['<path d="M8.5 8.5h11v11h-11z"/><path d="M15.5 8.5v-3a1 1 0 0 0-1-1h-9a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3"/>','Copy yesterday','Ate the same as yesterday? One tap copies a meal or the whole day.'],
+['<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>','Favourites and recent','Your usual foods sit at the top, so there is no searching.'],
+['<path d="M12 3.5s6 6.4 6 10.8a6 6 0 0 1-12 0c0-4.4 6-10.8 6-10.8z"/>','Water counter','One tap per glass. The goal is 8 glasses; change it if you like.'],
+['<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5"/>','Rest timer and plates','The timer starts after each set, and GRIT shows which plates go on each side of the bar.'],
+['<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/>','Personal bests','A "New best" tag when you beat your top set on any lift.'],
+['<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/>','Reminders','A morning nudge to weigh in, and an evening nudge if a meal is missing. You pick the times.'],
+['অ','Bangla food names','Type "bhaat" or "rice", "dim" or "egg". Both find the same food.'],
+['<path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/>','Backup and download','A copy every day to your private GitHub, and all your data as one file whenever you want it.'],
+['<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>','Safety check','Warns you if a calorie goal is dangerously low, and never sets one below a safe floor.']];
+document.getElementById('ex').innerHTML=EX.map(([ic,t,d])=>`<div><span class="ib">${ic.startsWith('<')?`<svg viewBox="0 0 24 24">${ic}</svg>`:`<span>${ic}</span>`}</span><div><h3>${t}</h3><p>${d}</p></div></div>`).join('');
+
+const LOGO={android:'M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z',chrome:'M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z',next:'M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z',supabase:'M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z',vercel:'M24 22.525H0l12-21.05 12 21.05z',github:'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'};
+const GEN={barcode:'<path d="M4 6v12M7 6v12M10.5 6v12M14 6v12M16.5 6v12M20 6v12"/>',table:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>'};
+const TOOLS=[['android','Android',"Your phone. Android's Health Connect gives GRIT your steps.",'Free'],['chrome','Google Chrome','Installs GRIT on your phone and on your PC. No Play Store.','Free'],['next','Next.js','What the app is built with: one app for phone and PC.','Free, open source'],['supabase','Supabase','Keeps your data and your sign-in, so phone and PC match.','Free plan: 500 MB'],['vercel','Vercel','Puts GRIT online at its own web address.','Free plan: 100 GB a month'],['github','GitHub','Holds the code, makes a daily backup and builds the Android app file.','Free: 2,000 minutes a month'],['barcode','Open Food Facts','Packet barcodes from around the world, Bangladeshi products first.','Free, no account'],['table','Food tables',"Bangladesh's food composition table, plus USDA's food database.",'Free']];
+document.getElementById('tools').innerHTML=TOOLS.map(([k,n,d,f])=>`<div class="tcard">${LOGO[k]?`<svg class="lg" viewBox="0 0 24 24" aria-hidden="true"><path d="${LOGO[k]}"/></svg>`:`<svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true">${GEN[k]}</svg>`}<h3>${n}</h3><p>${d}</p><small>${f}</small></div>`).join('');
+const METERS=[['Supabase database','about 60 MB of 500 MB, after a year',12],['Supabase file storage','your photo: under 1 MB of 1 GB',.1],['Vercel data','about 1 GB of 100 GB a month',1],['GitHub Actions','about 300 of 2,000 minutes a month',15]];
+document.getElementById('meters').innerHTML=METERS.map(([n,t,p])=>`<div class="mt"><b>${n}</b><div class="mb" role="img" aria-label="${p}% used"><i style="width:${Math.max(p,1.5)}%"></i></div><span class="mv">${t}</span></div>`).join('');
+
+const ROUTE=[['Base and Today','Sign-in, the offline copy, Setup and Today. You can log weigh-ins and steps from day one.'],['Workout','Exercise library with pictures, the gym logger, rest timer, plates and other sports.'],['Food','Bangladeshi list, online search, barcode, your own dishes, copy yesterday.'],['Weight','The prediction, and how it learns from your weigh-ins.'],['Progress and extras','Graphs, personal bests, water, reminders and the daily backup.'],['Android app','Automatic steps from Health Connect. Installed from a file, no Play Store.']];
+document.getElementById('route').innerHTML=ROUTE.map(([t,d],i)=>`<li><span class="dot">${i+1}</span><h3>${t}</h3><p>${d}</p></li>`).join('');
+const DEC=['Android phone','English, Bangla food names','0 taka, no card','Online and offline','No AI','Phone first, PC too'];
+document.getElementById('dec').innerHTML=DEC.map(d=>`<span><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>${d}</span>`).join('');
+
+const wsv=document.getElementById('wsv'),wday=document.getElementById('wday'),wout=document.getElementById('wout'),wplay=document.getElementById('wplay');
+const N=28,EAT=2000,G0=2450,B1=2330,KG=7700;
+const Bd=d=>G0+(B1-G0)*Math.min(1,Math.max(0,(d-5)/18));
+let sd=5;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+const skip=new Set([6,13,17,24]);
+const M=[],S=[];
+for(let d=1;d<=N;d++){const n=(rnd()-.5)*.6;M[d]=skip.has(d)?null:78-(d-1)*(B1-EAT)/KG+n}
+M[1]=78;S[1]=78;
+for(let d=2;d<=N;d++){const p=S[d-1]-(Bd(d-1)-EAT)/KG;S[d]=M[d]==null?p:p+.3*(M[d]-p)}
+const gs=d=>78-(d-1)*(G0-EAT)/KG;
+const r10=n=>(Math.round(n/10)*10).toLocaleString('en-US');
+let day=N,raf=0;
+const wdraw=()=>{
+  const W=wsv.clientWidth,H=wsv.clientHeight;if(!W||!H)return;
+  const nar=W<520,L=nar?30:52,R=nar?12:100,T=12,Bm=30;
+  const X=d=>L+(d-1)/(N+6)*(W-L-R),lo=75.6,hi=78.5,Y=v=>T+(hi-v)/(hi-lo)*(H-T-Bm);
+  let o='';
+  for(const v of [76,77,78])o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${v}${!nar&&v===78?' kg':''}</text>`;
+  for(const d of nar?[1,15,29]:[1,8,15,22,29])o+=`<text x="${X(d)}" y="${H-8}" text-anchor="${d===1?'start':'middle'}">Day ${d}</text>`;
+  o+=`<path d="M${X(1)} ${Y(gs(1))}L${X(35)} ${Y(gs(35))}" class="fg"/>`;
+  if(!nar)o+=`<text x="${X(35)+8}" y="${Y(gs(35))+5}">first guess</text>`;
+  for(let d=1;d<=day;d++)if(M[d]!=null)o+=`<circle cx="${X(d)}" cy="${Y(M[d])}" r="${nar?3:3.6}" class="dt"/>`;
+  let p='';for(let d=1;d<=day;d++)p+=(d===1?'M':'L')+X(d).toFixed(1)+' '+Y(S[d]).toFixed(1);
+  o+=`<path d="${p}" class="sl"/>`;
+  const pe=S[day]-7*(Bd(day)-EAT)/KG;
+  o+=`<line x1="${X(day)}" x2="${X(day)}" y1="${T}" y2="${H-Bm}" class="td"/><path d="M${X(day)} ${Y(S[day])}L${X(day+7)} ${Y(pe)}" class="pr"/><circle cx="${X(day+7)}" cy="${Y(pe)}" r="5" class="pe"/>`;
+  if(!nar&&day>=23)o+=`<text x="${X(day+7)+10}" y="${Y(pe)+5}" class="pt">${pe.toFixed(1)} kg</text>`;
+  wsv.innerHTML=o;
+  wout.textContent=`Day ${day}: GRIT thinks you burn about ${r10(Bd(day))} kcal a day${day<23?', and is still learning':''}. Its prediction for a week later: ${pe.toFixed(1)} kg.`;
+};
+const play=()=>{cancelAnimationFrame(raf);const t0=performance.now(),dur=6500;const step=t=>{const k=Math.min(1,(t-t0)/dur);day=Math.max(1,Math.round(1+k*(N-1)));wday.value=day;wdraw();if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)};
+wplay.addEventListener('click',play);
+wday.addEventListener('input',()=>{cancelAnimationFrame(raf);day=+wday.value;wdraw()});
+const wro=new ResizeObserver(wdraw);wro.observe(wsv);
+if(!reduce){const wio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){wio.disconnect();play()}},{threshold:.5});wio.observe(wsv)}
+}
+</script>
+</body>
+</html>
