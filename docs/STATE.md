@@ -24,13 +24,17 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 ## Next action
 
 1. **Waiting for the user's picks** on https://claude.ai/artifact/33ZdcxfSTL3PoBA2sJBNbS
-   (`artifacts/picks.html`, v2; the user rejected v1 as too basic and asked for recomp).
-   Logo N1–N8; setup = Claude's 8-step flow (approve or change). Building it needs: goal
-   `recomp` in `engine/targets.ts` (about maintenance, ~5% under, protein 2.0 g/kg; EVIDENCE §4/§6
-   entry first), a pace choice for lose/gain (0.5 / 0.75 / 1.0 % body weight a week, §4.2),
-   target weight + forecast range (Hall model, rule 3), new `Profile` fields (experience, days,
-   time, equipment, sports, pain, rice, protein foods, meals, sleep, waist, reminders), the new
-   launcher icon (`android/.../mipmap-*`). Ship as one version bump.
+   (`artifacts/picks.html`, **v3**; v1 was too basic, v2 too few logos and one fixed setup).
+   v3 asks for four things, all multi-pick: a **ranked logo shortlist** of 25 icons in five
+   families (G1–G6 gear, B1–B5 body, W1–W5 name, S1–S6 marks, L1–L3 Bangladesh — tap order
+   is the ranking, and two can be combined); a **setup style** F1 step by step / F2 one long
+   page / F3 Ask GRIT / F4 Express (Claude's pick: F4 + F1, since F4 holds rule 11's 60-second
+   path); which of **29 setup questions** to keep (6 locked, 10 take several answers); and free
+   notes. Building it needs: goal `recomp` in `engine/targets.ts` (about maintenance, ~5% under,
+   protein 2.0 g/kg; EVIDENCE §4/§6 entry first), a pace choice for lose/gain
+   (0.5 / 0.75 / 1.0 % body weight a week, §4.2), target weight + forecast range (Hall model,
+   rule 3), the `Profile` fields the kept questions imply, and the new launcher icon
+   (`android/.../mipmap-*`). Ship as one version bump.
 2. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
 3. Before 2027: free Google "limited distribution" developer account; register app id
    `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).

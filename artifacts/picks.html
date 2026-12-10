@@ -4,93 +4,181 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GRIT look picker</title>
-<meta name="claude:search" content="A pick sheet for a gym app's new look. Tap one of eight illustrated app icons (flexed arm, lifter, torso, bull, crest and more) and review an eight-step setup flow shown as swipeable dark phone screens with goals like fat loss, recomp, muscle gain and maintain. Then copy the picks.">
+<meta name="claude:search" content="A pick sheet for a gym and food app's new look. Shortlist as many of 25 illustrated app icons as you like (kettlebell, plate, dumbbell, flexed arm, lifter, fist, tiger, bull, crest, chevrons, wordmarks) filtered by family, and your taps are ranked first, second, third. Then choose how the setup should feel from four styles shown as dark phone screens, switch any of 29 setup questions on or off, and swipe nine setup screens. Copy the picks as text.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Source+Sans+3:wght@400;600;700&display=swap">
 <style>
 /* VOICE everyday, gym-floor energy: bold, clear, friendly
-   IDEA a gym sign-up card: tick your choices, hand it over
-   PICTURE the home screen with your new icon, then the whole setup flow as real phone screens
+   IDEA a gym sign-up card: tick as many boxes as you like, hand it over
+   PICTURE the home screen with your shortlist on it, then setup as real phone screens
    COLOUR GRIT deep teal field, gold for picks and power, near-black app screens
    TYPE Archivo condensed heavy + Source Sans 3
-   LAYOUT phone: one column, setup screens swipe sideways, picks bar pinned at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1513);--ink:light-dark(#10201d,#e6efec);--mute:light-dark(#4a5d58,#a1b5b0);--line:light-dark(#d5dfdc,#2a3d38);--card:light-dark(#f3f6f5,#14201d);--field:light-dark(#0f6b60,#0d3f39);--gold:#f2b134}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   LAYOUT phone: one column, logo grid two across, screens swipe sideways, picks bar pinned at the bottom */
+:root{
+  color-scheme:light;
+  --bg:#ffffff;--ink:#10201d;--mute:#4a5d58;--line:#d5dfdc;--card:#f3f6f5;
+  --field:#0f6b60;--onfield:#ffffff;--fieldmute:#d7ebe6;--gold:#f2b134;--ongold:#2a1c00;
+  --ascr:#0b1513;--acd:#15221f;--aline:#2a3d38;--amute:#a1b5b0;--aink:#eef5f3;
+  --f-d:Archivo,"Arial Narrow",Arial,sans-serif;--f-b:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  color-scheme:dark;
+  --bg:#0b1513;--ink:#e6efec;--mute:#a1b5b0;--line:#2a3d38;--card:#14201d;
+  --field:#0d3f39;--fieldmute:#cfe6e0;
+}}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0b1513;--ink:#e6efec;--mute:#a1b5b0;--line:#2a3d38;--card:#14201d;
+  --field:#0d3f39;--fieldmute:#cfe6e0;
+}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;padding-bottom:140px}
-h1,h2,.h{font-family:Archivo,"Arial Narrow",sans-serif;font-stretch:78%;font-weight:850;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
-h1{font-size:clamp(36px,7vw,52px)}
-h2{font-size:clamp(30px,5vw,40px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--f-b);overflow-x:clip;padding-bottom:150px}
+h1,h2,h3,.h{font-family:var(--f-d);font-stretch:78%;font-weight:850;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6.6vw,52px)}
+h2{font-size:clamp(27px,4.6vw,38px)}
+h3{font-size:21px;font-stretch:84%}
 p{margin:0}
+img,svg{max-width:100%}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
-.top{background:var(--field);color:#fff;padding:30px 0 34px}
-.top p{color:#d7ebe6;max-width:34em;margin-top:10px}
-.home{margin-top:24px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px}
-.app svg,.empty{width:92px;height:92px;border-radius:22px}
+a{color:var(--field)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) a{color:#62c6b6}}
+:root[data-theme=dark] a{color:#62c6b6}
+
+/* header */
+.top{background:#0f6b60;color:var(--onfield);padding:28px 0 32px}
+.top p{color:#d7ebe6;max-width:36em;margin-top:10px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;font-size:15px;font-weight:700}
+.jump a{color:#07322c;background:#8fc4b9;border-radius:999px;padding:5px 13px;text-decoration:none}
+.jump a:hover{background:#b7dcd3}
+.jump a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.home{margin-top:22px;display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:15px;font-weight:700}
+.app svg,.empty{width:84px;height:84px;border-radius:20px;display:block}
 .app svg{box-shadow:0 10px 22px rgba(0,0,0,.3)}
-.app small{font-size:14px;color:#cfe6e0}
-.arrow{font-size:34px;color:var(--gold);font-weight:700}
-.empty{border:3px dashed #8fc4b9;display:grid;place-items:center;font:800 34px Archivo,sans-serif;color:#8fc4b9}
-section{padding:40px 0 8px}
-.lead{color:var(--mute);margin:8px 0 20px;max-width:42em}
-.logos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,46%),1fr));gap:14px}
-.pick{font:inherit;color:inherit;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;display:flex;flex-direction:column;gap:8px;position:relative}
+.app small{font-size:13px;color:#cfe6e0;font-weight:400}
+.arrow{font-size:32px;color:var(--gold);font-weight:700;align-self:center}
+.empty{border:3px dashed #8fc4b9;display:grid;place-items:center;font:800 30px var(--f-d);color:#8fc4b9}
+.rank{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.sizes{display:flex;align-items:flex-end;gap:12px;background:#0a4740;border-radius:16px;padding:12px 14px}
+.sizes div{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:#9ec7bf}
+.sizes svg{border-radius:4px;display:block}
+.s48{width:48px;height:48px;border-radius:11px}
+.s24{width:24px;height:24px;border-radius:6px}
+.s16{width:16px;height:16px;border-radius:4px}
+
+/* sections */
+section{padding:38px 0 6px;scroll-margin-top:14px}
+.lead{color:var(--mute);margin:8px 0 18px;max-width:44em}
+.eyebrow{font:700 13px/1 var(--f-b);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+.filters button{font:700 15px var(--f-b);padding:7px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
+.filters button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.filters .n{color:var(--mute);font-size:15px}
+
+/* pick cards */
+.logos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(168px,46%),1fr));gap:13px}
+.pick{font:inherit;color:inherit;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:13px;cursor:pointer;display:flex;flex-direction:column;gap:7px;position:relative}
 .pick:hover{border-color:#26806f}
 .pick:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .pick[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold) inset}
-.pick svg{width:100%;height:auto;aspect-ratio:1;border-radius:26px}
-.pick b{font-size:19px}
-.pick span{color:var(--mute);font-size:16px;line-height:1.4}
-.pick .tag{position:absolute;top:10px;right:10px;background:var(--gold);color:#2a1c00;font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;display:none}
+.pick svg{width:100%;height:auto;aspect-ratio:1;border-radius:24px}
+.pick b{font-size:18px}
+.pick i{font-style:normal;color:var(--mute);font-size:15px;line-height:1.35}
+.pick .tag{position:absolute;top:9px;right:9px;background:var(--gold);color:var(--ongold);font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px;display:none}
 .pick[aria-pressed=true] .tag{display:block}
+.fam{position:absolute;top:9px;left:9px;background:rgba(10,71,64,.82);color:#cfe6e0;font-weight:700;font-size:11px;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+
+/* setup styles */
+.styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:16px}
+.styles .pick{padding:14px}
+.styles .pick .tag{top:12px;right:12px}
+.styles .phone{margin:0 auto}
+.why{font-size:15px;color:var(--mute);line-height:1.4}
+.why b{color:var(--ink)}
+.best{display:inline-block;background:var(--gold);color:var(--ongold);font-weight:800;font-size:13px;padding:2px 9px;border-radius:999px;margin-left:6px;vertical-align:2px}
+
+/* questions */
+.qgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+.qgroup{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.qgroup h3{margin-bottom:10px}
+.qlist{display:flex;flex-direction:column;gap:7px}
+.q{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:9px 11px;cursor:pointer}
+.q:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.q[aria-pressed=true]{border-color:#26806f}
+.q[aria-pressed=false]{opacity:.5}
+.q .box{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--mute);display:grid;place-items:center;font:800 14px var(--f-b);color:transparent;margin-top:1px}
+.q[aria-pressed=true] .box{background:var(--field);border-color:var(--field);color:#fff}
+.q .box.lock{background:var(--line);border-color:var(--line);color:var(--mute)}
+.q b{font-size:16px;font-weight:700}
+.q small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.many{display:inline-block;background:#d8ece7;color:#07322c;font-weight:700;font-size:12px;padding:1px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .many{background:#17403a;color:#9fdccf}}
+:root[data-theme=dark] .many{background:#17403a;color:#9fdccf}
+.qmeta{margin:14px 0 0;font-weight:700}
+.qmeta span{color:var(--mute);font-weight:400}
+
+/* flow */
 .flowbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-.flowbar button{font:700 22px "Source Sans 3",sans-serif;width:48px;height:48px;border-radius:24px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.flowbar button{font:700 22px var(--f-b);width:48px;height:48px;border-radius:24px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .flowbar button:focus-visible,.flow:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.flowbar .pos{color:var(--mute)}
 .flow{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin}
-.step{flex:none;width:300px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
-.step figcaption{font-size:16px;line-height:1.4;color:var(--mute)}
+.step{flex:none;width:300px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;margin:0}
+.step figcaption{font-size:15px;line-height:1.4;color:var(--mute)}
 .step figcaption b{color:var(--ink)}
+
+/* phone screens */
 .phone{width:300px;height:620px;border-radius:40px;background:#050908;padding:9px;box-shadow:0 14px 30px rgba(0,0,0,.25);margin:0}
-.scr{width:100%;height:100%;border-radius:32px;overflow:hidden;position:relative;background:#0b1513;color:#eef5f3;font-size:14px;line-height:1.35;padding:26px 14px 0;display:flex;flex-direction:column;gap:10px}
-.scr .h{font-size:27px}
-.m{color:#a1b5b0}
-.hd{display:flex;align-items:center;gap:8px;font-size:12px;color:#a1b5b0;font-weight:700}
+.scr{width:100%;height:100%;border-radius:32px;overflow:hidden;position:relative;background:var(--ascr);color:var(--aink);font-size:14px;line-height:1.35;padding:24px 14px 0;display:flex;flex-direction:column;gap:9px}
+.scr .h{font-size:26px}
+.scr .m{color:var(--amute)}
+.hd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--amute);font-weight:700}
 .seg{flex:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px}
-.seg i{height:5px;border-radius:3px;background:#24352f}.seg i.on{background:#f2b134}
-.cd{background:#15221f;border:1.5px solid #2a3d38;border-radius:14px;padding:10px;display:flex;gap:10px;align-items:center}
-.cd.on{border-color:#f2b134;background:#231f10}
+.seg i{height:5px;border-radius:3px;background:#24352f}
+.seg i.on{background:var(--gold)}
+.cd{background:var(--acd);border:1.5px solid var(--aline);border-radius:14px;padding:9px;display:flex;gap:9px;align-items:center}
+.cd.on{border-color:var(--gold);background:#231f10}
+.cd svg{width:32px;height:32px;flex:none}
+.cd small{color:var(--amute);font-size:12.5px;line-height:1.3;display:block}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.g2 .cd{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 10px 11px}
-.cd svg{width:34px;height:34px;flex:none}
-.cd small{color:#a1b5b0;font-size:12.5px;line-height:1.3}
-.badge{background:#f2b134;color:#2a1c00;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
-.lbl{font-size:12.5px;font-weight:700;color:#a1b5b0;margin-top:2px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.c{border:1.5px solid #2a3d38;border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;background:#15221f}
-.c.on{background:#f2b134;border-color:#f2b134;color:#2a1c00}
-.big{font:850 40px/1 Archivo,sans-serif;font-stretch:85%}
-.go{position:absolute;left:14px;right:14px;bottom:16px;background:#f2b134;color:#2a1c00;border-radius:14px;padding:13px;text-align:center;font-weight:700;font-size:16px}
-.note{background:#12302b;border-radius:12px;padding:9px 10px;font-size:13px;line-height:1.35;color:#d7ebe6}
+.g2 .cd{flex-direction:column;align-items:flex-start;gap:3px;padding:9px 9px 10px}
+.badge{background:var(--gold);color:var(--ongold);font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
+.lbl{font-size:12.5px;font-weight:700;color:var(--amute);margin-top:1px;display:flex;justify-content:space-between;gap:8px}
+.lbl em{font-style:normal;color:#6f8b84;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.c{border:1.5px solid var(--aline);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;background:var(--acd)}
+.c.on{background:var(--gold);border-color:var(--gold);color:var(--ongold)}
+.big{font:850 38px/1 var(--f-d);font-stretch:85%}
+.go{position:absolute;left:14px;right:14px;bottom:15px;background:var(--gold);color:var(--ongold);border-radius:14px;padding:12px;text-align:center;font-weight:700;font-size:16px}
+.note{background:#12302b;border-radius:12px;padding:8px 10px;font-size:13px;line-height:1.35;color:#d7ebe6}
 .row{display:flex;justify-content:space-between;gap:8px}
-.ok{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--card);border-radius:20px;padding:18px;margin-top:18px}
-.ok p{flex:1 1 280px}
-.ok .pick{flex:0 1 auto;flex-direction:row;align-items:center;padding:12px 18px}
-.sheet{position:fixed;left:0;right:0;bottom:0;background:var(--field);color:#fff;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.2);z-index:5}
-.sheet .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.sheet output{flex:1 1 100%;font-size:16px}
+.bub{background:var(--acd);border:1.5px solid var(--aline);border-radius:16px 16px 16px 5px;padding:9px 11px;font-size:14px;align-self:flex-start;max-width:92%}
+.bub.me{background:#17403a;border-color:#1f5a50;border-radius:16px 16px 5px 16px;align-self:flex-end}
+
+/* notes + sticky sheet */
+.notes{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin-top:6px}
+.notes label{font-weight:700;display:block;margin-bottom:8px}
+.notes textarea{width:100%;min-height:92px;font:16px/1.45 var(--f-b);color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;resize:vertical}
+.notes textarea:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.sheet{position:fixed;left:0;right:0;bottom:0;background:#0f6b60;color:#fff;padding:11px 0 calc(11px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.25);z-index:5}
+.sheet .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sheet output{flex:1 1 100%;font-size:15.5px;line-height:1.4;max-height:4.3em;overflow:auto}
 .sheet output b{color:var(--gold)}
-.sheet button{font:700 17px "Source Sans 3",sans-serif;min-height:48px;padding:0 22px;border:0;border-radius:14px;background:var(--gold);color:#2a1c00;cursor:pointer}
+.sheet button{font:700 17px var(--f-b);min-height:48px;padding:0 20px;border:0;border-radius:14px;background:var(--gold);color:var(--ongold);cursor:pointer}
 .sheet #copy{flex:1 1 auto}
 .sheet button.ghost{background:transparent;color:#fff;border:2px solid #8fc4b9}
 .sheet button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-#manual{width:100%;font:16px "Source Sans 3",sans-serif;padding:8px;border-radius:10px;border:0;display:none}
-@media (prefers-reduced-motion:no-preference){.pick{transition:border-color .15s,box-shadow .15s}.flow{scroll-behavior:smooth}}
+#manual{width:100%;font:15px var(--f-b);padding:9px;border-radius:10px;border:0;display:none}
+footer{color:var(--mute);font-size:15px;padding:26px 0 10px}
+@media (prefers-reduced-motion:no-preference){.pick,.q{transition:border-color .15s,box-shadow .15s,opacity .15s}.flow{scroll-behavior:smooth}}
+@media (max-width:420px){.phone{width:272px;height:566px}.step{width:272px}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <radialGradient id="gT" cx="32%" cy="28%" r="85%"><stop offset="0" stop-color="#1c917f"/><stop offset="1" stop-color="#083f39"/></radialGradient>
+    <radialGradient id="gK" cx="32%" cy="24%" r="90%"><stop offset="0" stop-color="#1b2a26"/><stop offset="1" stop-color="#05100e"/></radialGradient>
     <linearGradient id="gY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FAD27A"/><stop offset="1" stop-color="#DE9218"/></linearGradient>
     <linearGradient id="gW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfe0db"/></linearGradient>
   </defs>
@@ -99,208 +187,516 @@ section{padding:40px 0 8px}
 <header class="top">
   <div class="wrap">
     <h1>Pick GRIT&rsquo;s new look</h1>
-    <p>Tap the logo you like, look through the new setup, then press <b>Copy my picks</b> and paste it in the chat.</p>
+    <p>Tap <b>as many logos as you like</b> &mdash; your first tap is your favourite, the next two are backups. Then choose how setup should feel, switch off any question you don&rsquo;t want, and press <b>Copy my picks</b> and paste it in the chat.</p>
+    <nav class="jump" aria-label="Sections">
+      <a href="#logo">25 logos</a>
+      <a href="#style">4 setup styles</a>
+      <a href="#questions">29 questions</a>
+      <a href="#screens">Setup screen by screen</a>
+      <a href="#notes">Your own notes</a>
+    </nav>
     <div class="home" aria-live="polite">
-      <div class="app"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#26806f"/><circle cx="50" cy="50" r="24" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="50" r="8" fill="#F2B134"/></svg>GRIT<small>today</small></div>
+      <div class="app"><svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#26806f"/><circle cx="50" cy="50" r="24" fill="none" stroke="#fff" stroke-width="9"/><circle cx="50" cy="50" r="8" fill="#F2B134"/></svg>GRIT<small>on your phone now</small></div>
       <span class="arrow" aria-hidden="true">&rarr;</span>
-      <div class="app" id="newApp"></div>
+      <div class="app" id="slot1"><div class="empty">1</div><span class="rank">Favourite</span></div>
+      <div class="app" id="slot2"><div class="empty">2</div><span class="rank">Second</span></div>
+      <div class="app" id="slot3"><div class="empty">3</div><span class="rank">Third</span></div>
+      <div class="sizes" id="sizes" hidden>
+        <div><svg class="s48" viewBox="0 0 100 100" aria-hidden="true"></svg>48 px</div>
+        <div><svg class="s24" viewBox="0 0 100 100" aria-hidden="true"></svg>24 px</div>
+        <div><svg class="s16" viewBox="0 0 100 100" aria-hidden="true"></svg>16 px</div>
+        <div style="align-self:center;max-width:12em;text-align:left;line-height:1.3">Your favourite at the sizes Android really uses. If it still reads at 16 px, it works.</div>
+      </div>
     </div>
   </div>
 </header>
 
 <main class="wrap">
-  <section aria-labelledby="h-logo">
-    <h2 id="h-logo">1. Logo</h2>
-    <p class="lead">Eight gym icons in GRIT&rsquo;s teal and gold, each with light and shade so it looks good big and small. Tap one.</p>
+  <section id="logo" aria-labelledby="h-logo">
+    <p class="eyebrow">Part 1 of 4</p>
+    <h2 id="h-logo">The logo</h2>
+    <p class="lead">25 icons in GRIT&rsquo;s teal and gold, in five families. Every one is drawn with light and shade so it holds up small. Tap every one you like &mdash; I&rsquo;ll read the order as your ranking, and I can mix two if you want (say, the tiger&rsquo;s head in the crest&rsquo;s shield).</p>
+    <div class="filters" id="filters" role="group" aria-label="Filter logos by family">
+      <button type="button" data-fam="all" aria-pressed="true">All 25</button>
+      <button type="button" data-fam="gear" aria-pressed="false">Gear 6</button>
+      <button type="button" data-fam="body" aria-pressed="false">Body 5</button>
+      <button type="button" data-fam="name" aria-pressed="false">The name 5</button>
+      <button type="button" data-fam="mark" aria-pressed="false">Marks 6</button>
+      <button type="button" data-fam="local" aria-pressed="false">Bangladesh 3</button>
+      <span class="n" id="famnote">Showing all five families</span>
+    </div>
     <div class="logos" id="logos"></div>
   </section>
 
-  <section aria-labelledby="h-setup">
-    <h2 id="h-setup">2. The new setup</h2>
-    <p class="lead">I designed it as 8 short steps, one topic per screen, dark like a gym floor. It asks much more than today, all by tapping, and ends with your plan and how GRIT worked it out. Swipe through the screens. Numbers are examples.</p>
-    <div class="flowbar"><button type="button" id="prev" aria-label="Previous screen">&larr;</button><span class="m" id="pos" style="color:var(--mute)">Screen 1 of 9</span><button type="button" id="next" aria-label="Next screen">&rarr;</button></div>
+  <section id="style" aria-labelledby="h-style">
+    <p class="eyebrow">Part 2 of 4</p>
+    <h2 id="h-style">How setup should feel</h2>
+    <p class="lead">Same questions, four ways of asking them. Tap <b>one, or two to combine</b> &mdash; two is a real answer: start people on Express, keep the long version in Settings for when they want to fill in the rest. Numbers on these screens are examples.</p>
+    <div class="styles" id="styles">
+
+      <button type="button" class="pick" data-style="F1" aria-pressed="false">
+        <span class="tag">Picked</span>
+        <div class="phone"><div class="scr">
+          <div class="hd"><span>&lsaquo;</span><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>1/8</div>
+          <p class="h">What&rsquo;s your goal?</p>
+          <div class="g2">
+            <div class="cd"><b>Lose fat</b><small>Drop fat, keep muscle</small></div>
+            <div class="cd on"><b>Recomp <span class="badge">new</span></b><small>Both at once</small></div>
+            <div class="cd"><b>Build muscle</b><small>Grow steadily</small></div>
+            <div class="cd"><b>Maintain</b><small>Stay, get stronger</small></div>
+          </div>
+          <div class="note"><b>Recomp:</b> eat about what you burn, high protein, train hard. The scale barely moves, so GRIT watches your waist and your lifts instead.</div>
+          <div class="lbl">Next<em>How fast &rarr;</em></div>
+          <div class="go">Continue</div>
+        </div></div>
+        <b>F1 &middot; Step by step</b>
+        <i class="why"><b>Eight short screens, one topic each.</b> About 2 minutes. Nothing is crowded and every answer gets room to explain itself. The slowest of the four, and the easiest to get right.</i>
+      </button>
+
+      <button type="button" class="pick" data-style="F2" aria-pressed="false">
+        <span class="tag">Picked</span>
+        <div class="phone"><div class="scr" style="padding-top:14px">
+          <div class="cd on" style="flex-direction:column;align-items:flex-start;gap:1px;position:sticky;top:0"><small style="color:#f6c661">Your plan, updating as you tap</small><span class="big">2,450 <span style="font-size:17px">kcal</span></span><small>160 g protein &middot; 70 g fat &middot; 295 g carbs</small></div>
+          <div class="lbl">Goal</div>
+          <div class="chips"><span class="c">Lose fat</span><span class="c on">Recomp</span><span class="c">Muscle</span><span class="c">Maintain</span></div>
+          <div class="lbl">You<em>80 kg &middot; 5&prime;8&Prime; &middot; 26</em></div>
+          <div class="chips"><span class="c on">Male</span><span class="c">Female</span></div>
+          <div class="lbl">Training days<em>4 picked</em></div>
+          <div class="chips"><span class="c on">Sat</span><span class="c">Sun</span><span class="c on">Mon</span><span class="c">Tue</span><span class="c on">Wed</span><span class="c on">Thu</span><span class="c">Fri</span></div>
+          <div class="lbl">Your gym has<em>pick as many as apply</em></div>
+          <div class="chips"><span class="c on">Dumbbells</span><span class="c on">Barbell</span><span class="c on">Bench</span><span class="c">Machines</span><span class="c">Cables</span></div>
+          <div class="lbl">Your day</div>
+          <div class="chips"><span class="c on">Mostly sitting</span><span class="c">On my feet</span></div>
+          <p class="m" style="font-size:12.5px">Keep scrolling &mdash; food, sleep and reminders are below.</p>
+          <div class="go">Save and start</div>
+        </div></div>
+        <b>F2 &middot; One long page</b>
+        <i class="why"><b>Everything on one scroll, with the plan pinned at the top.</b> Every tap moves the kcal figure, so you can see what each answer is worth. Fastest to change later, busiest to look at first.</i>
+      </button>
+
+      <button type="button" class="pick" data-style="F3" aria-pressed="false">
+        <span class="tag">Picked</span>
+        <div class="phone"><div class="scr" style="background:radial-gradient(130% 60% at 50% 0%,#145a51,#0b1513 62%)">
+          <div class="hd"><span>&lsaquo;</span><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>Setup</div>
+          <div class="bub">Salam. I&rsquo;m GRIT. What do you want to change first?</div>
+          <div class="bub me">Lose this belly, keep my strength</div>
+          <div class="bub">Good &mdash; that&rsquo;s recomp. How many days can you really get to the gym?</div>
+          <div class="bub me">4, after work</div>
+          <div class="bub">Noted: Sat, Mon, Wed, Thu at 17:30. What does your gym have? Tap all of them.</div>
+          <div class="chips" style="margin-top:2px"><span class="c on">Dumbbells</span><span class="c on">Barbell</span><span class="c on">Bench</span><span class="c">Machines</span><span class="c">Cables</span><span class="c">Pull-up bar</span></div>
+          <div class="chips"><span class="c" style="background:#17403a;border-color:#1f5a50">Why are you asking?</span></div>
+          <div class="go">Send 3 picked</div>
+        </div></div>
+        <b>F3 &middot; Ask GRIT</b>
+        <i class="why"><b>One question at a time, like texting a trainer.</b> Big buttons, no form to look at, and a &ldquo;why are you asking?&rdquo; button on every question. Friendliest, and the longest to scroll back through if you want to change an answer.</i>
+      </button>
+
+      <button type="button" class="pick" data-style="F4" aria-pressed="false">
+        <span class="tag">Picked</span>
+        <div class="phone"><div class="scr" style="background:radial-gradient(130% 60% at 50% 0%,#145a51,#0b1513 62%)">
+          <p class="h" style="margin-top:14px">Three taps and you&rsquo;re in</p>
+          <p class="m">GRIT asks the rest later, one thing a day, only when it changes something.</p>
+          <div class="lbl">1. Goal</div>
+          <div class="chips"><span class="c">Lose fat</span><span class="c on">Recomp</span><span class="c">Muscle</span><span class="c">Maintain</span></div>
+          <div class="lbl">2. Weight today</div>
+          <div class="row" style="align-items:center"><span class="c" style="font-size:19px;padding:3px 12px">&minus;</span><span class="big">80.0<span style="font-size:17px"> kg</span></span><span class="c" style="font-size:19px;padding:3px 12px">+</span></div>
+          <div class="lbl">3. Gym days a week</div>
+          <div class="chips"><span class="c">2</span><span class="c">3</span><span class="c on">4</span><span class="c">5</span><span class="c">6</span></div>
+          <div class="cd on" style="flex-direction:column;align-items:flex-start;gap:1px"><small style="color:#f6c661">Starting plan &middot; rough until you weigh in 3 times</small><span class="big">2,450 <span style="font-size:17px">kcal</span></span><small>160 g protein &middot; height and age next time</small></div>
+          <div class="go">Start using GRIT</div>
+        </div></div>
+        <b>F4 &middot; Express<span class="best">my pick, with F1</span></b>
+        <i class="why"><b>Goal, weight, days &mdash; then you&rsquo;re in the app.</b> Under 20 seconds. The plan says out loud that it&rsquo;s rough, and sharpens as GRIT learns. The long version still lives in Settings, so nothing is lost.</i>
+      </button>
+
+    </div>
+  </section>
+
+  <section id="questions" aria-labelledby="h-q">
+    <p class="eyebrow">Part 3 of 4</p>
+    <h2 id="h-q">What setup asks</h2>
+    <p class="lead">29 questions, in six groups. <b>Ten of them take as many answers as you like</b> &mdash; those are marked <span class="many">pick several</span>. Switch off anything you&rsquo;d rather GRIT didn&rsquo;t ask: it drops out of setup and GRIT uses a sensible default instead. Six are greyed and locked, because the plan cannot be worked out without them.</p>
+    <div class="qgroups" id="qgroups"></div>
+    <p class="qmeta" id="qmeta">&nbsp;</p>
+  </section>
+
+  <section id="screens" aria-labelledby="h-screens">
+    <p class="eyebrow">Part 4 of 4</p>
+    <h2 id="h-screens">Setup, screen by screen</h2>
+    <p class="lead">This is F1 drawn out in full, so you can see the real thing rather than a description. Swipe sideways, or use the arrow keys. Where a question takes several answers the screen says so and keeps a count.</p>
+    <div class="flowbar"><button type="button" id="prev" aria-label="Previous screen">&larr;</button><span class="pos" id="pos">Screen 1 of 9</span><button type="button" id="next" aria-label="Next screen">&rarr;</button></div>
     <div class="flow" id="flow" tabindex="0" aria-label="Setup screens, swipe or use the arrow keys">
 
       <figure class="step"><div class="phone"><div class="scr" style="background:radial-gradient(120% 70% at 50% 0%,#145a51,#0b1513 70%)">
-        <div style="display:grid;place-items:center;margin-top:26px" id="welcomeLogo"></div>
-        <p class="h" style="text-align:center;font-size:32px;margin-top:6px">Let&rsquo;s build your plan</p>
-        <p class="m" style="text-align:center">8 short steps, about 2 minutes. You can change everything later.</p>
-        <div class="cd"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b134" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-2 0-4 0-6z"/></svg><span><b>Your daily food goal</b><br><small>calories and protein, made for you</small></span></div>
-        <div class="cd"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b134" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span><b>Your training week</b><br><small>days, rest and what you have</small></span></div>
-        <div class="cd"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b134" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg><span><b>A weight forecast</b><br><small>with an honest range, not one date</small></span></div>
+        <div style="display:grid;place-items:center;margin-top:22px" id="welcomeLogo"></div>
+        <p class="h" style="text-align:center;font-size:30px;margin-top:4px">Let&rsquo;s build your plan</p>
+        <p class="m" style="text-align:center">8 short steps, about 2 minutes. Everything can be changed later.</p>
+        <div class="cd"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b134" stroke-width="2" stroke-linecap="round"><path d="M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-2 0-4 0-6z"/></svg><span><b>Your daily food goal</b><small>calories and protein, worked out for you</small></span></div>
+        <div class="cd"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b134" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg><span><b>Your training week</b><small>days, rest and what your gym has</small></span></div>
+        <div class="cd"><svg viewBox="0 0 24 24" fill="none" stroke="#f2b134" stroke-width="2" stroke-linecap="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg><span><b>A weight forecast</b><small>with an honest range, not one date</small></span></div>
         <div class="go">Start</div>
-      </div></div><figcaption><b>Welcome.</b> Shows your new logo and what you get at the end.</figcaption></figure>
+      </div></div><figcaption><b>Welcome.</b> Your new logo, and the three things you walk away with.</figcaption></figure>
 
       <figure class="step"><div class="phone"><div class="scr">
         <div class="hd"><span>&lsaquo;</span><div class="seg"><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>1/8</div>
         <p class="h">What&rsquo;s your goal?</p>
+        <div class="lbl">Pick one<em>you can switch later</em></div>
         <div class="g2">
           <div class="cd"><svg viewBox="0 0 34 34"><path d="M17 4c5 6 10 10 10 17a10 10 0 0 1-20 0c0-5 3-8 5-11 1 3 3 5 5 5 0-3 0-7 0-11z" fill="url(#gY)"/></svg><b>Lose fat</b><small>Drop fat, keep your muscle</small></div>
           <div class="cd on"><svg viewBox="0 0 34 34"><path d="M11 28V8M5 14l6-6 6 6" stroke="#f2b134" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 6v20M17 20l6 6 6-6" stroke="#62c6b6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Recomp <span class="badge">new</span></b><small>Lose fat and build muscle together</small></div>
-          <div class="cd"><svg viewBox="0 0 100 100"><path d="M14 52C22 48 30 40 42 38C52 36 58 42 60 50C60 44 58 40 57 34L56 30C55 22 60 17 66 17H72C77 17 79 21 78 26L77 34C79 44 82 56 80 66C78 76 70 80 60 80C44 80 26 80 14 78Z" fill="url(#gY)"/></svg><b>Build muscle</b><small>Grow with a small food surplus</small></div>
-          <div class="cd"><svg viewBox="0 0 34 34" fill="none" stroke="#62c6b6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 5v24M7 10h20M11 29h12"/><path d="M7 10l-4 9h8zM27 10l-4 9h8z"/></svg><b>Maintain</b><small>Same weight, stronger and fitter</small></div>
+          <div class="cd"><svg viewBox="0 0 34 34"><path d="M5 20C9 18 13 14 19 13C24 12 27 15 28 19C28 16 27 14 26.5 11L26 9C25.5 5 28 2.5 31 2.5" fill="none" stroke="url(#gY)" stroke-width="4" stroke-linecap="round"/><path d="M4 26C12 27 22 27 28 26" stroke="#f2b134" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>Build muscle</b><small>Grow with a small food surplus</small></div>
+          <div class="cd"><svg viewBox="0 0 34 34"><path d="M5 17h24" stroke="#62c6b6" stroke-width="3.4" stroke-linecap="round"/><path d="M11 10v14M23 10v14" stroke="#f2b134" stroke-width="3.4" stroke-linecap="round"/></svg><b>Maintain</b><small>Same weight, stronger and fitter</small></div>
         </div>
-        <div class="note"><b>Recomp:</b> eat about what you burn, high protein, train hard. Fat goes down while muscle goes up. Works best if you&rsquo;re new, coming back, or have fat to lose. The scale moves slowly, so GRIT also tracks your waist and lifts.</div>
+        <div class="note"><b>Recomp:</b> eat about what you burn, high protein, train hard. Fat goes down while muscle goes up. Works best if you&rsquo;re new, coming back, or carrying fat to lose. The scale moves slowly, so GRIT also tracks your waist and your lifts.</div>
         <div class="go">Continue</div>
-      </div></div><figcaption><b>Goal.</b> Four goals, with recomp added. Tapping one explains it in plain words.</figcaption></figure>
+      </div></div><figcaption><b>Goal.</b> Four goals, with recomp added. Tapping one explains it in plain words before you move on.</figcaption></figure>
 
       <figure class="step"><div class="phone"><div class="scr">
         <div class="hd"><span>&lsaquo;</span><div class="seg"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></div>2/8</div>
         <p class="h">How fast?</p>
         <p class="m">Lose fat, starting at 80 kg</p>
-        <div class="cd"><span style="flex:1"><b>Gentle</b><br><small>easiest to stick to</small></span><b>~0.4 kg/wk</b></div>
-        <div class="cd on"><span style="flex:1"><b>Steady</b> <span class="badge">best</span><br><small>keeps muscle, still clear progress</small></span><b>~0.6 kg/wk</b></div>
-        <div class="cd"><span style="flex:1"><b>Faster</b><br><small>hungrier, more muscle at risk</small></span><b>~0.8 kg/wk</b></div>
-        <div class="lbl">Target weight (optional)</div>
-        <div class="row" style="align-items:center"><span class="big" style="font-size:30px">72 kg</span><span class="c">Not sure yet</span></div>
-        <svg viewBox="0 0 272 84" style="width:100%;height:84px" aria-hidden="true"><path d="M8 14 C90 30 150 56 264 66 L264 78 C150 70 90 44 8 14Z" fill="#f2b134" opacity=".25"/><path d="M8 14 C90 26 150 50 264 72" stroke="#f2b134" stroke-width="3" fill="none"/><text x="8" y="10" fill="#a1b5b0" font-size="11">80 kg now</text><text x="264" y="60" fill="#eef5f3" font-size="11" text-anchor="end">72 kg: Mar to May</text></svg>
+        <div class="cd"><span style="flex:1"><b>Gentle</b><small>easiest to stick to</small></span><b>~0.4 kg/wk</b></div>
+        <div class="cd on"><span style="flex:1"><b>Steady</b> <span class="badge">best</span><small>keeps muscle, still clear progress</small></span><b>~0.6 kg/wk</b></div>
+        <div class="cd"><span style="flex:1"><b>Faster</b><small>hungrier, more muscle at risk</small></span><b>~0.8 kg/wk</b></div>
+        <div class="lbl">Target weight<em>optional</em></div>
+        <div class="row" style="align-items:center"><span class="big" style="font-size:29px">72 kg</span><span class="c">Not sure yet</span></div>
+        <svg viewBox="0 0 258 74" style="width:100%;height:auto" role="img" aria-label="A forecast fanning out from 80 kg today to between 71 and 74 kg by March">
+          <path d="M8 14C70 24 140 40 250 62L250 30C140 26 70 20 8 14Z" fill="#f2b134" opacity=".2"/>
+          <path d="M8 14C70 22 140 32 250 46" fill="none" stroke="#f2b134" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M8 56h242" stroke="#2a3d38" stroke-width="1.4" stroke-dasharray="3 4"/>
+          <circle cx="8" cy="14" r="4" fill="#fff"/>
+          <text x="14" y="10" fill="#a1b5b0" font-size="10" font-family="Source Sans 3,sans-serif">80 kg today</text>
+          <text x="148" y="70" fill="#f6c661" font-size="10.5" font-family="Source Sans 3,sans-serif">71&ndash;74 kg by March</text>
+        </svg>
         <div class="go">Continue</div>
-      </div></div><figcaption><b>Pace and target.</b> Only for Lose fat or Build muscle. The forecast shows a date <i>range</i>, never one exact day.</figcaption></figure>
+      </div></div><figcaption><b>Pace and target.</b> Only shown for Lose fat or Build muscle. The forecast is a widening range, never one exact day.</figcaption></figure>
 
       <figure class="step"><div class="phone"><div class="scr">
         <div class="hd"><span>&lsaquo;</span><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>3/8</div>
         <p class="h">About you</p>
-        <div class="cd" style="flex-direction:column;align-items:stretch;gap:4px"><span class="lbl" style="margin:0">Weight today</span><div class="row" style="align-items:center"><span class="c" style="font-size:20px;padding:4px 13px">&minus;</span><span class="big">80.0<span style="font-size:18px"> kg</span></span><span class="c" style="font-size:20px;padding:4px 13px">+</span></div><svg viewBox="0 0 260 18" style="width:100%;height:18px" aria-hidden="true"><path d="M5 4v10M25 8v6M45 8v6M65 8v6M85 8v6M105 4v10M125 8v6M145 8v6M165 8v6M185 8v6M205 4v10M225 8v6M245 8v6" stroke="#3b5550" stroke-width="2"/><path d="M130 0v18" stroke="#f2b134" stroke-width="3.5" stroke-linecap="round"/></svg></div>
-        <div class="g2"><div class="cd"><span class="lbl" style="margin:0">Height</span><b style="font-size:22px">5&prime; 8&Prime;</b><small>tap for cm</small></div><div class="cd"><span class="lbl" style="margin:0">Age</span><b style="font-size:22px">26</b><small>years</small></div></div>
-        <div class="lbl">Gender</div>
+        <div class="cd" style="flex-direction:column;align-items:stretch;gap:3px"><span class="lbl" style="margin:0">Weight today</span><div class="row" style="align-items:center"><span class="c" style="font-size:19px;padding:3px 12px">&minus;</span><span class="big">80.0<span style="font-size:17px"> kg</span></span><span class="c" style="font-size:19px;padding:3px 12px">+</span></div>
+          <svg viewBox="0 0 250 16" style="width:100%;height:auto" aria-hidden="true"><g stroke="#3b544d" stroke-width="1.4"><path d="M5 2v12"/><path d="M15 5v6"/><path d="M25 5v6"/><path d="M35 5v6"/><path d="M45 5v6"/><path d="M55 2v12"/><path d="M65 5v6"/><path d="M75 5v6"/><path d="M85 5v6"/><path d="M95 5v6"/><path d="M105 2v12"/><path d="M115 5v6"/><path d="M125 5v6"/><path d="M135 5v6"/><path d="M145 5v6"/><path d="M155 2v12"/><path d="M165 5v6"/><path d="M175 5v6"/><path d="M185 5v6"/><path d="M195 5v6"/><path d="M205 2v12"/><path d="M215 5v6"/><path d="M225 5v6"/><path d="M235 5v6"/><path d="M245 5v6"/></g><path d="M125 1v14" stroke="#f2b134" stroke-width="3"/></svg>
+        </div>
+        <div class="g2"><div class="cd"><span class="lbl" style="margin:0">Height</span><b style="font-size:21px">5&prime; 8&Prime;</b><small>tap for cm</small></div><div class="cd"><span class="lbl" style="margin:0">Age</span><b style="font-size:21px">26</b><small>years</small></div></div>
+        <div class="lbl">Gender<em>changes the rest-burn sum</em></div>
         <div class="chips"><span class="c on">Male</span><span class="c">Female</span></div>
-        <div class="lbl">Waist (optional)</div>
+        <div class="lbl">Waist<em>optional, helps on recomp</em></div>
         <div class="chips"><span class="c on">34 in</span><span class="c">Skip</span></div>
-        <div class="note">BMI 26.8 &middot; shows as you type, so a typo stands out.</div>
+        <div class="note">BMI 26.8 &middot; updates as you slide, so a typo stands out straight away.</div>
         <div class="go">Continue</div>
-      </div></div><figcaption><b>Body.</b> Big &minus; / + and a slide ruler instead of typing. Waist helps track recomp.</figcaption></figure>
+      </div></div><figcaption><b>Body.</b> A big &minus; / + and a slide ruler instead of a keyboard. Waist is how GRIT sees recomp working when the scale won&rsquo;t show it.</figcaption></figure>
 
       <figure class="step"><div class="phone"><div class="scr">
         <div class="hd"><span>&lsaquo;</span><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>4/8</div>
         <p class="h">Your training</p>
-        <div class="lbl">How long have you trained?</div>
+        <div class="lbl">How long have you trained?<em>pick one</em></div>
         <div class="chips"><span class="c">New</span><span class="c on">Under 1 year</span><span class="c">1&ndash;3 years</span><span class="c">3+ years</span></div>
-        <div class="lbl">Which days? (4 picked)</div>
+        <div class="lbl">Which days?<em>4 picked</em></div>
         <div class="chips"><span class="c on">Sat</span><span class="c">Sun</span><span class="c on">Mon</span><span class="c">Tue</span><span class="c on">Wed</span><span class="c on">Thu</span><span class="c">Fri</span></div>
-        <div class="lbl">What time?</div>
-        <div class="chips"><span class="c">Morning</span><span class="c">Afternoon</span><span class="c on">Evening</span><span class="c">Night</span></div>
-        <div class="lbl">Your gym has</div>
-        <div class="chips"><span class="c on">Dumbbells</span><span class="c on">Barbell</span><span class="c on">Bench</span><span class="c">Machines</span><span class="c">Cables</span><span class="c">Pull-up bar</span></div>
+        <div class="lbl">What time?<em>2 picked</em></div>
+        <div class="chips"><span class="c">Morning</span><span class="c">Afternoon</span><span class="c on">Evening</span><span class="c on">Night</span></div>
+        <div class="lbl">Your gym has<em>pick as many as apply &middot; 3</em></div>
+        <div class="chips"><span class="c on">Dumbbells</span><span class="c on">Barbell</span><span class="c on">Bench</span><span class="c">Machines</span><span class="c">Cables</span><span class="c">Pull-up bar</span><span class="c">Smith</span></div>
+        <div class="lbl">Lifts you already know<em>pick as many as apply &middot; 2</em></div>
+        <div class="chips"><span class="c on">Bench</span><span class="c">Squat</span><span class="c">Deadlift</span><span class="c on">Row</span><span class="c">Press</span></div>
         <div class="go">Continue</div>
-      </div></div><figcaption><b>Training.</b> Experience sets starting weights; days and time set rest days and reminders.</figcaption></figure>
+      </div></div><figcaption><b>Training.</b> Experience sets your starting weights; days and time set rest days and reminders; equipment and known lifts decide which exercises GRIT is allowed to pick.</figcaption></figure>
 
       <figure class="step"><div class="phone"><div class="scr">
         <div class="hd"><span>&lsaquo;</span><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>5/8</div>
         <p class="h">Your day</p>
-        <div class="cd on"><span style="flex:1"><b>Mostly sitting</b><br><small>desk, study, driving</small></span></div>
-        <div class="cd"><span style="flex:1"><b>On my feet</b><br><small>shop, teaching, walking a lot</small></span></div>
-        <div class="cd"><span style="flex:1"><b>Heavy work</b><br><small>carrying, building, farm</small></span></div>
-        <div class="lbl">Other sports</div>
-        <div class="chips"><span class="c on">Football</span><span class="c">Cricket</span><span class="c">Badminton</span><span class="c">Running</span><span class="c">Swimming</span></div>
-        <div class="lbl">Any pain or injury?</div>
-        <div class="chips"><span class="c on">None</span><span class="c">Knee</span><span class="c">Lower back</span><span class="c">Shoulder</span><span class="c">Wrist</span></div>
+        <div class="lbl">Most of your day<em>pick one</em></div>
+        <div class="cd on"><span style="flex:1"><b>Mostly sitting</b><small>desk, study, driving</small></span></div>
+        <div class="cd"><span style="flex:1"><b>On my feet</b><small>shop, teaching, walking a lot</small></span></div>
+        <div class="cd"><span style="flex:1"><b>Heavy work</b><small>carrying, building, farm</small></span></div>
+        <div class="lbl">Other sports<em>pick as many as apply &middot; 2</em></div>
+        <div class="chips"><span class="c on">Football</span><span class="c">Cricket</span><span class="c">Badminton</span><span class="c on">Running</span><span class="c">Swimming</span><span class="c">Cycling</span></div>
+        <div class="lbl">Any pain or injury?<em>pick as many as apply &middot; 1</em></div>
+        <div class="chips"><span class="c">None</span><span class="c on">Lower back</span><span class="c">Knee</span><span class="c">Shoulder</span><span class="c">Wrist</span><span class="c">Elbow</span></div>
+        <div class="note">Lower back picked, so GRIT keeps heavy deadlifts out of week 1 and offers a rack pull instead.</div>
         <div class="go">Continue</div>
-      </div></div><figcaption><b>Your day.</b> Sports count toward what you burn; pain skips exercises that load that spot.</figcaption></figure>
+      </div></div><figcaption><b>Your day.</b> Sports count toward what you burn. Pain quietly removes the exercises that load that spot, and says so when it does.</figcaption></figure>
 
       <figure class="step"><div class="phone"><div class="scr">
         <div class="hd"><span>&lsaquo;</span><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>6/8</div>
-        <p class="h">Food and sleep</p>
-        <div class="lbl">Rice in your meals</div>
+        <p class="h">Food</p>
+        <div class="lbl">Rice in your meals<em>pick one</em></div>
         <div class="chips"><span class="c on">Most meals</span><span class="c">Once a day</span><span class="c">Rarely</span></div>
-        <div class="lbl">Protein you eat</div>
-        <div class="chips"><span class="c on">Fish</span><span class="c on">Chicken</span><span class="c on">Eggs</span><span class="c">Beef</span><span class="c">Mutton</span><span class="c on">Dal</span><span class="c">Milk / doi</span></div>
-        <div class="lbl">Meals a day</div>
+        <div class="lbl">Protein you eat<em>pick as many as apply &middot; 4</em></div>
+        <div class="chips"><span class="c on">Fish</span><span class="c on">Chicken</span><span class="c on">Eggs</span><span class="c">Beef</span><span class="c">Mutton</span><span class="c on">Dal</span><span class="c">Milk / doi</span><span class="c">Whey</span></div>
+        <div class="lbl">Food you don&rsquo;t eat<em>pick as many as apply &middot; 1</em></div>
+        <div class="chips"><span class="c on">Pork</span><span class="c">Beef</span><span class="c">Milk</span><span class="c">Nothing</span></div>
+        <div class="lbl">Meals a day<em>pick one</em></div>
         <div class="chips"><span class="c">2</span><span class="c on">3</span><span class="c">4</span><span class="c">5</span></div>
-        <div class="lbl">Usual sleep</div>
-        <div class="chips"><span class="c">Under 6 h</span><span class="c on">6&ndash;7 h</span><span class="c">7&ndash;8 h</span><span class="c">8 h+</span></div>
+        <div class="lbl">Who cooks it?<em>sets how GRIT guesses portions</em></div>
+        <div class="chips"><span class="c on">Home</span><span class="c">Hostel / mess</span><span class="c">Outside</span></div>
         <div class="go">Continue</div>
-      </div></div><figcaption><b>Food and sleep.</b> Food ideas built on a Bangladeshi plate; short sleep gets a gentle warning.</figcaption></figure>
+      </div></div><figcaption><b>Food.</b> Every food idea GRIT gives you afterwards is built from these answers and a Bangladeshi plate, with Bangla names next to the English.</figcaption></figure>
 
       <figure class="step"><div class="phone"><div class="scr">
         <div class="hd"><span>&lsaquo;</span><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>7/8</div>
-        <p class="h">Reminders</p>
-        <div class="cd"><span style="flex:1"><b>Weigh in</b><br><small>mornings, after the toilet</small></span><span class="c on">7:30</span></div>
-        <div class="cd"><span style="flex:1"><b>Gym days</b><br><small>Sat, Mon, Wed, Thu</small></span><span class="c on">17:30</span></div>
-        <div class="cd"><span style="flex:1"><b>Log food</b><br><small>one nudge after dinner</small></span><span class="c on">21:30</span></div>
-        <div class="cd"><span style="flex:1"><b>Drink water</b><br><small>every 2 hours, 9 to 21</small></span><span class="c">Off</span></div>
-        <div class="lbl">Name and photo</div>
-        <div class="cd"><span style="width:40px;height:40px;border-radius:20px;background:#f2b134;display:grid;place-items:center;color:#2a1c00;font-weight:800">+</span><span style="flex:1"><b>Rafi</b><br><small>tap to add a photo</small></span></div>
+        <p class="h">Sleep and reminders</p>
+        <div class="lbl">Usual sleep<em>pick one</em></div>
+        <div class="chips"><span class="c">Under 6 h</span><span class="c on">6&ndash;7 h</span><span class="c">7&ndash;8 h</span><span class="c">8 h+</span></div>
+        <div class="lbl">Reminders<em>pick as many as apply &middot; 3</em></div>
+        <div class="cd on"><span style="flex:1"><b>Weigh in</b><small>mornings, after the toilet</small></span><span class="c on">7:30</span></div>
+        <div class="cd on"><span style="flex:1"><b>Gym days</b><small>Sat, Mon, Wed, Thu</small></span><span class="c on">17:30</span></div>
+        <div class="cd on"><span style="flex:1"><b>Log food</b><small>one nudge after dinner</small></span><span class="c on">21:30</span></div>
+        <div class="cd"><span style="flex:1"><b>Drink water</b><small>every 2 hours, 9 to 21</small></span><span class="c">Off</span></div>
+        <div class="lbl">Name and photo<em>stays on your phone</em></div>
+        <div class="cd"><span style="width:38px;height:38px;border-radius:19px;background:#f2b134;display:grid;place-items:center;color:#2a1c00;font-weight:800;flex:none">+</span><span style="flex:1"><b>Rafi</b><small>tap to add a photo</small></span></div>
         <div class="go">Continue</div>
-      </div></div><figcaption><b>Reminders and you.</b> Each reminder one tap on or off, with its own time.</figcaption></figure>
+      </div></div><figcaption><b>Sleep and reminders.</b> Each reminder is one tap on or off with its own time. Under 6 hours gets a gentle note about recovery, not a lecture.</figcaption></figure>
 
       <figure class="step"><div class="phone"><div class="scr" style="background:radial-gradient(120% 60% at 50% 0%,#145a51,#0b1513 65%)">
         <div class="hd"><span>&lsaquo;</span><div class="seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>8/8</div>
         <p class="h">Your plan is ready</p>
-        <div class="cd" style="background:#0f6b60;border:0;flex-direction:column;align-items:flex-start;gap:0"><small style="color:#d7ebe6">Recomp &middot; eat each day</small><span class="big">2,450 <span style="font-size:18px">kcal</span></span></div>
+        <div class="cd" style="background:#0f6b60;border:0;flex-direction:column;align-items:flex-start;gap:0"><small style="color:#d7ebe6">Recomp &middot; eat each day</small><span class="big">2,450 <span style="font-size:17px">kcal</span></span></div>
         <div class="chips"><span class="c on">160 g protein</span><span class="c">70 g fat</span><span class="c">295 g carbs</span></div>
-        <div class="cd" style="flex-direction:column;align-items:stretch;gap:5px;font-size:13px"><b>How GRIT got it</b>
-          <span class="row"><span>Body at rest</span><span>1,750</span></span><span class="row"><span>Moving around</span><span>+350</span></span><span class="row"><span>Gym, 4 days</span><span>+170</span></span><span class="row"><span>Football</span><span>+70</span></span><span class="row"><span>Digesting food</span><span>+245</span></span><span class="row" style="border-top:1px solid #2a3d38;padding-top:5px"><b>You burn</b><b>2,585</b></span><span class="row" style="color:#f6c661"><b>Recomp: 5% under</b><b>&minus;135</b></span></div>
+        <div class="cd" style="flex-direction:column;align-items:stretch;gap:4px;font-size:13px"><b>How GRIT got it</b>
+          <span class="row"><span>Body at rest</span><span>1,750</span></span>
+          <span class="row"><span>Moving around</span><span>+350</span></span>
+          <span class="row"><span>Gym, 4 days</span><span>+170</span></span>
+          <span class="row"><span>Football and running</span><span>+70</span></span>
+          <span class="row"><span>Digesting food</span><span>+245</span></span>
+          <span class="row" style="border-top:1px solid #2a3d38;padding-top:4px"><b>You burn</b><b>2,585</b></span>
+          <span class="row" style="color:#f6c661"><b>Recomp: 5% under</b><b>&minus;135</b></span>
+        </div>
+        <p class="m" style="font-size:12.5px">Every figure here is marked measured, estimated or modeled. Tap one to see its source.</p>
         <div class="go">Start using GRIT</div>
-      </div></div><figcaption><b>Your plan.</b> The numbers straight away, with every step of the sum shown. After 3 weeks of weigh-ins it adjusts to your real results.</figcaption></figure>
+      </div></div><figcaption><b>Your plan.</b> The numbers straight away, with every line of the sum shown. After three weeks of real weigh-ins it re-aims to what your body actually did.</figcaption></figure>
     </div>
-    <div class="ok">
-      <p><b>Happy with this setup?</b> Tap the button. If you want something changed or added, write it in the chat with your picks.</p>
-      <button type="button" class="pick" id="setupOk" aria-pressed="false"><span class="tag">Yes</span><b>Build this setup</b></button>
+  </section>
+
+  <section id="notes" aria-labelledby="h-notes">
+    <h2 id="h-notes">Anything you want changed</h2>
+    <p class="lead">Colours, wording, a question I&rsquo;ve missed, a logo you want mixed with another. Whatever you type here is copied along with your picks.</p>
+    <div class="notes">
+      <label for="note">Your notes</label>
+      <textarea id="note" placeholder="e.g. gold is too bright, make the tiger the crest, ask about cardio too"></textarea>
     </div>
+    <footer>Example figures throughout are for a 26-year-old man at 80 kg training 4 days a week. Every formula behind them, and its source, lives in <b>docs/EVIDENCE.md</b> in the repo.</footer>
   </section>
 </main>
 
 <div class="sheet">
   <div class="wrap">
-    <output id="sum">Nothing picked yet.</output>
+    <output id="sum">Nothing picked yet. Tap the logos you like.</output>
     <button type="button" class="ghost" id="clear">Clear</button>
     <button type="button" id="copy">Copy my picks</button>
     <input id="manual" readonly aria-label="Your picks as text">
   </div>
 </div>
-
 <script>
 {
-const BG='<rect width="100" height="100" fill="url(#gT)"/>',DK='#0a4740',SH='#C7820F';
+const T='<rect width="100" height="100" fill="url(#gT)"/>',K='<rect width="100" height="100" fill="url(#gK)"/>',DK='#0a4740',SH='#C7820F';
+const rot=(n,f)=>[...Array(n)].map((_,i)=>f(i,i*(360/n))).join('');
+/* id, family, name, one line, artwork */
 const LOGOS=[
- ['N1','Flexed arm','A gold arm flexing its biceps. Says strength in one look.',BG+`<path d="M30 27l-4-7M38 24l-1-8M46 25l2-7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 52C22 48 30 40 42 38C52 36 58 42 60 50C60 44 58 40 57 34L56 30C55 22 60 17 66 17H72C77 17 79 21 78 26L77 34C79 44 82 56 80 66C78 76 70 80 60 80C44 80 26 80 14 78Z" fill="url(#gY)"/><path d="M14 70C30 72 50 72 62 70C70 69 76 66 80 62C79 72 72 80 60 80C44 80 26 80 14 78Z" fill="${SH}" opacity=".55"/><path d="M30 44C36 40 44 39 50 41" stroke="#FFF1C9" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M62 24H74M62 29H74M60 50C62 56 66 60 72 62" stroke="${SH}" stroke-width="2" fill="none" stroke-linecap="round"/>`],
- ['N2','Lifter','A lifter pressing a loaded barbell overhead.',BG+`<ellipse cx="50" cy="91" rx="21" ry="2.6" fill="#042b26" opacity=".7"/><rect x="10" y="18" width="80" height="4" rx="2" fill="#fff"/><rect x="13" y="9" width="7" height="22" rx="2" fill="url(#gY)"/><rect x="21" y="12" width="4" height="16" rx="1.5" fill="url(#gY)"/><rect x="80" y="9" width="7" height="22" rx="2" fill="url(#gY)"/><rect x="75" y="12" width="4" height="16" rx="1.5" fill="url(#gY)"/><path d="M41 46L33 21M59 46L67 21" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><circle cx="50" cy="35" r="7.5" fill="url(#gW)"/><path d="M36 44H64L57 66H43Z" fill="url(#gW)"/><rect x="42" y="64" width="16" height="5" rx="1.5" fill="url(#gY)"/><path d="M45 68L38 88M55 68L62 88" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`],
- ['N3','Torso','A V-shaped muscular torso with a gold lifting belt.',BG+`<path d="M20 30C30 23 70 23 80 30L72 46L63 86H37L28 46Z" fill="url(#gW)"/><path d="M50 32V84M31 40C38 50 45 51 50 48C55 51 62 50 69 40M43 58H57M43.5 67H56.5M44 76H56M28 46C24 40 22 34 22 31M72 46C76 40 78 34 78 31" stroke="#0f6b60" stroke-width="2.3" fill="none" stroke-linecap="round"/><path d="M36.5 79H63.5L62.6 86H37.4Z" fill="url(#gY)"/><rect x="47" y="79.5" width="6" height="6" rx="1" fill="${DK}"/>`],
- ['N4','Bull','A strong bull head with gold horns and nose ring.',BG+`<path d="M36 38C24 36 16 26 18 12C24 22 32 27 42 30Z" fill="url(#gY)"/><path d="M64 38C76 36 84 26 82 12C76 22 68 27 58 30Z" fill="url(#gY)"/><path d="M34 40L22 44L34 49Z" fill="#cfe0db"/><path d="M66 40L78 44L66 49Z" fill="#cfe0db"/><path d="M34 30H66L62 70C60 80 40 80 38 70Z" fill="url(#gW)"/><path d="M39 44L46 47M61 44L54 47" stroke="${DK}" stroke-width="3.2" stroke-linecap="round"/><path d="M50 32V40" stroke="#c4d8d2" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="70" rx="11" ry="7" fill="#bfd3cd"/><circle cx="45.5" cy="70" r="1.9" fill="${DK}"/><circle cx="54.5" cy="70" r="1.9" fill="${DK}"/><circle cx="50" cy="80" r="5" fill="none" stroke="#F2B134" stroke-width="2.6"/>`],
- ['N5','Crest','A gold shield badge with GRIT over a loaded barbell.',BG+`<path d="M50 9L82 19V47C82 68 68 82 50 91C32 82 18 68 18 47V19Z" fill="#0b4d45" stroke="#F2B134" stroke-width="4" stroke-linejoin="round"/><text x="50" y="35" text-anchor="middle" font-family="Archivo,Arial Narrow,sans-serif" font-weight="900" font-stretch="75%" font-size="16" letter-spacing="1" fill="#fff">GRIT</text><rect x="27" y="47" width="46" height="3.5" rx="1.75" fill="#fff"/><rect x="29" y="39" width="5" height="20" rx="1.5" fill="url(#gY)"/><rect x="66" y="39" width="5" height="20" rx="1.5" fill="url(#gY)"/><rect x="35.5" y="42" width="3" height="14" rx="1" fill="url(#gY)"/><rect x="61.5" y="42" width="3" height="14" rx="1" fill="url(#gY)"/><path d="M40 65L50 71L60 65M40 72L50 78L60 72" stroke="#F2B134" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`],
- ['N6','Kettlebell','A shaded gold kettlebell with a G pressed into it.',BG+`<path d="M35 48V36C35 22 65 22 65 36V48" fill="none" stroke="#E8A52A" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="62" r="24" fill="url(#gY)"/><path d="M34 54A18 18 0 0 1 46 43" stroke="#FFF1C9" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="36" y="84" width="28" height="4" rx="2" fill="${SH}"/><path d="M57.7 55.6A10 10 0 1 0 59.1 66.2M51 64H59.1" fill="none" stroke="${DK}" stroke-width="4.5" stroke-linecap="round"/>`],
- ['N7','Plate G','A gold weight plate with a deep G cut into it.',BG+`<circle cx="50" cy="50" r="36" fill="url(#gY)"/><circle cx="50" cy="50" r="30" fill="none" stroke="${SH}" stroke-width="2"/>${[0,45,90,135,180,225,270,315].map(a=>`<circle cx="50" cy="17" r="1.5" fill="${SH}" transform="rotate(${a} 50 50)"/>`).join('')}<path d="M60.6 39.4A15 15 0 1 0 64.5 53.9M52 53.9H64.5" stroke="${DK}" stroke-width="7" fill="none" stroke-linecap="round"/>`],
- ['N8','GR-dumbbell-T','The name GRIT, where the I is a standing dumbbell.',BG+`<g font-family="Archivo,Arial Narrow,sans-serif" font-weight="900" font-stretch="70%" font-size="34" fill="#fff" text-anchor="middle"><text x="25" y="64">G</text><text x="41" y="64">R</text><text x="70" y="64">T</text></g><rect x="54" y="40" width="3" height="24" rx="1" fill="#fff"/><rect x="49.5" y="37" width="12" height="4" rx="1.5" fill="url(#gY)"/><rect x="51" y="42" width="9" height="3" rx="1" fill="url(#gY)"/><rect x="51" y="59" width="9" height="3" rx="1" fill="url(#gY)"/><rect x="49.5" y="63" width="12" height="4" rx="1.5" fill="url(#gY)"/><rect x="18" y="74" width="64" height="3" rx="1.5" fill="#F2B134" opacity=".8"/>`]
+ ['G1','gear','Kettlebell','A shaded gold kettlebell with a G pressed into it.',T+`<path d="M35 48V36C35 22 65 22 65 36V48" fill="none" stroke="#E8A52A" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="62" r="24" fill="url(#gY)"/><path d="M34 54A18 18 0 0 1 46 43" stroke="#FFF1C9" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="36" y="84" width="28" height="4" rx="2" fill="${SH}"/><path d="M57.7 55.6A10 10 0 1 0 59.1 66.2M51 64H59.1" fill="none" stroke="${DK}" stroke-width="4.5" stroke-linecap="round"/>`],
+ ['G2','gear','Plate G','A gold weight plate with a deep G cut into it.',T+`<circle cx="50" cy="50" r="36" fill="url(#gY)"/><circle cx="50" cy="50" r="30" fill="none" stroke="${SH}" stroke-width="2"/>${rot(8,(i,a)=>`<circle cx="50" cy="17" r="1.5" fill="${SH}" transform="rotate(${a} 50 50)"/>`)}<path d="M60.6 39.4A15 15 0 1 0 64.5 53.9M52 53.9H64.5" stroke="${DK}" stroke-width="7" fill="none" stroke-linecap="round"/>`],
+ ['G3','gear','Dumbbell','One loaded dumbbell, straight on. The plainest of the lot.',T+`<rect x="22" y="46" width="56" height="8" rx="4" fill="url(#gW)"/><g stroke="#9fb5af" stroke-width="1.4"><path d="M44 47v6M48 47v6M52 47v6M56 47v6"/></g><rect x="26" y="34" width="11" height="32" rx="3.5" fill="url(#gY)"/><rect x="63" y="34" width="11" height="32" rx="3.5" fill="url(#gY)"/><rect x="14" y="28" width="11" height="44" rx="3.5" fill="url(#gY)"/><rect x="75" y="28" width="11" height="44" rx="3.5" fill="url(#gY)"/><g fill="${SH}" opacity=".45"><rect x="14" y="62" width="11" height="10" rx="3.5"/><rect x="26" y="58" width="11" height="8" rx="3.5"/><rect x="63" y="58" width="11" height="8" rx="3.5"/><rect x="75" y="62" width="11" height="10" rx="3.5"/></g>`],
+ ['G4','gear','Bench and bar','A bench with a loaded bar racked over it, side on.',T+`<rect x="12" y="32" width="76" height="5" rx="2.5" fill="url(#gY)"/><rect x="20" y="23" width="7" height="23" rx="2.5" fill="url(#gY)"/><rect x="73" y="23" width="7" height="23" rx="2.5" fill="url(#gY)"/><path d="M34 37v15M66 37v15" stroke="#cfe0db" stroke-width="4.5" stroke-linecap="round"/><rect x="20" y="54" width="60" height="8" rx="4" fill="url(#gW)"/><path d="M30 62v16M70 62v16" stroke="#cfe0db" stroke-width="5" stroke-linecap="round"/><path d="M22 80h18M60 80h18" stroke="#9fb5af" stroke-width="4.5" stroke-linecap="round"/>`],
+ ['G5','gear','Fork and dumbbell','The two halves of GRIT crossed: the gym and the plate of food.',T+`<g transform="rotate(-34 50 50)"><rect x="16" y="46" width="68" height="7" rx="3.5" fill="url(#gW)"/><rect x="22" y="37" width="10" height="26" rx="3" fill="url(#gY)"/><rect x="68" y="37" width="10" height="26" rx="3" fill="url(#gY)"/></g><g transform="rotate(32 50 50)" fill="url(#gW)"><rect x="39" y="16" width="4.5" height="19" rx="2"/><rect x="47.5" y="16" width="4.5" height="19" rx="2"/><rect x="56" y="16" width="4.5" height="19" rx="2"/><path d="M37 33h26v6c0 5-3.2 8.5-8 9.6V82c0 2.4-2 4.4-4.5 4.4S46 84.4 46 82V48.6c-5.2-1-9-4.6-9-9.6z"/></g>`],
+ ['G6','gear','The rack','A squat rack holding a loaded bar. Where the work happens.',T+`<rect x="20" y="20" width="10" height="64" rx="3" fill="url(#gW)"/><rect x="70" y="20" width="10" height="64" rx="3" fill="url(#gW)"/><g fill="${DK}">${[30,40,50,60,70].map(y=>`<circle cx="25" cy="${y}" r="2.1"/><circle cx="75" cy="${y}" r="2.1"/>`).join('')}</g><rect x="8" y="40" width="84" height="5" rx="2.5" fill="url(#gY)"/><rect x="34" y="33" width="7" height="19" rx="2.5" fill="url(#gY)"/><rect x="59" y="33" width="7" height="19" rx="2.5" fill="url(#gY)"/><path d="M22 85h56" stroke="#9fb5af" stroke-width="4.5" stroke-linecap="round"/>`],
+ ['B1','body','Flexed arm','A gold arm flexing its biceps. Says strength in one look.',T+`<path d="M30 27l-4-7M38 24l-1-8M46 25l2-7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 52C22 48 30 40 42 38C52 36 58 42 60 50C60 44 58 40 57 34L56 30C55 22 60 17 66 17H72C77 17 79 21 78 26L77 34C79 44 82 56 80 66C78 76 70 80 60 80C44 80 26 80 14 78Z" fill="url(#gY)"/><path d="M14 70C30 72 50 72 62 70C70 69 76 66 80 62C79 72 72 80 60 80C44 80 26 80 14 78Z" fill="${SH}" opacity=".55"/><path d="M30 44C36 40 44 39 50 41" stroke="#FFF1C9" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M62 24H74M62 29H74M60 50C62 56 66 60 72 62" stroke="${SH}" stroke-width="2" fill="none" stroke-linecap="round"/>`],
+ ['B2','body','Lifter','A lifter pressing a loaded barbell overhead.',T+`<ellipse cx="50" cy="91" rx="21" ry="2.6" fill="#042b26" opacity=".7"/><rect x="10" y="18" width="80" height="4" rx="2" fill="#fff"/><rect x="13" y="9" width="7" height="22" rx="2" fill="url(#gY)"/><rect x="21" y="12" width="4" height="16" rx="1.5" fill="url(#gY)"/><rect x="80" y="9" width="7" height="22" rx="2" fill="url(#gY)"/><rect x="75" y="12" width="4" height="16" rx="1.5" fill="url(#gY)"/><path d="M41 46L33 21M59 46L67 21" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/><circle cx="50" cy="35" r="7.5" fill="url(#gW)"/><path d="M36 44H64L57 66H43Z" fill="url(#gW)"/><rect x="42" y="64" width="16" height="5" rx="1.5" fill="url(#gY)"/><path d="M45 68L38 88M55 68L62 88" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`],
+ ['B3','body','Torso','Broad shoulders down to a narrow waist, with a gold belt.',T+`<path d="M50 19c-13 0-26 5-34 14l10 16 4 36h40l4-36 10-16c-8-9-21-14-34-14z" fill="url(#gW)"/><path d="M50 21V84" stroke="#0f6b60" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M29 40c7 10 14 12 21 9 7 3 14 1 21-9" stroke="#0f6b60" stroke-width="2.4" fill="none" stroke-linecap="round"/><g stroke="#0f6b60" stroke-width="2.2" stroke-linecap="round"><path d="M42 57h16M42 65h16"/></g><path d="M34 72h32l-1.5 13H35.5Z" fill="url(#gY)"/><rect x="46.5" y="75" width="7" height="7" rx="1.5" fill="${DK}"/>`],
+ ['B4','body','The pull','A lifter at the bottom of a deadlift, bar loaded on the floor.',K+`<circle cx="23" cy="75" r="14" fill="url(#gY)"/><circle cx="77" cy="75" r="14" fill="url(#gY)"/><circle cx="23" cy="75" r="4.5" fill="${DK}"/><circle cx="77" cy="75" r="4.5" fill="${DK}"/><rect x="16" y="72.5" width="68" height="5" rx="2.5" fill="url(#gW)"/><circle cx="61" cy="25" r="7.5" fill="url(#gW)"/><path d="M58 33L41 51" stroke="url(#gW)" stroke-width="11" stroke-linecap="round"/><path d="M41 51L48 65" stroke="url(#gW)" stroke-width="10" stroke-linecap="round"/><path d="M48 65L45 81" stroke="#cfe0db" stroke-width="7.5" stroke-linecap="round"/><path d="M56 36L50 71" stroke="#cfe0db" stroke-width="5" stroke-linecap="round"/>`],
+ ['B5','body','The fist','A clenched fist in a wrist wrap. The word grit, drawn.',T+`<path d="M31 48c0-11 7-17 18-17h9c10 0 15 6 15 17v15c0 9-5 14-15 14H46c-10 0-15-5-15-14z" fill="url(#gW)"/><g fill="url(#gW)"><circle cx="39" cy="41" r="8"/><circle cx="50" cy="38" r="8.5"/><circle cx="61" cy="40" r="8"/><circle cx="70" cy="45" r="7"/></g><g stroke="#0f6b60" stroke-width="2.3" stroke-linecap="round" fill="none"><path d="M44.5 43v17M55.5 41v19M65.5 44v16"/></g><path d="M31 57h13c4.5 0 8 3.4 8 7.5S48.5 72 44 72H32" fill="#e8f0ed" stroke="#0f6b60" stroke-width="2.2" stroke-linejoin="round"/><rect x="29" y="76" width="42" height="8" rx="4" fill="url(#gY)"/>`],
+ ['W1','name','GRIT wordmark','The name, where the I is a standing dumbbell.',T+`<g font-family="Archivo,Arial Narrow,sans-serif" font-weight="900" font-stretch="70%" font-size="34" fill="#fff" text-anchor="middle"><text x="25" y="64">G</text><text x="41" y="64">R</text><text x="70" y="64">T</text></g><rect x="54" y="40" width="3" height="24" rx="1" fill="#fff"/><rect x="49.5" y="37" width="12" height="4" rx="1.5" fill="url(#gY)"/><rect x="51" y="42" width="9" height="3" rx="1" fill="url(#gY)"/><rect x="51" y="59" width="9" height="3" rx="1" fill="url(#gY)"/><rect x="49.5" y="63" width="12" height="4" rx="1.5" fill="url(#gY)"/><rect x="18" y="74" width="64" height="3" rx="1.5" fill="#F2B134" opacity=".8"/>`],
+ ['W2','name','Big G','One heavy gold G, its crossbar made into a little barbell.',T+`<rect x="6" y="47" width="88" height="6" rx="3" fill="#ffffff" opacity=".92"/><rect x="9" y="37" width="9" height="26" rx="3" fill="#ffffff"/><rect x="82" y="37" width="9" height="26" rx="3" fill="#ffffff"/><text x="50" y="78" text-anchor="middle" font-family="Archivo,Arial Narrow,sans-serif" font-weight="900" font-stretch="66%" font-size="82" fill="url(#gY)">G</text>`],
+ ['W3','name','Stencil','GRIT cut out like a stencil, the way it gets sprayed on a gym wall.',K+`<text x="50" y="62" text-anchor="middle" font-family="Archivo,Arial Narrow,sans-serif" font-weight="900" font-stretch="62%" font-size="37" letter-spacing="1" fill="url(#gW)">GRIT</text><rect x="0" y="40" width="100" height="3.4" fill="url(#gK)"/><rect x="0" y="54" width="100" height="3.4" fill="url(#gK)"/><rect x="18" y="72" width="64" height="5" rx="2.5" fill="url(#gY)"/>`],
+ ['W4','name','Bar G','The G drawn as one bent barbell, plates at the end of the crossbar.',T+`<path d="M76 32A31 31 0 1 0 81 55H56" fill="none" stroke="url(#gY)" stroke-width="11" stroke-linecap="round"/><g stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity=".6"><path d="M62 50v10M68 50v10M74 50v10"/></g><rect x="50" y="44" width="8" height="22" rx="3" fill="#ffffff"/>`],
+ ['W5','name','Stacked','GR over IT in heavy caps, split by a gold bar.',T+`<g font-family="Archivo,Arial Narrow,sans-serif" font-weight="900" font-stretch="62%" text-anchor="middle" fill="url(#gW)"><text x="50" y="48" font-size="40">GR</text><text x="50" y="86" font-size="40">IT</text></g><rect x="13" y="54" width="74" height="5" rx="2.5" fill="url(#gY)"/>`],
+ ['S1','mark','Crest','A gold shield badge with GRIT over a loaded barbell.',T+`<path d="M50 9L82 19V47C82 68 68 82 50 91C32 82 18 68 18 47V19Z" fill="#0b4d45" stroke="#F2B134" stroke-width="4" stroke-linejoin="round"/><text x="50" y="35" text-anchor="middle" font-family="Archivo,Arial Narrow,sans-serif" font-weight="900" font-stretch="75%" font-size="16" letter-spacing="1" fill="#fff">GRIT</text><rect x="27" y="47" width="46" height="3.5" rx="1.75" fill="#fff"/><rect x="29" y="39" width="5" height="20" rx="1.5" fill="url(#gY)"/><rect x="66" y="39" width="5" height="20" rx="1.5" fill="url(#gY)"/><rect x="35.5" y="42" width="3" height="14" rx="1" fill="url(#gY)"/><rect x="61.5" y="42" width="3" height="14" rx="1" fill="url(#gY)"/><path d="M40 65L50 71L60 65M40 72L50 78L60 72" stroke="#F2B134" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`],
+ ['S2','mark','Chevrons','Three arrows climbing. A little more every week, which is the whole plan.',T+`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M27 78L50 58L73 78" stroke="url(#gY)" stroke-width="10" opacity=".45"/><path d="M28 60L50 41L72 60" stroke="url(#gY)" stroke-width="10" opacity=".75"/><path d="M29 43L50 25L71 43" stroke="url(#gY)" stroke-width="10"/></g>`],
+ ['S3','mark','Peak','A mountain with a loaded bar laid across it. The target, and the tool.',T+`<path d="M10 78L36 34L50 55L62 38L90 78Z" fill="url(#gW)"/><path d="M36 34L45 48H27Z" fill="#a8bdb7"/><circle cx="74" cy="22" r="8" fill="url(#gY)" opacity=".9"/><rect x="6" y="78" width="88" height="5.5" rx="2.75" fill="url(#gY)"/><rect x="13" y="71" width="8" height="20" rx="3" fill="url(#gY)"/><rect x="79" y="71" width="8" height="20" rx="3" fill="url(#gY)"/>`],
+ ['S4','mark','Flame','A gold flame: the calories you burn, and the bit that keeps going.',K+`<path d="M50 10c14 18 26 27 26 44a26 26 0 0 1-52 0c0-13 8-21 13-30 4 9 9 13 13 13 0-9 0-18 0-27z" fill="url(#gY)"/><path d="M50 46c6 8 11 11 11 19a11 11 0 0 1-22 0c0-7 6-11 11-19z" fill="#FFF8E4" opacity=".9"/>`],
+ ['S5','mark','Trend','Your weight line coming off a bar and heading the right way.',T+`<g stroke="${DK}" stroke-width="1.6">${[26,42,58,74].map(y=>`<path d="M12 ${y}h76"/>`).join('')}</g><path d="M16 72L36 55L52 63L80 32" fill="none" stroke="url(#gY)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M66 30h16v16" fill="none" stroke="url(#gY)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g fill="#fff">${[[16,72],[36,55],[52,63]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>`],
+ ['S6','mark','Hex grip','A hex plate with a knurled grip through the middle.',T+`<path d="M50 10l34 20v40L50 90 16 70V30z" fill="url(#gY)"/><path d="M50 90L16 70V30l34 20z" fill="${SH}" opacity=".3"/><circle cx="50" cy="50" r="19" fill="${DK}"/><g stroke="url(#gY)" stroke-width="2.6" stroke-linecap="round">${rot(12,(i,a)=>`<path d="M50 36v-5" transform="rotate(${a} 50 50)"/>`)}</g><circle cx="50" cy="50" r="9" fill="url(#gY)"/>`],
+ ['L1','local','Bull','A strong bull head with gold horns and a nose ring.',T+`<path d="M36 38C24 36 16 26 18 12C24 22 32 27 42 30Z" fill="url(#gY)"/><path d="M64 38C76 36 84 26 82 12C76 22 68 27 58 30Z" fill="url(#gY)"/><path d="M34 40L22 44L34 49Z" fill="#cfe0db"/><path d="M66 40L78 44L66 49Z" fill="#cfe0db"/><path d="M34 30H66L62 70C60 80 40 80 38 70Z" fill="url(#gW)"/><path d="M39 44L46 47M61 44L54 47" stroke="${DK}" stroke-width="3.2" stroke-linecap="round"/><path d="M50 32V40" stroke="#c4d8d2" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="70" rx="11" ry="7" fill="#bfd3cd"/><circle cx="45.5" cy="70" r="1.9" fill="${DK}"/><circle cx="54.5" cy="70" r="1.9" fill="${DK}"/><circle cx="50" cy="80" r="5" fill="none" stroke="#F2B134" stroke-width="2.6"/>`],
+ ['L2','local','Tiger','The Royal Bengal tiger. Nothing says strength in Bangladesh louder.',T+`<path d="M26 27c0-6 5-10 12-9-4 5-6 10-6 16-4-1-6-4-6-7z" fill="url(#gY)"/><path d="M74 27c0-6-5-10-12-9 4 5 6 10 6 16 4-1 6-4 6-7z" fill="url(#gY)"/><path d="M24 44c0-15 12-26 26-26s26 11 26 26c0 20-11 36-26 36S24 64 24 44z" fill="url(#gY)"/><g stroke="${DK}" stroke-width="3" stroke-linecap="round"><path d="M38 27l-2 9M50 23v10M62 27l2 9M29 42l-5 2M71 42l5 2M28 52l-4 3M72 52l4 3"/></g><path d="M37 57c0 8 6 13 13 13s13-5 13-13-6-9-13-9-13 1-13 9z" fill="url(#gW)"/><circle cx="40" cy="44" r="3.2" fill="${DK}"/><circle cx="60" cy="44" r="3.2" fill="${DK}"/><path d="M45 56h10l-5 5.5z" fill="${DK}"/><path d="M50 61.5v4M50 65.5c-3 3-7 3-9 1M50 65.5c3 3 7 3 9 1" stroke="${DK}" stroke-width="2" fill="none" stroke-linecap="round"/>`],
+ ['L3','local','Rickshaw rays','Rickshaw-art rays around a dumbbell, in GRIT&rsquo;s colours.',T+`${rot(12,(i,a)=>`<path d="M50 50L59 2H41Z" fill="${i%2?'#F2B134':'#ffffff'}" opacity="${i%2?'.95':'.45'}" transform="rotate(${a} 50 50)"/>`)}<circle cx="50" cy="50" r="26" fill="${DK}"/><circle cx="50" cy="50" r="26" fill="none" stroke="#F2B134" stroke-width="3"/><rect x="33" y="47.5" width="34" height="5" rx="2.5" fill="url(#gW)"/><rect x="34" y="41" width="7" height="18" rx="2.5" fill="url(#gY)"/><rect x="59" y="41" width="7" height="18" rx="2.5" fill="url(#gY)"/>`]
 ];
-const KEY='grit-picks-v2';
-let s={logo:null,setup:false};
-try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)s={logo:LOGOS.some(l=>l[0]===v.logo)?v.logo:null,setup:!!v.setup}}catch(e){}
-const svg=id=>{const l=LOGOS.find(x=>x[0]===id);return `<svg viewBox="0 0 100 100" role="img" aria-label="${l[0]} ${l[1]}">${l[3]}</svg>`};
-document.getElementById('logos').innerHTML=LOGOS.map(([id,name,line])=>`<button type="button" class="pick" data-logo="${id}" aria-pressed="false"><span class="tag">Picked</span>${svg(id)}<b>${id} &middot; ${name}</b><span>${line}</span></button>`).join('');
-const sum=document.getElementById('sum'),newApp=document.getElementById('newApp'),manual=document.getElementById('manual'),wl=document.getElementById('welcomeLogo'),ok=document.getElementById('setupOk');
-const text=()=>{const p=[];if(s.logo){const l=LOGOS.find(x=>x[0]===s.logo);p.push('Logo '+l[0]+' ('+l[1]+')')}if(s.setup)p.push('setup: build it');return p.join(', ')};
-function render(){
-  document.querySelectorAll('[data-logo]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.logo===s.logo));
-  ok.setAttribute('aria-pressed',s.setup);
-  const icon=s.logo?svg(s.logo):'<span class="empty">?</span>';
-  newApp.innerHTML=icon+'GRIT<small>'+(s.logo?'your pick, '+s.logo:'your pick')+'</small>';
-  wl.innerHTML=s.logo?svg(s.logo).replace('<svg ','<svg style="width:110px;height:110px;border-radius:26px" '):'<span class="empty" style="width:110px;height:110px">?</span>';
-  const t=text();
-  sum.innerHTML=t?'Your picks: <b></b>':'Nothing picked yet.';
-  if(t)sum.querySelector('b').textContent=t;
-  manual.value=t;
-  try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}
+const FAMN={gear:'Gear',body:'Body',name:'Name',mark:'Mark',local:'Local'};
+
+/* setup questions: id, label, why it is asked, flags (m = takes several answers, l = locked) */
+const GROUPS=[
+ ['Your goal',[
+  ['goal','Your goal','Lose fat, recomp, build muscle or maintain. Everything else hangs off this.','l'],
+  ['pace','How fast','Gentle, steady or faster. Sets how far under or over maintenance you eat.',''],
+  ['target','Target weight','Optional. Turns into a forecast with a date range, never one date.','']]],
+ ['Your body',[
+  ['weight','Weight today','The number the whole plan is built on.','l'],
+  ['height','Height','Feet and inches or cm, your choice.','l'],
+  ['age','Age','Rest burn drops with age, so the sum needs it.','l'],
+  ['sex','Male or female','Changes the rest-burn sum by roughly 200 kcal.','l'],
+  ['waist','Waist','Optional. On recomp this moves when the scale will not.',''],
+  ['units','kg or lb, cm or feet','Asked once, used everywhere after.','']]],
+ ['Your training',[
+  ['exp','How long you have trained','New, under a year, 1 to 3, 3 plus. Sets your starting weights.',''],
+  ['days','Days you can train','Which days, not just how many, so rest lands properly.','lm'],
+  ['time','What time you train','Sets reminder times and when a session is expected.','m'],
+  ['length','How long a session','30, 45, 60 or 90 minutes. Decides how many lifts fit.',''],
+  ['gear','What your gym has','Dumbbells, barbell, bench, machines, cables, pull-up bar, Smith.','m'],
+  ['lifts','Lifts you already know','So GRIT does not open week 1 with something you have never done.','m']]],
+ ['Your day',[
+  ['job','Most of your day','Sitting, on your feet, or heavy work. This is the NEAT part of the sum.',''],
+  ['steps','Steps you usually walk','A rough number now. The phone corrects it later.',''],
+  ['sports','Other sports','Football, cricket, badminton, running, swimming, cycling.','m'],
+  ['pain','Pain or injury','Quietly removes the exercises that load that spot.','m']]],
+ ['Food',[
+  ['rice','Rice in your meals','Most meals, once a day, rarely. Shapes every carb suggestion.',''],
+  ['prot','Protein you eat','Fish, chicken, eggs, beef, mutton, dal, milk, whey.','m'],
+  ['avoid','Food you do not eat','Nothing from this list is ever suggested to you again.','m'],
+  ['meals','Meals a day','Splits your day target into meal-sized numbers.',''],
+  ['cook','Who cooks it','Home, hostel or outside. Sets how GRIT guesses portions.',''],
+  ['supp','Supplements you take','Whey, creatine, vitamins. Counted in your protein, not hyped.','m']]],
+ ['Sleep, reminders and you',[
+  ['sleep','Usual sleep','Under 6 hours gets one gentle note about recovery.',''],
+  ['rem','Reminders you want','Weigh-in, gym days, food, water. Each with its own time.','m'],
+  ['tone','How GRIT should talk to you','Plain, coach, or as few words as possible.',''],
+  ['me','Your name and photo','Stays on your phone. Only so the app greets you properly.','']]]
+];
+const ALLQ=GROUPS.flatMap(g=>g[1]);
+const QN=Object.fromEntries(ALLQ.map(q=>[q[0],q[1]]));
+const STYLEN={F1:'F1 Step by step',F2:'F2 One long page',F3:'F3 Ask GRIT',F4:'F4 Express'};
+const OLD={N1:'B1',N2:'B2',N3:'B3',N4:'L1',N5:'S1',N6:'G1',N7:'G2',N8:'W1'};
+
+const $=(x,r=document)=>r.querySelector(x),$$=(x,r=document)=>[...r.querySelectorAll(x)];
+const KEY='grit-picks-v3';
+let S={logos:[],styles:[],off:[],note:''};
+try{
+  const v=JSON.parse(localStorage.getItem(KEY)||'null');
+  if(v&&typeof v==='object'){
+    S.logos=(v.logos||[]).filter(id=>LOGOS.some(l=>l[0]===id));
+    S.styles=(v.styles||[]).filter(id=>STYLEN[id]);
+    S.off=(v.off||[]).filter(id=>QN[id]);
+    S.note=typeof v.note==='string'?v.note:'';
+  }else{
+    const o=JSON.parse(localStorage.getItem('grit-picks-v2')||'null');
+    if(o&&typeof o==='object'){if(OLD[o.logo])S.logos=[OLD[o.logo]];if(o.setup)S.styles=['F1'];}
+  }
+}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const art=id=>{const l=LOGOS.find(x=>x[0]===id);return l?l[4]:''};
+const nameOf=id=>{const l=LOGOS.find(x=>x[0]===id);return l?l[0]+' '+l[2]:id};
+const icon=id=>`<svg viewBox="0 0 100 100" role="img" aria-label="${nameOf(id)}">${art(id)}</svg>`;
+const ORD=['1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th'];
+const ord=i=>ORD[i]||(i+1)+'th';
+
+$('#logos').innerHTML=LOGOS.map(([id,fam,name,line])=>
+ `<button type="button" class="pick" data-logo="${id}" data-fam="${fam}" aria-pressed="false"><span class="fam">${FAMN[fam]}</span><span class="tag"></span>${icon(id)}<b>${id} &middot; ${name}</b><i>${line}</i></button>`).join('');
+
+function paintLogos(){
+ $$('#logos .pick').forEach(b=>{
+  const i=S.logos.indexOf(b.dataset.logo);
+  b.setAttribute('aria-pressed',i>-1);
+  $('.tag',b).textContent=i>-1?ord(i):'';
+ });
+ ['slot1','slot2','slot3'].forEach((s,i)=>{
+  const id=S.logos[i],el=$('#'+s),r=['Favourite','Second','Third'][i];
+  el.innerHTML=id?icon(id)+`<span class="rank">${r}</span><small>${nameOf(id)}</small>`
+                 :`<div class="empty">${i+1}</div><span class="rank">${r}</span>`;
+ });
+ const sz=$('#sizes');
+ if(S.logos[0]){sz.hidden=false;$$('#sizes svg').forEach(s=>s.innerHTML=art(S.logos[0]))}else sz.hidden=true;
+ $('#welcomeLogo').innerHTML=`<svg viewBox="0 0 100 100" style="width:74px;height:74px;border-radius:18px" role="img" aria-label="Your favourite logo">${art(S.logos[0]||'G1')}</svg>`;
 }
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.logo)s.logo=s.logo===b.dataset.logo?null:b.dataset.logo;
-  else if(b.id==='setupOk')s.setup=!s.setup;
-  else if(b.id==='clear')s={logo:null,setup:false};
-  else if(b.id==='copy'){
-    const t=text();
-    if(!t){sum.textContent='Pick something first.';return}
-    navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied!';setTimeout(()=>b.textContent='Copy my picks',2000)}).catch(()=>{manual.style.display='block';manual.focus();manual.select();b.textContent='Copy the text below'});
-    return;
-  }else if(b.id==='prev'||b.id==='next'){go(b.id==='next'?1:-1);return}
-  else return;
-  render();
+
+$('#qgroups').innerHTML=GROUPS.map(([title,qs])=>
+ `<div class="qgroup"><h3>${title}</h3><div class="qlist">${qs.map(([id,label,why,f])=>{
+   const many=f.includes('m')?'<span class="many">pick several</span>':'';
+   return f.includes('l')
+    ? `<div class="q" title="Always asked"><span class="box lock" aria-hidden="true">&#8226;</span><span><b>${label}</b>${many}<small>${why}</small></span></div>`
+    : `<button type="button" class="q" data-q="${id}" aria-pressed="true"><span class="box" aria-hidden="true">&check;</span><span><b>${label}</b>${many}<small>${why}</small></span></button>`;
+  }).join('')}</div></div>`).join('');
+
+function paintQs(){
+ $$('#qgroups .q[data-q]').forEach(b=>b.setAttribute('aria-pressed',!S.off.includes(b.dataset.q)));
+ const on=ALLQ.length-S.off.length,sec=on*5,m=Math.floor(sec/60),r=sec%60;
+ $('#qmeta').innerHTML=`<b>${on} of ${ALLQ.length} questions on</b> <span>&middot; roughly ${m}${r>=30?'&frac12;':''} minute${(m===1&&r<30)?'':'s'} of tapping${S.off.length?' &middot; switched off: '+S.off.map(id=>QN[id]).join(', '):''}</span>`;
+}
+
+function paintStyles(){$$('#styles .pick').forEach(b=>{
+ const on=S.styles.includes(b.dataset.style);
+ b.setAttribute('aria-pressed',on);
+ $('.tag',b).textContent=on?'Picked':'';
+})}
+
+function lines(){
+ const out=['GRIT picks'];
+ out.push('Logo: '+(S.logos.length?S.logos.map((id,i)=>ord(i)+' '+nameOf(id)).join(', '):'none picked yet'));
+ out.push('Setup style: '+(S.styles.length?S.styles.map(s=>STYLEN[s]).join(' + '):'not chosen'));
+ out.push('Questions: '+(S.off.length?'drop '+S.off.map(id=>QN[id]).join(', ')+' ('+(ALLQ.length-S.off.length)+' left)':'keep all '+ALLQ.length));
+ if(S.note.trim())out.push('Notes: '+S.note.trim());
+ return out.join('\n');
+}
+function paintSum(){
+ const bits=[];
+ bits.push(S.logos.length?'<b>'+S.logos.map((id,i)=>ord(i)+' '+nameOf(id)).join(' &middot; ')+'</b>':'No logo picked yet &mdash; tap the ones you like.');
+ if(S.styles.length)bits.push('Setup: <b>'+S.styles.map(s=>STYLEN[s]).join(' + ')+'</b>');
+ if(S.off.length)bits.push(S.off.length+' question'+(S.off.length>1?'s':'')+' off');
+ if(S.note.trim())bits.push('notes added');
+ $('#sum').innerHTML=bits.join(' &nbsp;&middot;&nbsp; ');
+}
+const paint=()=>{paintLogos();paintQs();paintStyles();paintSum();save()};
+
+$('#logos').addEventListener('click',e=>{
+ const b=e.target.closest('[data-logo]');if(!b)return;
+ const id=b.dataset.logo,i=S.logos.indexOf(id);
+ if(i>-1)S.logos.splice(i,1);else S.logos.push(id);
+ paint();
 });
-const flow=document.getElementById('flow'),steps=[...flow.children],pos=document.getElementById('pos');
+$('#styles').addEventListener('click',e=>{
+ const b=e.target.closest('[data-style]');if(!b)return;
+ const id=b.dataset.style,i=S.styles.indexOf(id);
+ if(i>-1)S.styles.splice(i,1);else S.styles.push(id);
+ paint();
+});
+$('#qgroups').addEventListener('click',e=>{
+ const b=e.target.closest('[data-q]');if(!b)return;
+ const id=b.dataset.q,i=S.off.indexOf(id);
+ if(i>-1)S.off.splice(i,1);else S.off.push(id);
+ paint();
+});
+const note=$('#note');
+note.value=S.note;
+note.addEventListener('input',()=>{S.note=note.value;paintSum();save()});
+
+$('#filters').addEventListener('click',e=>{
+ const b=e.target.closest('[data-fam]');if(!b)return;
+ const f=b.dataset.fam;
+ $$('#filters button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ $$('#logos .pick').forEach(c=>{c.style.display=(f==='all'||c.dataset.fam===f)?'':'none'});
+ const n=LOGOS.filter(l=>l[1]===f).length;
+ $('#famnote').textContent=f==='all'?'Showing all five families':`Showing ${n} ${FAMN[f].toLowerCase()} ${n===1?'icon':'icons'}`;
+});
+
+$('#clear').addEventListener('click',()=>{S={logos:[],styles:[],off:[],note:''};note.value='';paint()});
+$('#copy').addEventListener('click',async()=>{
+ const t=lines(),btn=$('#copy'),was='Copy my picks';
+ try{
+  await navigator.clipboard.writeText(t);
+  btn.textContent='Copied. Now paste it in the chat.';
+  setTimeout(()=>{btn.textContent=was},2600);
+ }catch(e){
+  const m=$('#manual');m.style.display='block';m.value=t.replace(/\n/g,' | ');m.select();
+  btn.textContent='Copy it from the box above';
+ }
+});
+
+const flow=$('#flow'),steps=[...flow.children],pos=$('#pos');
 const cur=()=>{let i=0,best=1e9;steps.forEach((st,k)=>{const d=Math.abs(st.offsetLeft-flow.offsetLeft-flow.scrollLeft);if(d<best){best=d;i=k}});return i};
-function go(d){const i=Math.max(0,Math.min(steps.length-1,cur()+d));flow.scrollTo({left:steps[i].offsetLeft-flow.offsetLeft})}
-flow.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
-flow.addEventListener('scroll',()=>{pos.textContent='Screen '+(cur()+1)+' of '+steps.length},{passive:true});
-render();
+const show=()=>{pos.textContent=`Screen ${cur()+1} of ${steps.length}`};
+const go=d=>{const t=steps[Math.max(0,Math.min(steps.length-1,cur()+d))];t.scrollIntoView({block:'nearest',inline:'start'})};
+$('#prev').addEventListener('click',()=>go(-1));
+$('#next').addEventListener('click',()=>go(1));
+flow.addEventListener('scroll',()=>{clearTimeout(flow._t);flow._t=setTimeout(show,90)});
+flow.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+
+paint();show();
 }
 </script>
 </body>
