@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup style C, chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#62c6b6}a:hover{color:#f6c661}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0e1715; color: #e6efec; font-family: 'Source Sans 3', system-ui, sans-serif; position: relative; padding: 16px 16px 0; display: flex; flex-direction: column; gap: 10px">
+  <div style="display: flex; align-items: center; gap: 10px; padding-bottom: 6px; border-bottom: 1px solid #263a35">
+    <svg width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#0F6B60"/><path d="M68.4 31.6 A26 26 0 1 0 74.4 58.9" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><line x1="50" y1="53" x2="86" y2="53" stroke="#fff" stroke-width="5" stroke-linecap="round"/><rect x="68" y="41" width="7" height="24" rx="2" fill="#F2B134"/><rect x="77" y="45" width="5" height="16" rx="1.5" fill="#F2B134"/></svg>
+    <div style="flex: 1; display: flex; flex-direction: column"><b style="font-family: 'Archivo', sans-serif; font-stretch: 85%; font-size: 20px">Setting up GRIT</b><span style="font-size: 14px; color: #a1b5b0">About a minute · 3 of 8 answered</span></div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 8px; padding-top: 4px">
+    <p style="margin: 0; align-self: flex-start; max-width: 280px; background: #172320; border-radius: 18px 18px 18px 6px; padding: 10px 14px; font-size: 17px; line-height: 1.35">Hi, I&apos;m GRIT. A few quick questions and your plan is ready.</p>
+    <p style="margin: 0; align-self: flex-start; max-width: 280px; background: #172320; border-radius: 18px 18px 18px 6px; padding: 10px 14px; font-size: 17px; line-height: 1.35">What should I call you?</p>
+    <p style="margin: 0; align-self: flex-end; max-width: 240px; background: #26806f; color: #fff; border-radius: 18px 18px 6px 18px; padding: 10px 14px; font-size: 17px; font-weight: 600">[Your name]</p>
+    <p style="margin: 0; align-self: flex-start; max-width: 280px; background: #172320; border-radius: 18px 18px 18px 6px; padding: 10px 14px; font-size: 17px; line-height: 1.35">Nice to meet you. What do you want most?</p>
+    <p style="margin: 0; align-self: flex-end; max-width: 240px; background: #26806f; color: #fff; border-radius: 18px 18px 6px 18px; padding: 10px 14px; font-size: 17px; font-weight: 600">Lose fat</p>
+    <p style="margin: 0; align-self: flex-start; max-width: 280px; background: #172320; border-radius: 18px 18px 18px 6px; padding: 10px 14px; font-size: 17px; line-height: 1.35">Good. Your weight today?</p>
+    <p style="margin: 0; align-self: flex-end; max-width: 240px; background: #26806f; color: #fff; border-radius: 18px 18px 6px 18px; padding: 10px 14px; font-size: 17px; font-weight: 600">72.5 kg</p>
+    <p style="margin: 0; align-self: flex-start; max-width: 290px; background: #172320; border-radius: 18px 18px 18px 6px; padding: 10px 14px; font-size: 17px; line-height: 1.35">Got it. How does most of your day look? <span style="color: #a1b5b0">This changes how much you burn outside the gym.</span></p>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 16px 26px; background: #0e1715; border-top: 1px solid #263a35; display: flex; flex-direction: column; gap: 8px">
+    <span style="font-size: 13px; font-weight: 700; color: #a1b5b0; letter-spacing: 0.06em; text-transform: uppercase">Tap an answer</span>
+    <button type="button" style="min-height: 52px; border-radius: 14px; border: 1.5px solid #3b5550; background: #172320; color: #e6efec; font: inherit; padding: 0 14px; display: flex; align-items: center; gap: 10px; text-align: left"><b style="font-size: 17px">Sitting</b><span style="font-size: 15px; color: #a1b5b0">desk, study, driving</span></button>
+    <button type="button" style="min-height: 52px; border-radius: 14px; border: 1.5px solid #3b5550; background: #172320; color: #e6efec; font: inherit; padding: 0 14px; display: flex; align-items: center; gap: 10px; text-align: left"><b style="font-size: 17px">On my feet</b><span style="font-size: 15px; color: #a1b5b0">shop, teaching, walking</span></button>
+    <button type="button" style="min-height: 52px; border-radius: 14px; border: 1.5px solid #3b5550; background: #172320; color: #e6efec; font: inherit; padding: 0 14px; display: flex; align-items: center; gap: 10px; text-align: left"><b style="font-size: 17px">Heavy work</b><span style="font-size: 15px; color: #a1b5b0">building, carrying, farm</span></button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

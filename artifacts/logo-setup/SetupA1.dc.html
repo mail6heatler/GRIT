@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setup style A, goal step</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&amp;family=Source+Sans+3:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#0f6b60}a:hover{color:#10201d}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #f3f6f5; color: #10201d; font-family: 'Source Sans 3', system-ui, sans-serif; position: relative; padding: 16px 20px 0; display: flex; flex-direction: column; gap: 18px">
+  <div style="display: flex; align-items: center; gap: 8px">
+    <button type="button" aria-label="Back" style="width: 44px; height: 44px; margin-left: -10px; border: 0; background: none; display: grid; place-items: center; color: #10201d"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div style="flex: 1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px">
+      <span style="height: 6px; border-radius: 3px; background: #0f6b60"></span><span style="height: 6px; border-radius: 3px; background: #0f6b60"></span><span style="height: 6px; border-radius: 3px; background: #dbe4e1"></span><span style="height: 6px; border-radius: 3px; background: #dbe4e1"></span><span style="height: 6px; border-radius: 3px; background: #dbe4e1"></span><span style="height: 6px; border-radius: 3px; background: #dbe4e1"></span>
+    </div>
+    <span style="font-size: 14px; font-weight: 700; color: #4a5d58; width: 40px; text-align: right">2 of 6</span>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-family: 'Archivo', sans-serif; font-stretch: 80%; font-weight: 850; font-size: 34px; line-height: 1.05">What do you want most?</h1>
+    <p style="margin: 0; font-size: 17px; color: #4a5d58">Pick one. You can change it any time.</p>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <button type="button" style="text-align: left; font: inherit; color: inherit; background: #fff; border: 2.5px solid #0f6b60; border-radius: 18px; padding: 16px; display: flex; gap: 14px; align-items: center; box-shadow: 0 6px 18px rgba(15,107,96,0.14)">
+      <span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 16px; background: #e3f0ed; color: #0f6b60; display: grid; place-items: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6 6 4-4 8 8"/><path d="M21 11v5h-5"/></svg></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 20px">Lose fat</b><span style="font-size: 15px; line-height: 1.35; color: #4a5d58">Get leaner and keep your muscle. A steady, safe pace.</span></span>
+      <span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 13px; background: #0f6b60; color: #fff; display: grid; place-items: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+    </button>
+    <button type="button" style="text-align: left; font: inherit; color: inherit; background: #fff; border: 1.5px solid #dbe4e1; border-radius: 18px; padding: 17px; display: flex; gap: 14px; align-items: center">
+      <span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 16px; background: #fbefd6; color: #9a5d00; display: grid; place-items: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 20px">Build muscle</b><span style="font-size: 15px; line-height: 1.35; color: #4a5d58">Grow bigger and stronger, with a slow, clean gain.</span></span>
+      <span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 13px; border: 2px solid #dbe4e1"></span>
+    </button>
+    <button type="button" style="text-align: left; font: inherit; color: inherit; background: #fff; border: 1.5px solid #dbe4e1; border-radius: 18px; padding: 17px; display: flex; gap: 14px; align-items: center">
+      <span style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 16px; background: #e8eefb; color: #2f4fa8; display: grid; place-items: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span>
+      <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 20px">Get fit</b><span style="font-size: 15px; line-height: 1.35; color: #4a5d58">Keep your weight. Get stronger and fitter.</span></span>
+      <span style="width: 26px; height: 26px; flex-shrink: 0; border-radius: 13px; border: 2px solid #dbe4e1"></span>
+    </button>
+  </div>
+
+  <div style="background: #e3f0ed; border-radius: 14px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0f6b60" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+    <p style="margin: 0; font-size: 15px; line-height: 1.4; color: #10201d">This sets your daily food goal. Losing fat means eating a little under what you burn, never below a safe floor.</p>
+  </div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 20px 28px; background: #f3f6f5; display: flex; flex-direction: column; gap: 10px">
+    <button type="button" style="min-height: 56px; border: 0; border-radius: 16px; background: #0f6b60; color: #fff; font: 700 19px 'Source Sans 3', sans-serif">Next: your body</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
