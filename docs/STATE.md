@@ -22,7 +22,7 @@ Repo: https://github.com/mail6heatler/GRIT — `main`, pushed.
 | `site/index.html` | Published plain-English overview page (documentation, not app code) |
 | `site/promo.html` | Published animated promo reel, 10 timed scenes (documentation, not app code) |
 | `site/ui.html` | Published phone-screen mockup: 5 interactive app screens, dark and light (documentation, not app code) |
-| `site/atoz.html` | Published "GRIT A to Z" online-first proposal: 3 UI directions, pipelines, A–Z features, tools, stages, AI cost, decision form (documentation, not app code) |
+| `site/atoz.html` | Published "GRIT A to Z" online-first proposal, free version: 3 UI directions, pipelines, A–Z features, tools, stages, $0 bill + free-limit meters, decision form (documentation, not app code) |
 
 Published overview: https://claude.ai/artifact/B8g9ZBb816FWwrGKcHFGjE
 Published promo reel: https://claude.ai/artifact/CfqV2yxRomx8FmrKBjn3Ns
@@ -36,7 +36,7 @@ the provenance tags and the dark/light app palettes are all settled there.
 
 **Wait for the user's "go"** on `site/atoz.html` (the proposal moves GRIT online-first).
 Their picks: look (A Logbook / B One button / C Ask GRIT), cloud (Supabase recommended),
-AI (**none**: paid APIs break the $0 rule), sign-in, gym equipment, days a week.
+sign-in, gym equipment, days a week. (AI is decided: none, under the $0 rule.)
 User said **do not start yet** (2026-12-10).
 
 On go: rewrite CLAUDE.md locked decisions + ARCHITECTURE.md for online-first and $0 (Supabase
@@ -63,11 +63,13 @@ Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
   Free, Vercel Hobby, GitHub Actions, USDA + Open Food Facts all qualify. Paid AI (Anthropic API)
   is out, so Stages 5 and 7 lose their AI parts; the rules-based coach stays. The off-site backup
   moves from Cloudflare R2 (asks for a card) to an encrypted dump in a private GitHub repo.
-  `site/atoz.html` still shows the old AI and R2 plan and needs updating before go.
 - `2026-12-10` PC version added as a secondary target: same Next.js PWA, desktop breakpoints,
   installable from Edge/Chrome. No second codebase. Phone remains the main goal.
-- `2026-12-10` Git: ask the user before every pull and push (commits stay automatic).
-  Identity and the per-device routine are in CLAUDE.md, since memory doesn't cross devices.
+- `2026-12-10` Git: pull, commit and push without asking. The user said "don't ask for my permission
+  for anything", which replaced an earlier ask-first rule. Identity and the routine live in CLAUDE.md.
+- `2026-12-10` Plan page updated for the free version: no AI, rule 13 is now "$0 and no card",
+  backup to a private GitHub repo, PC view as feature F, Stage 5 is word logging (no AI).
+  Next requested: a realistic phone video of the app in use.
 - `2026-12-09` User asked to go online-first: cloud is the source of truth, the phone keeps
   an offline copy. Proposal published (`site/atoz.html`). **Not yet approved** — CLAUDE.md
   still says offline-only until the user says go.

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GRIT A to Z</title>
-<meta name="claude:search" content="A planning page for GRIT, a personal gym and nutrition tracker moving to an online-first design that keeps an offline copy on the phone. It has a clickable phone mock-up with three UI directions and a no-signal switch, data-flow diagrams, an A to Z list of 26 features, a tools table, build stages, an AI cost calculator and a form for recording decisions. It reads like a product spec or project proposal set in the style of a nutrition label.">
+<meta name="claude:search" content="A planning page for GRIT, a personal gym and nutrition tracker moving to a free, online-first design that keeps an offline copy on the phone, with a PC version from the same code. It has a clickable phone mock-up with three UI directions and a no-signal switch, data-flow diagrams, an A to Z list of 26 features, a tools table, build stages, a cost section showing everything runs free, and a form for recording decisions. It reads like a product spec or project proposal set in the style of a nutrition label.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -305,17 +305,13 @@ pre{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:
 /* cost */
 .cost{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
 @media(max-width:860px){.cost{grid-template-columns:minmax(0,1fr)}}
-.sl{display:grid;gap:2px;margin:0 0 10px}
-.sl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:16px}
-.sl output{font:600 16px/1.2 var(--f-m);color:var(--acc);white-space:nowrap}
-input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
-.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 10px;border-top:6px solid var(--ink);padding-top:12px}
-.res div{display:grid;gap:2px;align-content:start}
-.rl{font-size:14.5px;color:var(--ink2)}
-.res b{font:800 clamp(2rem,4.4vw,2.9rem)/1 var(--f-d);font-variant-numeric:tabular-nums}
-.res div:first-child b{color:var(--acc)}
-.rs{font-size:14px;color:var(--ink3)}
-.brk{font-size:14.5px;color:var(--ink2)}
+.lims{display:grid;gap:14px;margin:8px 0 0;border-top:6px solid var(--ink);padding-top:12px}
+.lt{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px;font-weight:600}
+.lt b{font:600 15px/1.2 var(--f-m);color:var(--acc);white-space:nowrap}
+.lb{height:12px;margin:6px 0 4px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);border-radius:99px;overflow:hidden}
+.lb i{display:block;height:100%;min-width:6px;background:var(--acc);border-radius:99px}
+.lims p{font-size:14.5px;color:var(--ink2);margin:0}
+.h3s{margin-top:28px}
 
 /* limits, decisions, footer */
 .lists{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
@@ -353,8 +349,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 <header class="top"><div class="in">
   <h1>GRIT, A to Z</h1>
   <div>
-    <p class="lede">GRIT moves online. Your logs live in a cloud database and follow you to any device, and the phone keeps a copy of everything you've saved, so the gym still works at zero signal. Below is the whole plan: three ways the app could look, how data moves, all 26 features, the tools, the build steps and the cost. <strong>Nothing gets built until you say go.</strong></p>
-    <p class="small">Proposal of 9 December 2026. Once you approve it, it replaces the offline-only plan of 5 December. Phone screens and figures are sample data from a made-up week ending Sunday 6 December.</p>
+    <p class="lede">GRIT moves online. Your logs live in a cloud database and follow you to any device, and the phone keeps a copy of everything you've saved, so the gym still works at zero signal. It all runs on free plans: <strong>$0 a month, no card on any account, no paid AI.</strong> Below is the whole plan: three ways the app could look, how data moves, all 26 features, the tools, the build steps and the free limits. Nothing gets built until you say go.</p>
+    <p class="small">Proposal of 9 December 2026, updated 10 December for the free version and the PC screen. Once you approve it, it replaces the offline-only plan of 5 December. Phone screens and figures are sample data from a made-up week ending Sunday 6 December.</p>
   </div>
 </div></header>
 
@@ -385,13 +381,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
         </button>
         <button class="opt" data-dir="b" aria-pressed="true">
           <span class="oh"><span class="ltr">B</span>One button<span class="badge">My pick</span></span>
-          <span class="od">Light and roomy. Four tabs and a big Log button in the middle that opens type, talk, snap or scan.</span>
+          <span class="od">Light and roomy. Four tabs and a big Log button in the middle that opens type, talk or scan.</span>
           <span class="gw"><b>Good for</b> the 60-second rule: logging is one tap from any screen. <b>Watch</b> less on the Today screen; details live in Progress.</span>
         </button>
         <button class="opt" data-dir="c" aria-pressed="false">
           <span class="oh"><span class="ltr">C</span>Ask GRIT</span>
-          <span class="od">Your day as a chat. One bar to type or talk; GRIT logs it and answers.</span>
-          <span class="gw"><b>Good for</b> food, when you have signal. It feels like texting. <b>Watch</b> weakest offline, and typing between sets is slow.</span>
+          <span class="od">Your day as a chat. One bar to type or talk; GRIT matches your words to foods and replies with your own numbers.</span>
+          <span class="gw"><b>Good for</b> food, when you have signal. It feels like texting. <b>Watch</b> with no AI it can't answer open questions, and typing between sets is slow.</span>
         </button>
       </div>
       <div class="segs">
@@ -411,7 +407,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 
 <section class="band" id="online"><div class="in">
   <h2>The cloud keeps the truth, the phone keeps a copy</h2>
-  <p class="intro">The 5 December plan kept everything on the phone. That has two weak spots: lose the phone and you lose your data, and nothing works on a second device. Going online fixes both, and opens the door to AI logging and reminders. The gym path doesn't change: every tap still saves on the phone first.</p>
+  <p class="intro">The 5 December plan kept everything on the phone. That has two weak spots: lose the phone and you lose your data, and nothing works on a second device. Going online fixes both and adds the PC screen and reminders, still for nothing: every service below has a free plan that asks for no card. The gym path doesn't change: every tap still saves on the phone first.</p>
 
   <div class="dg">
     <figure>
@@ -443,7 +439,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
     </figure>
     <figure>
       <figcaption><b>After:</b> the cloud holds the truth; every device keeps a copy and syncs.</figcaption>
-      <svg viewBox="0 0 360 330" role="img" aria-label="After: Supabase in the cloud holds the truth. The phone and the laptop each keep a copy and sync both ways. The cloud calls Claude to read meals, the food databases to search, and Web Push to send reminders.">
+      <svg viewBox="0 0 360 330" role="img" aria-label="After: Supabase in the cloud holds the truth. The phone and the PC each keep a copy and sync both ways. Each night the cloud copies itself to a private GitHub backup; it also searches the food databases and sends reminders by Web Push. Every part is on a free plan.">
         <defs>
           <marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
           <marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fa" d="M0 0L10 5L0 10z"/></marker>
@@ -464,10 +460,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
           <path d="M268 224L240 180" marker-start="url(#m3)" marker-end="url(#m3)"/>
         </g>
         <g fill="currentColor" font-size="13" text-anchor="middle">
-          <text x="60" y="32" font-weight="700">Claude AI</text>
+          <text x="60" y="32" font-weight="700">GitHub</text>
           <text x="180" y="32" font-weight="700">Food data</text>
           <text x="300" y="32" font-weight="700">Web Push</text>
-          <text x="76" y="76" text-anchor="end">read meals</text>
+          <text x="76" y="76" text-anchor="end">backup</text>
           <text x="186" y="76" text-anchor="start">search</text>
           <text x="288" y="80" text-anchor="start">remind</text>
           <text class="fa" x="180" y="118" font-weight="700" font-size="15">Cloud: Supabase</text>
@@ -476,7 +472,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
           <text x="89" y="250" font-weight="700" font-size="15">Phone</text>
           <text x="89" y="272">App and saved copy</text>
           <text class="fw" x="89" y="298">Outbox: 3 waiting</text>
-          <text x="273" y="252" font-weight="700">Laptop, tablet</text>
+          <text x="273" y="252" font-weight="700">PC, laptop</text>
           <text x="273" y="274">same data</text>
           <text class="fa" x="100" y="206" text-anchor="end">sync</text>
           <text class="fa" x="262" y="206" text-anchor="start">sync</text>
@@ -492,12 +488,12 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
         <tbody>
           <tr><td>Where data lives</td><td>Only on the phone (IndexedDB)</td><td>Supabase Postgres in the cloud; the phone keeps a copy</td></tr>
           <tr><td>Accounts</td><td>None</td><td>One: yours. Public sign-ups switched off.</td></tr>
-          <tr><td>Devices</td><td>One phone</td><td>Phone, laptop and tablet, same data</td></tr>
-          <tr><td>Backup</td><td>Export by hand, reminder after 14 days</td><td>Nightly automatic backup, plus one-tap export</td></tr>
+          <tr><td>Devices</td><td>One phone</td><td>Phone first; the PC opens the same app on a wider screen</td></tr>
+          <tr><td>Backup</td><td>Export by hand, reminder after 14 days</td><td>Nightly automatic backup to a private GitHub repo, plus one-tap export</td></tr>
           <tr><td>Food search</td><td>Live USDA calls through a proxy</td><td>GRIT's own food index in Postgres, then USDA and Open Food Facts</td></tr>
-          <tr><td>AI</td><td>None</td><td>Optional: photo, voice and text logging, weekly plain-words summary</td></tr>
+          <tr><td>AI</td><td>None</td><td>None. GRIT matches typed and spoken meals to foods by itself.</td></tr>
           <tr><td>Reminders</td><td>None</td><td>Opt-in push notifications</td></tr>
-          <tr><td>Running cost</td><td>$0</td><td>$0 to host; AI paid per use, with a cap</td></tr>
+          <tr><td>Running cost</td><td>$0</td><td>$0, with no card on any account</td></tr>
           <tr><td>The 11 rules</td><td>In force</td><td>All 11 stay, plus the three on the right</td></tr>
         </tbody>
       </table>
@@ -506,8 +502,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
       <h3>Three new rules</h3>
       <ol class="rules" start="12">
         <li><b>The daily path never waits for the network.</b> Every write lands on the phone first and syncs afterwards. This is what keeps the 60-second rule safe.</li>
-        <li><b>AI identifies, the engine calculates.</b> A model may name foods and guess grams. Calories and macros always come from food data through <code>engine/</code>, and nothing saves until you confirm.</li>
-        <li><b>Every row is yours alone.</b> Each table carries <code>user_id</code> behind row-level security. Secret keys (Supabase service key, USDA, Anthropic) live only on the server.</li>
+        <li><b>Free means $0 and no card.</b> GRIT only uses services whose free plan asks for no card. If one starts charging, GRIT moves to another free option instead of paying.</li>
+        <li><b>Every row is yours alone.</b> Each table carries <code>user_id</code> behind row-level security. Secret keys (the Supabase service key, USDA) live only on the server.</li>
       </ol>
       <p class="small">Rules 5 and 6 get stronger too: the database itself refuses edits to old targets (insert-only), and meal entries keep their macro snapshot on the server as well.</p>
     </div>
@@ -523,8 +519,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
     </div>
   </div>
   <ol class="stns" id="flow">
-    <li class="stn"><b>Capture</b><span class="wh">Phone</span><p>Tap, type, talk, snap or scan.</p></li>
-    <li class="stn"><b>Understand</b><span class="wh">Phone, then cloud</span><p>Your saved foods first. Then the food index, AI and barcode lookups.</p><p class="offn">Offline: saved foods only. Photos and new foods queue.</p></li>
+    <li class="stn"><b>Capture</b><span class="wh">Phone</span><p>Tap, type, talk or scan.</p></li>
+    <li class="stn"><b>Understand</b><span class="wh">Phone, then cloud</span><p>Your saved foods first. Then the food index and barcode lookups.</p><p class="offn">Offline: saved foods only. New foods and scans queue.</p></li>
     <li class="stn"><b>Calculate</b><span class="wh">Phone</span><p><code>engine/</code> turns foods and grams into calories and macros, each tagged measured, estimated or modeled.</p></li>
     <li class="stn"><b>Save</b><span class="wh">Phone</span><p>Written to the phone copy at once, with a line in the outbox. No spinner, ever.</p></li>
     <li class="stn cl"><b>Sync</b><span class="wh">Cloud</span><p>The outbox uploads to Postgres; changes from your other devices come down.</p><p class="offn">Offline: waits, then catches up by itself.</p></li>
@@ -548,7 +544,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
       <div class="r ok"><span>Within &plusmn;10% (&plusmn;234 kcal)</span><b>pass</b></div>
       <div class="r ok"><span>Above your calorie, protein and fat floors</span><b>pass</b></div>
       <div class="r ok"><span>Gap to formula 4% (stops above 25%)</span><b>pass</b></div>
-      <p class="lfoot">You tap Apply and a new dated target row is added with this reasoning; the old row stays. AI then writes the plain-words summary from these numbers. It can't change them.</p>
+      <p class="lfoot">You tap Apply and a new dated target row is added with this reasoning; the old row stays. Fixed sentences then explain it in plain words, filled in from these numbers. No AI.</p>
     </div>
     <div>
       <h3>From code to your phone</h3>
@@ -569,9 +565,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
             <tr><td>Food index</td><td>Once, then monthly</td><td>Loads USDA Foundation, SR Legacy and survey foods into Postgres with a typo-tolerant index.</td></tr>
             <tr><td>Barcode cache</td><td>First scan of a packet</td><td>Asks Open Food Facts once and keeps the answer for good.</td></tr>
             <tr><td>Catch-up</td><td>When the phone reconnects</td><td>Uploads the outbox, then fills in scans and new foods logged with no signal.</td></tr>
-            <tr><td>Weekly brain</td><td>Sunday 21:00, your time</td><td>Trend, real burn, one proposed change, AI summary, push.</td></tr>
+            <tr><td>Weekly brain</td><td>Sunday 21:00, your time</td><td>Trend, real burn, one proposed change, plain-words summary, push.</td></tr>
             <tr><td>Reminders</td><td>When you set them</td><td>Morning weigh-in, review ready.</td></tr>
-            <tr><td>Backup</td><td>Nightly, 03:00</td><td>Encrypted copy of the database, stored outside Supabase.</td></tr>
+            <tr><td>Backup</td><td>Nightly, 03:00</td><td>Encrypted copy of the database, pushed to a private GitHub repo by GitHub Actions.</td></tr>
           </tbody>
         </table>
       </div>
@@ -581,14 +577,14 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 
 <section class="band" id="features"><div class="in">
   <h2>Every feature, A to Z</h2>
-  <p class="intro">Sixteen come from the existing plan, two are re-scoped for online, and eight are new ideas of mine, with their letters in teal. The stage numbers match the build steps further down.</p>
+  <p class="intro">Sixteen come from the existing plan, two are re-scoped for online, and eight are new ideas of mine, with their letters in teal. All 26 cost nothing to run. The stage numbers match the build steps further down.</p>
   <div class="filt" id="filt" role="group" aria-label="Filter features"></div>
   <ul class="az" id="az"></ul>
 </div></section>
 
 <section class="band" id="tools"><div class="in">
   <h2>The tools, and why each one</h2>
-  <p class="intro">Everything from the 5 December stack stays. The cloud, sync and AI rows are new.</p>
+  <p class="intro">Everything from the 5 December stack stays. The cloud and sync rows are new. Every row is free and asks for no card.</p>
   <div class="tw">
     <table class="stack">
       <thead><tr><th>Job</th><th>Tool</th><th>Why this one</th><th>Cost</th></tr></thead>
@@ -598,16 +594,17 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
         <tr><td>Styling</td><td>Tailwind CSS v4</td><td>Builds the settled phone design quickly</td><td class="n">Free</td></tr>
         <tr><td>Sheets and dialogs</td><td>Radix UI, Vaul</td><td>Accessible bottom sheet for the Log button</td><td class="n">Free</td></tr>
         <tr><td>Install, offline shell</td><td>Serwist</td><td>Home-screen install; the app opens with zero signal</td><td class="n">Free</td></tr>
+        <tr><td>PC version</td><td>The same app, wider layouts</td><td>Edge or Chrome installs it as a window on your PC; no second codebase</td><td class="n">Free</td></tr>
         <tr><td>Charts</td><td>Recharts</td><td>Trend, e1RM and volume charts</td><td class="n">Free</td></tr>
         <tr><td>Dates</td><td>date-fns</td><td>Local day keys, so rule 7 holds</td><td class="n">Free</td></tr>
         <tr><td>Screen state</td><td>Zustand</td><td>Active workout, rest timer, open sheet</td><td class="n">Free</td></tr>
         <tr class="grp"><td colspan="4" data-l="">Cloud (new)</td></tr>
         <tr><td>Database</td><td>Supabase Postgres</td><td>The source of truth; SQL makes trend queries easy</td><td class="n">Free tier</td></tr>
         <tr><td>Sign-in</td><td>Supabase Auth</td><td>Google or email link, with sign-ups switched off</td><td class="n">Free tier</td></tr>
-        <tr><td>Photos</td><td>Supabase Storage, private bucket</td><td>Progress photos. Meal photos are deleted once they're read.</td><td class="n">Free tier</td></tr>
+        <tr><td>Photos</td><td>Supabase Storage, private bucket</td><td>Progress photos only, shrunk on the phone before upload</td><td class="n">Free tier</td></tr>
         <tr><td>Jobs</td><td>Supabase Cron, Edge Functions</td><td>Weekly brain, reminders, clean-up</td><td class="n">Free tier</td></tr>
         <tr><td>Hosting</td><td>Vercel Hobby</td><td>A preview link for every change</td><td class="n">Free, personal use</td></tr>
-        <tr><td>Off-site backup</td><td>GitHub Actions, Cloudflare R2</td><td>Encrypted nightly dump kept outside Supabase</td><td class="n">Free tier</td></tr>
+        <tr><td>Off-site backup</td><td>GitHub Actions, a private GitHub repo</td><td>Encrypted nightly dump kept outside Supabase. Cloudflare R2 was the first idea, but it asks for a card.</td><td class="n">Free</td></tr>
         <tr class="grp"><td colspan="4" data-l="">Offline and sync</td></tr>
         <tr><td>Phone copy</td><td>Dexie 4 (IndexedDB)</td><td>Instant reads and the outbox queue</td><td class="n">Free</td></tr>
         <tr><td>Sync</td><td>GRIT's own sync module</td><td>Pull changes since last time, push the outbox. A paid sync engine is overkill for one person on two devices.</td><td class="n">Free</td></tr>
@@ -617,8 +614,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
         <tr><td>Fuzzy search</td><td>Postgres pg_trgm</td><td>"chiken curry" still finds chicken curry</td><td class="n">Free</td></tr>
         <tr><td>Barcode camera</td><td>BarcodeDetector, zxing-wasm on iPhone</td><td>Safari has no built-in barcode reader</td><td class="n">Free</td></tr>
         <tr><td>Exercises</td><td>free-exercise-db</td><td>800+ exercises with pictures, public domain</td><td class="n">Free</td></tr>
-        <tr class="grp"><td colspan="4" data-l="">AI (optional)</td></tr>
-        <tr><td>Meals and summaries</td><td>Claude API, Claude Opus 5.5 by default</td><td>Reads plate photos; structured outputs return exact JSON for the engine</td><td class="n">Pay per use</td></tr>
+        <tr class="grp"><td colspan="4" data-l="">Words and voice, no AI</td></tr>
+        <tr><td>Meal words</td><td>GRIT's own word matcher</td><td>Splits "1 roti, chicken curry" into foods and amounts, then fuzzy-matches each one</td><td class="n">Free</td></tr>
+        <tr><td>Weekly summary</td><td>Sentence templates</td><td>Plain words filled in from the week's numbers</td><td class="n">Free</td></tr>
         <tr><td>Voice</td><td>The phone's speech recognition, or the keyboard's mic</td><td>No extra service to run</td><td class="n">Free</td></tr>
         <tr class="grp"><td colspan="4" data-l="">Quality</td></tr>
         <tr><td>Engine tests</td><td>Vitest</td><td>Every formula checked against textbook values</td><td class="n">Free</td></tr>
@@ -632,70 +630,75 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 
   <div class="th"><h3>Where the code will live</h3><button class="copy" id="copytree">Copy</button></div>
   <pre id="tree">grit/
-├─ src/app/              screens, plus server routes /api/food and /api/ai
+├─ src/app/              screens in phone and PC layouts, plus the server route /api/food
 ├─ src/lib/engine/       every formula: pure, tested, the only place maths lives
 ├─ src/lib/sync/         outbox, pull since cursor, the later-edit-wins rule
 ├─ src/lib/db/           Dexie tables, the phone copy
-├─ src/lib/ai/           prompts, JSON schemas, monthly spending cap
+├─ src/lib/words/        splits meal words into foods and amounts
 ├─ supabase/migrations/  SQL schema and row-level security
 ├─ scripts/food-import/  USDA files into Postgres
 └─ tests/e2e/            Playwright offline scenarios</pre>
-  <p class="small" style="margin-top:10px">Every table gains four columns: <code>id</code> (a UUID made on the phone, so rows created offline never clash), <code>user_id</code>, <code>updated_at</code> and <code>deleted_at</code> (a soft delete, so other devices hear about it). New tables: <code>food_catalog</code> (shared, read-only), <code>ai_calls</code> (what each call cost) and <code>push_subscriptions</code>.</p>
+  <p class="small" style="margin-top:10px">Every table gains four columns: <code>id</code> (a UUID made on the phone, so rows created offline never clash), <code>user_id</code>, <code>updated_at</code> and <code>deleted_at</code> (a soft delete, so other devices hear about it). New tables: <code>food_catalog</code> (shared, read-only) and <code>push_subscriptions</code>.</p>
 </div></section>
 
 <section class="band" id="steps"><div class="in">
   <h2>Build steps, in order</h2>
-  <p class="intro">Stages 0 to 4 give you an app for daily use. Stage 6 needs about 21 days of your own logs, so it can't switch on before then. A session means one working session with Claude Code, as in the original plan.</p>
+  <p class="intro">Stages 0 to 4 give you an app for daily use. Stage 6 needs about 21 days of your own logs, so it can't switch on before then. Each stage builds its screens for the phone first, then the wider PC layout. A session means one working session with Claude Code, as in the original plan.</p>
   <div class="stg2">
     <div>
       <h3>Stages 0–4: an app you use every day</h3>
       <ol class="stages">
-        <li class="stg"><span class="n">0</span><h4>Foundations</h4><p>Next.js app, Supabase project, sign-in for you only, database v1 with row-level security, phone copy and outbox, installable shell, checks, nightly backup, first deploy.</p><p class="dn"><b>Done when</b> GRIT installs on your phone, you sign in, and a row made in airplane mode reaches the cloud after you reconnect.</p><p class="sz">About 2 sessions</p></li>
+        <li class="stg"><span class="n">0</span><h4>Foundations</h4><p>Next.js app, Supabase project, sign-in for you only, database v1 with row-level security, phone copy and outbox, installable on phone and PC, checks, nightly backup, first deploy.</p><p class="dn"><b>Done when</b> GRIT installs on your phone, you sign in, and a row made in airplane mode reaches the cloud after you reconnect.</p><p class="sz">About 2 sessions</p></li>
         <li class="stg"><span class="n">1</span><h4>Engine and onboarding</h4><p>Every formula in <code>engine/</code> with its tests. Onboarding asks body stats, goal, equipment and training days, then sets first targets with reasons.</p><p class="dn"><b>Done when</b> all formula tests pass and your first target row explains itself.</p><p class="sz">About 2 sessions</p></li>
-        <li class="stg"><span class="n">2</span><h4>Workout logger</h4><p>Exercise library, routine builder, the active workout screen, rest timer, plates per side, next-session targets.</p><p class="dn"><b>Done when</b> you train a real session in airplane mode and see it on your laptop afterwards.</p><p class="sz">About 3 sessions</p></li>
-        <li class="stg"><span class="n">3</span><h4>Body log and progress</h4><p>Weight, waist and daily check-in; trend line; progress charts.</p><p class="dn"><b>Done when</b> a week of weigh-ins draws the same trend on phone and laptop.</p><p class="sz">About 2 sessions</p></li>
+        <li class="stg"><span class="n">2</span><h4>Workout logger</h4><p>Exercise library, routine builder, the active workout screen, rest timer, plates per side, next-session targets.</p><p class="dn"><b>Done when</b> you train a real session in airplane mode and see it on your PC afterwards.</p><p class="sz">About 3 sessions</p></li>
+        <li class="stg"><span class="n">3</span><h4>Body log and progress</h4><p>Weight, waist and daily check-in; trend line; progress charts.</p><p class="dn"><b>Done when</b> a week of weigh-ins draws the same trend on phone and PC.</p><p class="sz">About 2 sessions</p></li>
         <li class="stg"><span class="n">4</span><h4>Food</h4><p>Food index import, search, recents, my dishes, quick add, barcode scanning.</p><p class="dn"><b>Done when</b> logging a normal day takes under 60 seconds.</p><p class="sz">About 3 sessions</p></li>
       </ol>
     </div>
     <div>
       <h3>Stages 5–9: the smart layer</h3>
       <ol class="stages">
-        <li class="stg"><span class="n">5</span><h4>AI logging</h4><p>Text and voice first, then photos. A confirm screen, and a monthly spending cap.</p><p class="dn"><b>Done when</b> "1 roti, chicken curry, some salad" becomes three correct entries in under 10 seconds.</p><p class="sz">About 2 sessions</p></li>
+        <li class="stg"><span class="n">5</span><h4>Word logging</h4><p>Type or say a meal in plain words. GRIT splits it, matches each food and shows a confirm screen. Voice uses the phone's own speech typing. No AI.</p><p class="dn"><b>Done when</b> "1 roti, chicken curry, some salad" becomes three correct entries in under 10 seconds.</p><p class="sz">About 2 sessions</p></li>
         <li class="stg wait"><span class="n">6</span><h4>Adaptive burn</h4><p>Real burn from your data, blended with the formula, shown with its range and its "why".</p><p class="dn"><b>Done when</b> it switches itself on after 21 logged days.</p><p class="sz">About 1 session, then it waits for your data</p></li>
-        <li class="stg"><span class="n">7</span><h4>Weekly coach</h4><p>The rules engine, the AI summary and reminders.</p><p class="dn"><b>Done when</b> a review arrives on Sunday at 21:00 with one change you can apply.</p><p class="sz">About 2 sessions</p></li>
+        <li class="stg"><span class="n">7</span><h4>Weekly coach</h4><p>The rules engine, its plain-words summary and reminders.</p><p class="dn"><b>Done when</b> a review arrives on Sunday at 21:00 with one change you can apply.</p><p class="sz">About 2 sessions</p></li>
         <li class="stg"><span class="n">8</span><h4>Data you own</h4><p>Export, import, delete everything, and a backup restore drill.</p><p class="dn"><b>Done when</b> an export restores into a fresh account.</p><p class="sz">About 1 session</p></li>
-        <li class="stg"><span class="n">9</span><h4>Extras</h4><p>Strava, Withings, year in review, share cards, a native wrapper if you want Health data.</p><p class="dn"><b>Done when</b> you say so. Each one is optional.</p><p class="sz">As you want them</p></li>
+        <li class="stg"><span class="n">9</span><h4>Extras</h4><p>Strava, Withings, year in review, share cards. Each must stay free, so a paid iPhone wrapper is out.</p><p class="dn"><b>Done when</b> you say so. Each one is optional.</p><p class="sz">As you want them</p></li>
       </ol>
     </div>
   </div>
 </div></section>
 
 <section class="band" id="cost"><div class="in">
-  <h2>What it costs a month</h2>
-  <p class="intro">Hosting and data stay free. AI is the only bill, and you choose how big it is.</p>
+  <h2>It costs $0 a month, with no card on file</h2>
+  <p class="intro">Every service runs on a free plan that asks for no card, and one person's logs stay far inside the limits. The paid extras in the 9 December version are gone or swapped for free ones.</p>
   <div class="cost">
     <div class="label">
-      <h3>Fixed costs</h3>
-      <p class="lsub">For one person, on free tiers.</p>
+      <h3>Monthly bill</h3>
+      <p class="lsub">For one person, on free plans.</p>
       <div class="r"><span>Hosting, Vercel Hobby</span><b>$0</b></div>
       <div class="r"><span>Database, sign-in, photos and jobs, Supabase Free</span><b>$0</b></div>
       <div class="r"><span>Food and exercise data</span><b>$0</b></div>
-      <div class="r"><span>Off-site backup, Cloudflare R2</span><b>$0</b></div>
-      <div class="r thick"><span>Domain name, optional, about $12 a year</span><b>$1</b></div>
-      <div class="r big"><span>Total before AI</span><b>$0&ndash;1</b></div>
-      <p class="lfoot">If you ever outgrow Supabase Free, its Pro plan is $25 a month. One person's logs should take years to get near the free limits, because meal photos are deleted once they're read.</p>
+      <div class="r"><span>Checks and nightly backup, GitHub</span><b>$0</b></div>
+      <div class="r"><span>Word matching and weekly summary, built in</span><b>$0</b></div>
+      <div class="r thick"><span>Web address, the free vercel.app one</span><b>$0</b></div>
+      <div class="r big ok"><span>Total</span><b>$0</b></div>
+      <p class="lfoot">If GRIT ever outgrew Supabase Free, its Pro plan is $25 a month. That would break the $0 rule, so old progress photos get trimmed first. On the estimates beside this, that is many years away.</p>
     </div>
     <div>
-      <h3>AI at your usage</h3>
-      <div class="sl"><label for="c-ph">Meal photos a day <output id="v-ph">3</output></label><input type="range" id="c-ph" min="0" max="6" step="1" value="3"></div>
-      <div class="sl"><label for="c-tx">Typed or spoken meals a day <output id="v-tx">4</output></label><input type="range" id="c-tx" min="0" max="8" step="1" value="4"></div>
-      <div class="sl"><label for="c-qa">Coach questions a month <output id="v-qa">20</output></label><input type="range" id="c-qa" min="0" max="60" step="5" value="20"></div>
-      <div class="res">
-        <div><span class="rl">Claude Opus 5.5, the default</span><b id="o-opus">$4.61</b><span class="rs">a month</span></div>
-        <div><span class="rl">Claude Haiku 5.5, the cheaper option</span><b id="o-haiku">$0.12</b><span class="rs">a month</span></div>
+      <h3>Free limits against GRIT's first year</h3>
+      <div class="lims">
+        <div><div class="lt"><span>Database, Supabase</span><b>about 60 MB of 500 MB</b></div><div class="lb"><i style="width:12%"></i></div><p>The food index is most of it. Your own logs add about 5 MB a year.</p></div>
+        <div><div class="lt"><span>Photo storage, Supabase</span><b>about 20 MB of 1 GB</b></div><div class="lb"><i style="width:2%"></i></div><p>One progress photo a week, shrunk to about 400 KB.</p></div>
+        <div><div class="lt"><span>Data out, Supabase</span><b>under 0.5 GB of 5 GB a month</b></div><div class="lb"><i style="width:10%"></i></div><p>Sync sends only what changed since last time.</p></div>
+        <div><div class="lt"><span>Data out, Vercel</span><b>about 1 GB of 100 GB a month</b></div><div class="lb"><i style="width:1%"></i></div><p>The app downloads once, then opens from the device.</p></div>
+        <div><div class="lt"><span>Check minutes, GitHub Actions</span><b>about 400 of 2,000 a month</b></div><div class="lb"><i style="width:20%"></i></div><p>Checks on each change plus a two-minute nightly backup. Only private repos count against this.</p></div>
       </div>
-      <p class="brk" id="brk">With Opus 5.5: photos $1.87, typed meals $1.68, weekly summaries $0.09, questions $0.96.</p>
-      <p class="small">Assumes about 2,200 input and 600 output tokens per meal photo, 1,500 and 400 per typed meal, 3,000 and 500 per weekly summary, and 8,000 and 800 per question, thinking included. Prices per million tokens: Opus 5.5 $4 in and $20 out; Haiku 5.5 $0.10 in and $0.50 out. Stage 5 measures the real numbers, and a monthly cap you set (default $5) switches AI off until the month ends.</p>
+      <h3 class="h3s">Left out because they cost money</h3>
+      <ul class="ll">
+        <li><b>AI meal photos and a chat coach.</b> Billed per use. The word matcher and fixed-sentence summaries do the daily jobs for free.</li>
+        <li><b>A custom domain, about $12 a year.</b> The free vercel.app address works the same.</li>
+        <li><b>Cloudflare R2 for backups.</b> Its free plan still asks for a card, so backups go to a private GitHub repo.</li>
+      </ul>
     </div>
   </div>
 </div></section>
@@ -706,14 +709,15 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
     <div>
       <h3>Limits we'll design around</h3>
       <ul class="ll">
-        <li><b>Apple Health and Health Connect.</b> A web app can't read them. Steps and sleep stay manual, or arrive through Strava and Withings, unless GRIT gets a Capacitor wrapper later. That's free on Android; iPhone needs Apple's developer account at $99 a year.</li>
+        <li><b>Apple Health and Health Connect.</b> A web app can't read them. Steps and sleep stay manual, or arrive through Strava and Withings, unless GRIT gets a Capacitor wrapper later. That's free on Android if installed directly; iPhone needs Apple's developer account at $99 a year, which the $0 rule rules out.</li>
         <li><b>Barcodes on iPhone.</b> Safari has no built-in barcode reader, so GRIT ships one (zxing-wasm). It's a little slower to lock on.</li>
         <li><b>Rest timer with the screen locked.</b> Web apps can't keep timers running in the background. GRIT keeps the screen awake during a workout and, with signal, sends a push when rest ends.</li>
         <li><b>The free database naps.</b> Supabase Free pauses a project after about a week with no activity. Daily logging keeps it awake; after a long break you wake it with one click, and the phone copy works meanwhile.</li>
-        <li><b>AI portions are guesses.</b> They can be well off, so they're tagged Estimated and shown for you to fix. Saved dishes and weighed portions stay more accurate.</li>
-        <li><b>Health data in the cloud.</b> Row-level security, no analytics, a private photo bucket. The AI gets food words and plate photos only, never your name, weight or body stats. Export or delete everything at any time.</li>
+        <li><b>No AI.</b> GRIT can't read a plate photo or answer open questions. It matches the words you type or say, and explains each number with its formula instead.</li>
+        <li><b>Portion words are guesses.</b> “Some” or “a bowl” becomes a standard serving, tagged Estimated and shown for you to fix. Saved dishes and weighed portions stay more accurate.</li>
+        <li><b>Health data in the cloud.</b> Row-level security, no analytics, a private photo bucket. No AI service ever sees your logs. Export or delete everything at any time.</li>
         <li><b>Two devices offline at once.</b> For the same row, the later edit wins. Sets and meals are always new rows, so they never collide.</li>
-        <li><b>Free tiers change.</b> The limits on this page are from memory and get checked at setup.</li>
+        <li><b>Free plans change.</b> The limits on this page are from memory and get checked at setup. If one starts charging, GRIT moves to another free option, as rule 13 says.</li>
       </ul>
     </div>
     <div>
@@ -721,9 +725,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
       <ul class="ll">
         <li><b>Streaks, badges, leaderboards.</b> They turn a missed day into failure, and the plan's own risk register names quitting by week 3 as the real danger.</li>
         <li><b>A social feed.</b> Noise and a privacy cost for a one-person app.</li>
-        <li><b>Letting AI do the calorie maths.</b> Models can make numbers up; the engine is tested. That's rule 13.</li>
+        <li><b>Free AI plans.</b> Their limits change without notice, and some use what you send to train their models. Not a place for health data, so GRIT stays AI-free rather than leaning on one.</li>
         <li><b>Gross exercise calories, or an activity multiplier on top of logged workouts.</b> Rules 1 and 2 still stand.</li>
-        <li><b>Native apps first.</b> Store fees and two codebases. A wrapper later, only if Health data matters to you.</li>
+        <li><b>Native apps first.</b> Store fees and two codebases. Phone and PC both run the one web app.</li>
         <li><b>Firebase.</b> Offline is built in, but its document model makes trend queries and insert-only targets harder.</li>
         <li><b>Paid sync engines</b> such as PowerSync or ElectricSQL. Good tools, but overkill for one person on two devices.</li>
       </ul>
@@ -745,16 +749,16 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
     <div>
       <h3>What happens when you say go</h3>
       <ol class="goes">
-        <li><b>I update the plan in the repo.</b> CLAUDE.md and ARCHITECTURE.md move to online-first, with rules 12 to 14 and the new schema. STATE.md logs the decision.</li>
+        <li><b>I update the plan in the repo.</b> CLAUDE.md and ARCHITECTURE.md move to online-first and $0, with rules 12 to 14 and the new schema. STATE.md logs the decision.</li>
         <li><b>Stage 0 starts.</b> Scaffold, Supabase project, sign-in, schema with row-level security, phone copy and outbox, checks, first deploy.</li>
-        <li><b>You set up three accounts when we reach them:</b> Supabase, Vercel and, for AI, an Anthropic API key. I'll walk you through each. Keys go in <code>.env.local</code> and never into git.</li>
+        <li><b>You set up two free accounts when we reach them:</b> Supabase and Vercel. Both let you sign in with GitHub and ask for no card. Add a free USDA key, sent by email. I'll walk you through each. Keys go in <code>.env.local</code> and never into git.</li>
       </ol>
     </div>
   </div>
 </div></section>
 
 <footer class="foot"><div class="in">
-  <p>Sample data throughout is a made-up week ending Sunday 6 December 2026. Claude prices are from Anthropic's list as of November 2026. Free-tier limits are from memory and get checked at setup. Every formula and its source lives in <code>docs/EVIDENCE.md</code> in the repo.</p>
+  <p>Sample data throughout is a made-up week ending Sunday 6 December 2026. Updated 10 December 2026 for the free version. Free-plan limits and GRIT's usage are estimates from memory and get checked at setup. Every formula and its source lives in <code>docs/EVIDENCE.md</code> in the repo.</p>
 </div></footer>
 
 <script>
@@ -779,7 +783,6 @@ const P={
  coach:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 10l2 2 4-4"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
- cam:'<path d="M4 8h3.5L9 5.5h6L16.5 8H20v11H4Z"/><circle cx="12" cy="13.5" r="3.5"/>',
  scan:'<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8 8v8M11 8v8M14 8v8M17 8v8"/>'
 };
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
@@ -804,21 +807,21 @@ const fi=(t,n,s,v)=>`<div class="fi"><span class="tm">${t}</span><div class="rn"
 const ex=(n,s)=>`<div class="ex">${n}<span>${s}</span></div>`;
 const PILL=`<div class="pill">1,840 / 2,340 kcal<span>Protein 128 / 165 g</span></div>`;
 const MEALS=row('Breakfast','Paratha ×2, fried egg ×2','<b>520</b>23 g P')+row('Lunch','Dal and rice, chicken curry','<b>820</b>52 g P')+row('Snack','Protein shake, banana, tea ×2','<b>500</b>53 g P');
-const INP=`<div class="inp"><span class="tx">1 roti, chicken curry, some cucumber salad</span><span class="ics">${ic('mic')}${ic('cam')}${ic('scan')}</span></div>`;
+const INP=`<div class="inp"><span class="tx">1 roti, chicken curry, some cucumber salad</span><span class="ics">${ic('mic')}${ic('scan')}</span></div>`;
 
 /* screens */
 const today=(d,o)=>{
- if(d==='a')return sh('Today','Sun 6 Dec')+`<div class="card"><div class="ringrow"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="b" cx="60" cy="60" r="52"/><circle class="f" cx="60" cy="60" r="52"/></svg><div class="rc"><span class="rbig">1,840</span><span class="rsm">of 2,340 kcal</span></div></div><div class="macros">${mac('Protein','128 / 165 g',78)}${mac('Carbs','215 / 262 g',82)}${mac('Fat','52 / 70 g',74)}</div></div></div><div class="minis">${MINIS}</div><div class="card acc"><div class="lab">Next workout</div>${row('Push Day A','Bench, incline, fly, lateral','<b>18:00</b>5 lifts','nb')}<button class="cta" data-go="train">Start workout</button></div><div class="card"><div class="lab">Quick add</div><div class="chips"><button class="chip" data-go="food">+ Food</button><button class="chip">+ Weight</button><button class="chip">Scan</button><button class="chip">Photo</button></div><p class="hint">Week 4 review arrives tonight at 21:00.</p></div>`;
- if(d==='b')return sh('Today','Sun 6 Dec')+`<div class="card"><div class="lab">Left today</div><div class="huge">500<small> kcal</small></div><p class="sub">of 2,340, with 37 g of protein still to go.</p>${bar(78)}<div class="lg"><span>Protein 128 / 165 g</span><span>78%</span></div><div class="duo"><span>Carbs 215 / 262 g</span><span>Fat 52 / 70 g</span></div></div><div class="card acc">${row('Push Day A','18:00, 5 lifts, about 52 min','','nb')}<button class="cta" data-go="train">Start workout</button></div><div class="minis">${MINIS}</div><div class="card"><div class="lab">Logged today</div>${MEALS}</div><p class="hint c">Tap + to log food, a set, your weight or a photo. Week 4 review arrives at 21:00.</p>`;
+ if(d==='a')return sh('Today','Sun 6 Dec')+`<div class="card"><div class="ringrow"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="b" cx="60" cy="60" r="52"/><circle class="f" cx="60" cy="60" r="52"/></svg><div class="rc"><span class="rbig">1,840</span><span class="rsm">of 2,340 kcal</span></div></div><div class="macros">${mac('Protein','128 / 165 g',78)}${mac('Carbs','215 / 262 g',82)}${mac('Fat','52 / 70 g',74)}</div></div></div><div class="minis">${MINIS}</div><div class="card acc"><div class="lab">Next workout</div>${row('Push Day A','Bench, incline, fly, lateral','<b>18:00</b>5 lifts','nb')}<button class="cta" data-go="train">Start workout</button></div><div class="card"><div class="lab">Quick add</div><div class="chips"><button class="chip" data-go="food">+ Food</button><button class="chip">+ Weight</button><button class="chip">Scan</button><button class="chip">+ Water</button></div><p class="hint">Week 4 review arrives tonight at 21:00.</p></div>`;
+ if(d==='b')return sh('Today','Sun 6 Dec')+`<div class="card"><div class="lab">Left today</div><div class="huge">500<small> kcal</small></div><p class="sub">of 2,340, with 37 g of protein still to go.</p>${bar(78)}<div class="lg"><span>Protein 128 / 165 g</span><span>78%</span></div><div class="duo"><span>Carbs 215 / 262 g</span><span>Fat 52 / 70 g</span></div></div><div class="card acc">${row('Push Day A','18:00, 5 lifts, about 52 min','','nb')}<button class="cta" data-go="train">Start workout</button></div><div class="minis">${MINIS}</div><div class="card"><div class="lab">Logged today</div>${MEALS}</div><p class="hint c">Tap + to log food, a set or your weight. Week 4 review arrives at 21:00.</p>`;
  return PILL+`<div>${fi('07:10','Weight','Trend '+TNOW+' kg','80.4 kg')}${fi('08:30','Breakfast','Paratha ×2, fried egg ×2','520')}${fi('13:15','Lunch','Dal and rice, chicken curry','820')}${fi('16:30','Snack','Protein shake, banana, tea ×2','500')}</div><div class="who">GRIT</div><div class="bub gr">Push Day A at 18:00. Last time you benched 57.5 kg × 8, so today's target is 60 kg × 8.<button class="cta" data-go="train">Start workout</button></div>`;
 };
 
 const parsed=o=>{
  const R=o?[['Roti','Saved food, 1 × 40 g','<b>119</b>4 g P'],['Chicken curry','My dish, your usual serving','<b>300</b>34 g P'],['Cucumber salad','New food: looked up when you have signal','<b>&hellip;</b>waiting','wait']]
-          :[['Roti','Standard roti, 1 × 40 g','<b>119</b>4 g P'],['Chicken curry','My dish, your usual serving','<b>300</b>34 g P'],['Cucumber salad','"some" read as 120 g','<b>25</b>1 g P']];
+          :[['Roti','Standard roti, 1 × 40 g','<b>119</b>4 g P'],['Chicken curry','My dish, your usual serving','<b>300</b>34 g P'],['Cucumber salad','"some" read as one serving, 120 g','<b>25</b>1 g P']];
  const done=S.added?`<p class="hint up"><b>Added${o?' 2, with 1 waiting':' all 3'}.</b> Today is now ${o?'2,259':'2,284'} of 2,340 kcal. <button class="why" data-act="undo">Undo</button></p>`
   :`<p class="hint">Today would become ${o?'2,259':'2,284'} of 2,340 kcal, protein ${o?'166':'167'} of 165 g.</p><div class="btns"><button class="cta" data-act="add">${o?'Add 2 now':'Add all 3'}</button><button class="cta gh">Edit</button></div>`;
- return `<div class="card"><div class="sh"><div class="lab">${o?'Matched on your phone':'GRIT understood 3 foods'}</div>${tag('e')}</div>${R.map(r=>row(r[0],r[1],r[2],r[3])).join('')}<div class="tot"><span>${o?'419 kcal, 1 waiting':'444 kcal'}</span><span>${o?'38':'39'} g protein</span></div>${done}<p class="hint">${o?'No signal, so no AI. GRIT matched your words against your 214 saved foods and queued the new one.':'AI named the foods and guessed the grams. GRIT’s engine worked out the calories from your food list.'}</p></div>`;
+ return `<div class="card"><div class="sh"><div class="lab">${o?'Matched on your phone':'GRIT matched 3 foods'}</div>${tag('e')}</div>${R.map(r=>row(r[0],r[1],r[2],r[3])).join('')}<div class="tot"><span>${o?'419 kcal, 1 waiting':'444 kcal'}</span><span>${o?'38':'39'} g protein</span></div>${done}<p class="hint">${o?'No signal, so GRIT searched only your 214 saved foods and queued the new one.':'GRIT split your words and matched each food, no AI. The engine worked out the calories.'}</p></div>`;
 };
 const food=(d,o)=>{
  if(d==='a')return sh('Food','500 left')+INP+parsed(o)+`<div class="chips"><button class="chip on">Recents</button><button class="chip">My dishes</button><button class="chip">Favourites</button></div><div class="card">${MEALS}</div>`;
@@ -846,20 +849,20 @@ const vb=(n,v,lo)=>`<div class="vb${lo?' lo':''}"><span>${n}</span>${bar(v*5)}<b
 const prog=(d,o)=>sh('Progress','28 days')+`<div class="seg2"><button class="on">Weight</button><button>Strength</button><button>Volume</button></div><div class="card"><div class="sh"><div class="lab">Trend weight</div>${tag('m')}</div><div class="ch">${chart()}</div><p class="hint"><b>&minus;0.31 kg a week</b>, goal &minus;0.40. A little slow.</p></div><div class="card"><div class="lab">Hard sets per muscle this week</div><div class="vbs">${vb('Chest',14)}${vb('Back',16)}${vb('Legs',11)}${vb('Shoulders',9,1)}${vb('Arms',12)}</div><p class="hint">Range 10&ndash;20. Shoulders are under it.</p></div><div class="card"><div class="sh"><div class="lab">Your real burn</div>${tag('o')}</div>${row('2,690 kcal a day','From 25 logged days. The formula alone said 2,780.','<button class="why">Why?</button>','nb')}</div>${o?'<p class="hint c">No signal. Showing the copy saved at 18:02.</p>':''}`;
 
 const flag=(c,b,t)=>`<div class="flag${c==='g'?' g':''}"><i></i><span><b>${b}</b> ${t}</span></div>`;
-const coach=(d,o)=>sh('Week 4','30 Nov &ndash; 6 Dec')+`<div class="card acc"><div class="lab">One change this week</div><div class="big">Eat 90 kcal a day less</div><p class="hint">2,340 &rarr; <b>2,250 kcal</b>. Protein stays at 165 g.</p>${S.applied?`<p class="hint up"><b>Applied.</b> New target from Monday; the old one stays on record. <button class="why" data-act="unapply">Undo</button></p>`:`<button class="cta" data-act="apply">Apply</button><button class="why">Why this number?</button>`}</div><div class="card"><div class="sh"><div class="lab">In plain words</div><span class="pt ai">Written by AI</span></div><p class="prose">You're losing a little slower than planned: 0.31 kg a week against 0.40. Your logs say you burn about 90 kcal a day less than the formula guessed, so the fix is small, less than one roti. Shoulders got 9 hard sets; one more set of lateral raises on Thursday puts them in range.</p><p class="hint">Written from the numbers on this screen. It can't change them.</p></div><div class="card"><div class="lab">What GRIT noticed</div>${flag('w','Weight trend &minus;0.31 kg a week,','slower than your &minus;0.40 goal.')}${flag('w','Shoulders at 9 sets,','under the 10&ndash;20 range.')}${flag('w','Sleep averaged 6 h 50 m.','Under 7 hours, more of the loss comes from muscle.')}${flag('g','Bench top set up 2.5 kg','on last week.')}</div>${o?'<p class="hint c">No signal. This review downloaded at 21:00; Apply works offline and syncs later.</p>':''}`;
+const coach=(d,o)=>sh('Week 4','30 Nov &ndash; 6 Dec')+`<div class="card acc"><div class="lab">One change this week</div><div class="big">Eat 90 kcal a day less</div><p class="hint">2,340 &rarr; <b>2,250 kcal</b>. Protein stays at 165 g.</p>${S.applied?`<p class="hint up"><b>Applied.</b> New target from Monday; the old one stays on record. <button class="why" data-act="unapply">Undo</button></p>`:`<button class="cta" data-act="apply">Apply</button><button class="why">Why this number?</button>`}</div><div class="card"><div class="sh"><div class="lab">In plain words</div><span class="pt ai">Fixed sentences</span></div><p class="prose">You're losing a little slower than planned: 0.31 kg a week against 0.40. Your logs say you burn about 90 kcal a day less than the formula guessed, so eat 90 kcal a day less. Shoulders got 9 hard sets; one more set of lateral raises on Thursday puts them in range.</p><p class="hint">Filled in from the numbers on this screen. No AI.</p></div><div class="card"><div class="lab">What GRIT noticed</div>${flag('w','Weight trend &minus;0.31 kg a week,','slower than your &minus;0.40 goal.')}${flag('w','Shoulders at 9 sets,','under the 10&ndash;20 range.')}${flag('w','Sleep averaged 6 h 50 m.','Under 7 hours, more of the loss comes from muscle.')}${flag('g','Bench top set up 2.5 kg','on last week.')}</div>${o?'<p class="hint c">No signal. This review downloaded at 21:00; Apply works offline and syncs later.</p>':''}`;
 
 const SCR={today,train,food,prog,coach};
 const TIME={today:'17:05',train:'18:24',food:'20:05',prog:'21:10',coach:'21:12'};
 const TABS={a:['today','train','food','prog','coach'],b:['today','train','+','prog','coach'],c:['today','train','prog','coach']};
 const TL={today:'Today',train:'Train',food:'Food',prog:'Progress',coach:'Coach'};
-const nav=d=>`<nav class="nav" aria-label="App tabs">${d==='c'?`<button class="ask" data-go="food">${ic('mic')}<span>Log or ask anything</span>${ic('cam')}</button>`:''}<div class="tabs">${TABS[d].map(t=>t==='+'?`<button class="fab" data-go="food" aria-label="Log something">${ic('plus')}</button>`:`<button class="tab${S.scr===t?' on':''}" data-go="${t}">${ic(t)}${TL[t]}</button>`).join('')}</div></nav>`;
+const nav=d=>`<nav class="nav" aria-label="App tabs">${d==='c'?`<button class="ask" data-go="food">${ic('mic')}<span>Type or say what you ate</span>${ic('scan')}</button>`:''}<div class="tabs">${TABS[d].map(t=>t==='+'?`<button class="fab" data-go="food" aria-label="Log something">${ic('plus')}</button>`:`<button class="tab${S.scr===t?' on':''}" data-go="${t}">${ic(t)}${TL[t]}</button>`).join('')}</div></nav>`;
 
 const NOTE={
  today:{a:'Rings for calories and protein, and every number on one screen.',b:'One big number: what is left today. Details are one tap away.',c:'Your day as a feed. The bar at the bottom logs anything.',x:['The chip in the status bar says Synced, or how many logs are waiting for signal.','Calories and protein lead. Carbs and fat are what is left over, so they stay quieter.','The review time is on screen, so there is no reason to fiddle with targets in between.']},
  train:{x:['It works the same with no signal: each set saves on the phone first, then uploads.','Tap the highlighted set to log it. The rest timer restarts by itself.','New: next session’s weight comes from your sets and RIR, by a fixed rule.']},
- food:{a:'The Food tab: type, talk, snap or scan at the top, recents below.',b:'The + button opens this sheet from any screen.',c:'Type or talk as if texting a friend; GRIT replies with entries to confirm.',x:['AI names the foods and guesses grams. The engine does the maths, and nothing saves until you tap Add.','Each guess shows its reason, like “some” read as 120 g, so a wrong one is quick to fix.','Switch to No signal: GRIT matches your saved foods instead and queues the new one.']},
- prog:{x:['Dots are weigh-ins. The line is the trend every decision uses.','Real burn is tagged Modeled: it is arithmetic, not a measurement.','The same charts open on your laptop, bigger, from the same cloud data.']},
- coach:{x:['At most one change every 14 days, capped at 10%, never below your floors.','The plain-words part is written by AI from these numbers, and it cannot change them.','Apply adds a new dated target row. The old one stays on record.']}
+ food:{a:'The Food tab: type, talk or scan at the top, recents below.',b:'The + button opens this sheet from any screen.',c:'Type or talk as if texting a friend; GRIT replies with entries to confirm.',x:['No AI: GRIT splits your words and matches each food, saved foods first. The engine does the maths, and nothing saves until you tap Add.','Each guess shows its reason, like “some” read as 120 g, so a wrong one is quick to fix.','Switch to No signal: only your saved foods are searched, and the new one waits for signal.']},
+ prog:{x:['Dots are weigh-ins. The line is the trend every decision uses.','Real burn is tagged Modeled: it is arithmetic, not a measurement.','The same charts open on your PC, bigger, from the same cloud data.']},
+ coach:{x:['At most one change every 14 days, capped at 10%, never below your floors.','The plain-words part is fixed sentences filled in with these numbers. No AI, no bill.','Apply adds a new dated target row. The old one stays on record.']}
 };
 
 const app=$('#app'),scr=$('#scr'),navw=$('#navw');
@@ -903,23 +906,23 @@ setInterval(()=>{
 const AZ=[
  ['A','Adaptive burn','Learns what you really burn from your weight trend and food logs. Switches on after about 21 days.','plan','off',6],
  ['B','Barcode scan','Point the camera at a packet and Open Food Facts fills in the label. Scans with no signal wait in a queue.','plan','on',4],
- ['C','Coach','A weekly review with one change, explained in plain words by AI. Ask about your own data too, like "why has my bench stalled?"','new','on',7],
+ ['C','Coach','A weekly review with one change, explained in plain words. Tap any line to see the numbers and rule behind it.','new','on',7],
  ['D','Data you own','Nightly backup, one-tap JSON or CSV export, import, and delete everything.','re','off',8],
  ['E','Exercise library','800+ exercises with pictures from free-exercise-db, plus your own. Cached for the gym.','plan','off',2],
- ['F','Food photo','Snap the plate. AI lists what it sees with guessed grams; you fix and confirm.','new','on',5],
+ ['F','Full-size PC view','The same app on your PC, with room for routines, charts and fast typing. Edge or Chrome installs it like a program.','new','off','all'],
  ['G','Goals and targets','Cut, maintain or gain at a set rate. Each target is a dated row with its reason.','plan','off',1],
  ['H','Health floors','Calorie, protein and fat floors GRIT won’t cross. Very low intake gets a referral note, not praise.','plan','off',1],
- ['I','Integrations','Strava for cardio, Withings for scale weight. Apple Health and Health Connect need a native wrapper.','new','on',9],
+ ['I','Integrations','Strava for cardio, Withings for scale weight. Health Connect needs an Android wrapper; Apple Health would cost $99 a year, so it's out.','new','on',9],
  ['J','Journal check-in','Sleep, energy, soreness and a note, one row a day. Feeds the coach and deload hints.','plan','off',3],
  ['K','Kitchen: my dishes','Build “mum’s dal” once from its ingredients; it’s a two-tap entry forever.','plan','off',4],
  ['L','Lift logger','Last session prefilled, rest timer starts itself, plates per side, RIR on every set.','plan','off',2],
  ['M','Macros','Protein first, then the fat floor; carbs fill the rest.','plan','off',1],
- ['N','Natural-language logging','Type or say “1 roti, chicken curry, some salad” and get entries. With no signal it matches your saved foods.','new','off',5],
+ ['N','Natural-language logging','Type or say “1 roti, chicken curry, some salad” and get entries. GRIT matches the words itself, no AI; with no signal it uses your saved foods.','new','off',5],
  ['O','Offline copy','Everything you’ve saved stays on the phone. Logs made at zero signal upload by themselves.','re','off',0],
  ['P','Progress','Trend weight, estimated 1RM per lift, sets per muscle, private progress photos.','plan','off',3],
  ['Q','Quick add','Bare calories and protein in two taps.','plan','off',4],
  ['R','Reminders','Morning weigh-in, review ready, backup check. Opt-in push, never guilt.','new','on',7],
- ['S','Sync and sign-in','One account with sign-ups off. Phone and laptop show the same data within seconds.','new','on',0],
+ ['S','Sync and sign-in','One account with sign-ups off. Phone and PC show the same data within seconds.','new','on',0],
  ['T','Trend weight','A smoothed line that ignores salt-and-water swings. Decisions use it, never one weigh-in.','plan','off',3],
  ['U','Units and dates','Kilograms or pounds, centimetres or inches. Local dates, so an 11 pm meal never lands on tomorrow.','plan','off',1],
  ['V','Volume per muscle','Hard sets per muscle per week against the 10–20 range.','plan','off',3],
@@ -938,37 +941,19 @@ function renderAZ(){
 }
 $('#filt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;azf=b.dataset.f;renderAZ();});
 
-/* cost */
-const PR={opus:[4,20],haiku:[0.1,0.5]};
-const TOK={ph:[2200,600],tx:[1500,400],wk:[3000,500],qa:[8000,800]};
-const one=(m,k)=>(TOK[k][0]*PR[m][0]+TOK[k][1]*PR[m][1])/1e6;
-function parts(m){const ph=+$('#c-ph').value,tx=+$('#c-tx').value,qa=+$('#c-qa').value;return [ph*30*one(m,'ph'),tx*30*one(m,'tx'),4.3*one(m,'wk'),qa*one(m,'qa')];}
-const usd=v=>'$'+v.toFixed(2);
-function renderCost(){
- $('#v-ph').textContent=$('#c-ph').value;
- $('#v-tx').textContent=$('#c-tx').value;
- $('#v-qa').textContent=$('#c-qa').value;
- const po=parts('opus'),ph=parts('haiku'),sum=a=>a.reduce((x,y)=>x+y,0);
- $('#o-opus').textContent=usd(sum(po));
- $('#o-haiku').textContent=usd(sum(ph));
- $('#brk').textContent=`With Opus 5.5: photos ${usd(po[0])}, typed meals ${usd(po[1])}, weekly summaries ${usd(po[2])}, questions ${usd(po[3])}.`;
-}
-['#c-ph','#c-tx','#c-qa'].forEach(id=>$(id).addEventListener('input',renderCost));
-
 /* decisions */
 const QS=[
  {id:'look',t:'Which look?',o:['A, Logbook','B, One button','C, Ask GRIT'],d:['B, One button'],tip:{'B, One button':'my pick'}},
  {id:'cloud',t:'Where should the cloud part live?',o:['Supabase','Firebase','Not sure yet'],d:['Supabase'],tip:{'Supabase':'my pick'}},
- {id:'ai',t:'AI in the first version?',o:['Yes, Claude Opus 5.5','Yes, Claude Haiku 5.5','Not yet'],d:['Yes, Claude Opus 5.5'],tip:{'Yes, Claude Opus 5.5':'default','Yes, Claude Haiku 5.5':'cheaper'}},
  {id:'auth',t:'How do you want to sign in?',o:['Google','Email link','Both'],d:['Google'],tip:{'Google':'my pick'}},
  {id:'gear',t:'What does your gym have?',o:['Full rack','Machines','Dumbbells','Cables'],d:[],multi:true},
  {id:'days',t:'Days a week you can train?',o:['2','3','4','5','6'],d:[]}
 ];
-const PL={look:'Look',cloud:'Cloud',ai:'AI',auth:'Sign-in',gear:'Gym has',days:'Training days'};
+const PL={look:'Look',cloud:'Cloud',auth:'Sign-in',gear:'Gym has',days:'Training days'};
 const sp=saved.picks&&typeof saved.picks==='object'?saved.picks:{};
 QS.forEach(q=>{const v=sp[q.id];S.picks[q.id]=Array.isArray(v)?v.filter(x=>q.o.includes(x)):q.d.slice();});
 function renderPicks(){
- $('#picktext').textContent=['GRIT picks'].concat(QS.map(q=>{const v=S.picks[q.id];return PL[q.id]+': '+(v.length?(q.id==='days'?v[0]+' a week':v.join(', ')):'not answered yet');})).join('\n');
+ $('#picktext').textContent=['GRIT picks','Already decided: $0 with no card, no AI, PC runs the same app'].concat(QS.map(q=>{const v=S.picks[q.id];return PL[q.id]+': '+(v.length?(q.id==='days'?v[0]+' a week':v.join(', ')):'not answered yet');})).join('\n');
  save();
 }
 function renderQs(){
@@ -994,7 +979,6 @@ $('#copytree').addEventListener('click',e=>{const b=e.currentTarget;copyFrom($('
 
 render();
 renderAZ();
-renderCost();
 renderQs();
 }
 </script>

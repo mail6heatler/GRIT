@@ -48,8 +48,9 @@ Section map: 1 REE · 2 TDEE · 3 exercise cost · 4 energy balance · 5 adaptiv
 
 - Update `docs/STATE.md` at the end of any session that changed something. That file is how the next session resumes.
 - **Git across devices.** The user works from more than one machine, so this repo is the only memory that travels.
-  - Session start: `git fetch`. If `origin/main` has commits you lack, **ask the user before pulling**.
-  - Task end: commit without asking, with a real message (git history is free memory, so use it instead of writing status into new files). Then **ask the user before pushing**.
+  - **Do not ask permission for routine work** (user's standing instruction, 2026-12-10): pull, commit, push and republish site pages without asking.
+  - Session start: `git fetch`, then fast-forward `main` if `origin/main` is ahead. Stop and ask only if it cannot fast-forward.
+  - Task end: commit with a real message (git history is free memory, so use it instead of writing status into new files), then push.
   - Commit as `mail6heatler <muzankibu977@gmail.com>`. If `git config user.name` is empty on this device, set both repo-locally before the first commit.
   - Never force-push. Never commit `.env*` or a `*.grit-export.json` data export.
 - Do not create new top-level docs. Extend the three that exist.
