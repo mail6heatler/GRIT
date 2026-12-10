@@ -22,12 +22,14 @@ Repo: https://github.com/mail6heatler/GRIT — `main`, pushed.
 | `site/index.html` | Published plain-English overview page (documentation, not app code) |
 | `site/promo.html` | Published animated promo reel, 10 timed scenes (documentation, not app code) |
 | `site/ui.html` | Published phone-screen mockup: 5 interactive app screens, dark and light (documentation, not app code) |
+| `site/demo.html` | Published 96-second walkthrough "video": one Sunday tapped through on the phone (look B, free plan), then the same app on a PC; 10 chapters, scrubber, `#chapter` links (documentation, not app code) |
 | `site/atoz.html` | Published "GRIT A to Z" online-first proposal, free version: 3 UI directions, pipelines, A–Z features, tools, stages, $0 bill + free-limit meters, decision form (documentation, not app code) |
 
 Published overview: https://claude.ai/artifact/B8g9ZBb816FWwrGKcHFGjE
 Published promo reel: https://claude.ai/artifact/CfqV2yxRomx8FmrKBjn3Ns
 Published phone screens: https://claude.ai/artifact/5eS3h9cEZMZZpPsRJUJRny
 Published A-to-Z plan: https://claude.ai/artifact/AycbaRGSwX486X5GLBSWqB
+Published walkthrough: https://claude.ai/artifact/G5StV2KUYGN4LTyLctDB7Q
 
 The phone mockup is the reference for Stage 2 UI work: screen layouts, the tab bar,
 the provenance tags and the dark/light app palettes are all settled there.
@@ -69,7 +71,8 @@ Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
   for anything", which replaced an earlier ask-first rule. Identity and the routine live in CLAUDE.md.
 - `2026-12-10` Plan page updated for the free version: no AI, rule 13 is now "$0 and no card",
   backup to a private GitHub repo, PC view as feature F, Stage 5 is word logging (no AI).
-  Next requested: a realistic phone video of the app in use.
+- `2026-12-10` Walkthrough video published (`site/demo.html`). It is an animated page, not an MP4:
+  this PC has no Node, so recording a video file would need Node + Playwright installed first.
 - `2026-12-09` User asked to go online-first: cloud is the source of truth, the phone keeps
   an offline copy. Proposal published (`site/atoz.html`). **Not yet approved** — CLAUDE.md
   still says offline-only until the user says go.
