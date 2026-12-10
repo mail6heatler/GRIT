@@ -1,8 +1,8 @@
 # GRIT — Architecture
 
-**Decisions locked 2026-12-05.** Single user, offline-first PWA, no backend of
-record, free to run forever. Science and formulas live in `docs/EVIDENCE.md`;
-this file is how they get implemented.
+**Re-locked 2026-12-10 for the simple plan** (`artifacts/plan.html`). One user, Android
+first, $0 a month with no card. Works offline; a cloud copy keeps phone and PC in step.
+Science and formulas live in `docs/EVIDENCE.md`; this file is how they get implemented.
 
 ---
 
@@ -10,199 +10,192 @@ this file is how they get implemented.
 
 | Layer | Choice | Why |
 |---|---|---|
-| Framework | Next.js 15, App Router, TypeScript strict | Known stack; route handlers give us an API-key proxy without a server to run |
-| Styling | Tailwind CSS v4 + CSS variables | Dark-first theme, no component library bloat |
-| Local DB | **Dexie 4** (IndexedDB) | Source of truth. Versioned schema, live queries, mature export/import addon |
-| Reactivity | `dexie-react-hooks` → `useLiveQuery` | DB reads are the state. No TanStack Query needed — nothing is remote |
-| UI state | Zustand | Only for ephemeral state: active workout, rest timer, modals |
-| PWA / SW | **Serwist** | The maintained Workbox wrapper for Next; `next-pwa` is unmaintained |
-| Charts | Recharts | Fast to build. Swap for uPlot only if bundle size bites |
-| Dates | date-fns | See §4.3 — timezone discipline is non-negotiable |
-| Tests | Vitest | The engine (§3) must be unit-tested against textbook values |
-| Hosting | Vercel or Cloudflare Pages, free tier | Static shell + two tiny route handlers |
+| Framework | Next.js 15, App Router, TypeScript strict | Route handlers give sign-in and sync without a server to run |
+| Styling | Tailwind CSS v4 + CSS variables, `light-dark()` | Teal + turmeric, light and dark, no component library |
+| Phone copy | **Dexie 4** (IndexedDB) + `useLiveQuery` | Every screen reads it, so the app is instant and works at zero signal |
+| Cloud copy | **Neon Postgres**, free plan, created from Vercel → Storage | 1 GB free. Vercel has had no database of its own since Dec 2024. Sleeps after 5 idle minutes, wakes on the next request |
+| Sign-in | GitHub OAuth, written in `src/server/` | One user; an HMAC-signed cookie, no auth library, no passwords |
+| UI state | Zustand | Only ephemeral state: tab, sheet, overlay, online, sync status |
+| PWA / SW | **Serwist** | Offline shell + the update bar (§6) |
+| Charts | Recharts | From Step 4 |
+| Dates | date-fns | §4.3 |
+| Tests | Vitest + GitHub Actions CI | Engine tested against textbook values; CI runs typecheck, lint, test, build |
+| Hosting | Vercel Hobby | Test links per push, production from the `release` branch |
+| Android | Capacitor shell (Step 6) | Loads the live web app; Health Connect steps; APK from GitHub Actions, no Play Store |
 
-**Non-goals:** no auth, no accounts, no multi-user, no server database, no
-analytics, no telemetry. Every one of those is a cost or a liability here.
+**Non-goals:** no multi-user, no analytics, no telemetry, no paid API, no AI.
 
 ---
 
-## 2. The offline ↔ full-database resolution
-
-Food search needs the network. The gym does not have it. So the food module is
-**three tiers**, and the fast tier is the default screen:
+## 2. Code layout
 
 ```
-Tier 0 — INSTANT, OFFLINE          ← the screen that opens by default
-  Recents (last 30 used, by useCount × recency)
-  Favourites (pinned)
-  My Dishes (recipes you defined once)
-  Quick-add (bare kcal + protein, no food record)
-
-Tier 1 — OFFLINE
-  Local food cache: every food you have EVER logged, kept forever.
-
-Tier 2 — NEEDS NETWORK
-  USDA FoodData Central search
-  Open Food Facts barcode lookup
-  → on first use, the food is written permanently into Tier 1.
+src/lib/engine/     pure formulas, the only place math lives (rule 10). index.ts re-exports.
+src/lib/            client: db.ts (Dexie), repo.ts (every read/write), sync.ts, store.ts,
+                    mode.ts (sandbox / version), dates.ts, sample.ts (preview data), changelog.ts
+src/server/         server-only: session.ts (cookie, allowed login), db.ts (Neon, schema)
+src/app/api/        auth/login · auth/callback · auth/me · sync · version
+src/app/preview/    the phone-frame preview page
+src/app/sw.ts       service worker source (built to public/sw.js, gitignored)
+src/components/     screens: Setup, Today, WeightTab, Settings, Sheets, TabBar, UpdateBar
 ```
 
-The consequence that makes this work: **your diet is finite.** After ~2 weeks of
-logging, 90%+ of what you eat is in Tier 1 and the app is fully offline for
-normal use. Tier 2 is for discovering genuinely new items, which happens on your
-phone at home with signal, not mid-set.
+---
 
-**Offline barcode queue.** If you scan with no signal, GRIT writes the entry with
-`{barcode, grams, status: 'pending'}` and resolves the macros on next connection.
-You never lose a log to a dead zone.
+## 3. Phone copy ↔ cloud copy
 
-**API keys.** Open Food Facts needs none. USDA FoodData Central needs a free key
-— it goes in a Next.js route handler (`/api/usda/search`), never the client
-bundle, with a short-TTL response cache to stay under the rate limit.
+**Writes:** `repo.ts → writeRows()` stamps `updatedAt`, writes Dexie, and appends
+`{tbl, key}` to `outbox` in one transaction, then asks for a sync (debounced 1.5 s).
+Deletes are soft (`deleted: true`), so they sync like any other change.
 
-**South Asian / home-cooked food gap** (EVIDENCE.md §12): the Recipe Builder is a
-**week-one feature, not a backlog item.** Define "mum's dal, 1 bowl" once from
-its ingredients; it becomes a two-tap Tier 0 entry forever. For a non-Western
-diet this is the difference between the app working and the app being abandoned.
+**Sync round** (`sync.ts`, POST `/api/sync`): send up to 300 outbox rows + a cursor;
+the server upserts into one table and returns everything newer than the cursor.
+
+```sql
+records(owner, tbl, key, data jsonb, updated_at bigint, deleted bool, seq bigint)
+  PRIMARY KEY (owner, tbl, key); index (owner, seq); seq from a sequence
+```
+
+- Upsert keeps the row with the larger `updated_at` (last write wins). One user on two
+  devices makes conflicts rare; the loser is a whole row, never a merged half.
+- Pull uses `seq > cursor`, so a device that was offline for a week catches up in pages.
+- Triggers: on save, on app open, on visibility, every 5 min, on coming back online.
+  Skipped when offline, signed out, or in sandbox mode. 401 → "signed out", 503 → "cloud not set up".
+- Server limits: known tables only, ≤ 500 changes a call, ≤ 200 KB a row.
+
+**Synced tables:** `profile`, `bodyLog`, `dailyLog`, `targets`. Later steps add their
+own tables to `SYNCED_TABLES` + `KEY_FIELD`; the server route needs only its table list.
+
+**Photo:** shrunk to a 256 px JPEG in the browser and stored in `profile.photo` (about
+20 KB). No blob storage.
 
 ---
 
-## 3. The engine — pure functions, zero I/O
-
-`src/lib/engine/` is the heart of GRIT. Every file here is pure: data in, numbers
-out, no DB, no React, no fetch. Fully unit-testable, and the only place a formula
-may live.
-
-| Module | Contents | EVIDENCE.md ref |
-|---|---|---|
-| `energy.ts` | Mifflin–St Jeor, Cunningham, TEF, component TDEE | §1, §2 |
-| `exercise.ts` | Net MET kcal `(MET−1)·3.5·kg/200`; Keytel, cardio-locked | §3 |
-| `trend.ts` | EWMA trend weight (α=0.10), slope regression | §5.1 |
-| `adaptive.ts` | Observed TDEE, prior blend, under-report guard | §5.2–5.4 |
-| `macros.ts` | Protein-first calc order with hard floors | §6.5 |
-| `strength.ts` | Epley/Brzycki + RIR adjust, volume load, weekly sets/muscle | §7.2, §7.5 |
-| `anthro.ts` | BMI, waist-to-height, Navy body fat with ±4% band | §9 |
-| `rules.ts` | Suggestion engine — deterministic, each rule cites a §  | §13.8 |
-
-### 3.1 Three rules this layer enforces structurally
-
-1. **Net, never gross** exercise calories. `exercise.ts` exposes no gross function.
-2. **Keytel is type-guarded to cardio modalities.** It cannot be called on a
-   resistance session — it over-reports lifting badly (EVIDENCE.md §3.2).
-3. **Every output is a tagged value**, not a bare number:
-   ```ts
-   type Provenance = 'measured' | 'estimated' | 'modeled';
-   type Figure = { value: number; unit: string; provenance: Provenance; band?: [number, number]; cite?: string };
-   ```
-   The UI renders the tier from the type. You cannot accidentally display a
-   modeled TDEE as if it were a scale reading — the type system won't let you.
-
----
-
-## 4. Data model (Dexie schema v1)
+## 4. Data model (Dexie schema v1, grows per step)
 
 ```ts
-profile          // singleton: sex, birthDate, heightCm, goal, goalRatePctPerWk, units
-bodyLog          // date(PK), weightKg, waistCm?, neckCm?, hipCm?, bodyFatPct?, photoIds[]
-dailyLog         // date(PK), steps?, sleepHours?, restingHr?, readiness?, waterMl, note
-
-exercises        // id, name, primaryMuscle, secondaryMuscles[], equipment, met, isCustom
-routines         // id, name, days[]{ label, items[]{ exerciseId, targetSets, repRange, targetRir } }
-workoutSessions  // id, startedAt, endedAt?, routineId?, dayLabel?, sessionRpe?, note
-setLogs          // id, sessionId, exerciseId, order, weightKg, reps, rir?, isWarmup, restSec?
-
-foods            // id, source:'usda'|'off'|'custom'|'recipe', externalId?, barcode?,
-                 //   name, brand?, per100g{kcal,protein,carb,fat,fiber,sugar,satFat,sodium},
-                 //   servings[]{label, grams}, useCount, lastUsedAt, isFavourite
-recipes          // id, name, items[]{ foodId, grams }, yieldServings, producedFoodId
-foodEntries      // id, date, mealSlot, foodId, grams, macrosSnapshot, status:'ok'|'pending'
-
-targets          // id, effectiveFrom, kcal, proteinG, fatG, carbG,
-                 //   source:'formula'|'adaptive'|'manual', rationale, citeRefs[]
-tdeeEstimates    // date(PK), formulaTdee, observedTdee?, blended, weight, loggedDays, flags[]
-suggestions      // id, createdAt, scope:'weekly'|'monthly', severity, message, citeRef, dismissedAt?
+profile    // "me": name, photo?, sex, ageYears + ageAsOf, heightCm, goal, dayActivity,
+           //   equipment[], gymDaysPerWeek, createdAt
+bodyLog    // date(PK), weightKg
+dailyLog   // date(PK), steps?, stepsSource 'typed'|'health-connect'
+targets    // id, effectiveFrom, kcal, proteinG, fatG, carbG, source, basisKg, basisSteps?,
+           //   rationale, citeRefs[], flags[], createdAt
+outbox     // ++seq, tbl, key          (phone only)
+meta       // key → value: sync cursor (phone only)
 ```
 
+Planned: Step 2 `exercises`, `workoutSessions`, `setLogs` · Step 3 `foods`, `recipes`,
+`foodEntries` · Step 4 `tdeeEstimates`.
+
+Every synced row carries `updatedAt` (epoch ms) and optional `deleted`.
+
 ### 4.1 `macrosSnapshot` is denormalised on purpose
-A food entry stores the macros **as computed at log time**. If you later fix a
-typo in a food's protein value, your history must not silently rewrite itself.
-History is immutable; definitions are mutable. Conflating them corrupts every
-trend in the app.
+A food entry stores the macros **as computed at log time**. If a food's protein value
+is fixed later, history must not rewrite itself (rule 5).
 
 ### 4.2 `targets` is append-only, effective-dated
-Never mutate a target row. Each weekly adjustment appends a new row with its
-rationale and citation. This gives a free audit trail: you can always answer
-"why am I eating 2,340 kcal?" with the exact rule and date that decided it.
+Never mutate a row (rule 6). A new row is appended, with its plain-English rationale,
+when Setup changes, when weight moves > 1.5 kg from `basisKg` (EVIDENCE §1.3), or when
+the 14-day step average moves ≥ 1,500 steps from `basisSteps` (§3.5).
 
 ### 4.3 Dates: `YYYY-MM-DD` local strings for day-keyed data
-Day-keyed rows (`bodyLog`, `dailyLog`, `foodEntries.date`) use a local-date
-string, **not** a UTC timestamp. A 11pm meal must not land on tomorrow. Only
-true instants (`startedAt`, `createdAt`) are stored as epoch ms.
+`bodyLog`, `dailyLog`, `foodEntries.date` use a local-date string (rule 7). An 11 pm
+meal must not land on tomorrow. Only true instants use epoch ms.
 
 ---
 
-## 5. Export / import — the thing that makes local-only safe
+## 5. Food: three tiers (Step 3)
 
-Local-only data with no backup is one cracked screen from gone. So export is a
-first-class feature, not a settings-page afterthought:
+```
+Tier 0 — INSTANT, OFFLINE   recents, favourites, my dishes, quick-add   ← opens by default
+Tier 1 — OFFLINE            Bangladesh food table (bundled) + every food ever logged
+Tier 2 — NEEDS NETWORK      Open Food Facts (Bangladesh first) + USDA search, barcode
+                            → first use writes the food into Tier 1 forever
+```
 
-- **One-tap full export:** single JSON file, schema-versioned, every table.
-- **CSV export** per table, for when you want to poke at it in a spreadsheet.
-- **Import** with schema migration, so an old export always restores.
-- **Backup nag:** if the last export is >14 days old, a dismissible banner.
-
-Your data stays yours, in a format you can read without GRIT existing.
-
----
-
-## 6. Screens
-
-| Screen | Purpose |
-|---|---|
-| **Today** | Default. Calorie/protein rings, next workout, weight entry, quick-add. |
-| **Workout (active)** | The most important screen. Last session prefilled, rest timer auto-starts, plate calculator, RIR picker. Must work at zero signal with one thumb. |
-| **Food** | Tier 0 first (§2), search behind it, barcode button, recipe builder. |
-| **Progress** | Trend weight + raw scatter, e1RM per lift, weekly sets per muscle, adaptive TDEE convergence. |
-| **Review** | Weekly and monthly cards from `rules.ts`, each with a tap-through "why". |
-| **Settings** | Profile, targets, units, export/import, the evidence library. |
-
-### 6.1 Logging budget
-Daily logging must fit in **60 seconds total**. Every design choice in the
-workout and food screens is subordinate to that number. Features that add taps
-to the daily path get rejected regardless of merit — adherence is the binding
-constraint on this app's value, not capability.
+Your diet is finite: after ~2 weeks Tier 0–1 cover 90%+ of logging. Barcode scans with
+no signal are saved as `pending` and filled in on reconnect. The USDA key lives in a
+server route (`/api/usda/search`), never the client bundle. Saved dishes ("ma's dal,
+1 bowl") are a first-week feature: home cooking is the Bangladeshi diet.
 
 ---
 
-## 7. Build order
+## 6. Test first, then release
 
-| Stage | Deliverable | Notes |
+| Where | What runs | Data |
 |---|---|---|
-| 0 | Repo, Dexie schema, Serwist PWA shell, installable | ~1 session |
-| 1 | `engine/` + Vitest suite, onboarding, targets | Pure math, no UI risk. Test first. |
-| 2 | **Workout logger** + exercise DB seed (free-exercise-db) | The hard part. Do it early, use it for real. |
-| 3 | Body log + EWMA trend + Progress charts | First real feedback loop |
-| 4 | Food: Tier 0 + recipe builder + USDA proxy + barcode | Biggest single module |
-| 5 | **Adaptive TDEE** | Needs ~21 days of your data to switch on |
-| 6 | Weekly/monthly review + `rules.ts` | Where it stops being a logbook |
-| 7 | Export/import, backup nag | Promote earlier if real data accumulates |
-| 8 | Health Connect import, photos, deload detection | Polish |
+| `/preview` (any deploy) | The app in a phone frame: size, light/dark, no-internet switch, go-to-tab, sample data, start fresh | Sandbox: browser DB `grit-sandbox`, never syncs |
+| Vercel preview (every push to `main`) | Test link; `VERCEL_ENV=preview` forces sandbox | Sandbox only |
+| Vercel production (`release` branch) | The real app on the phone and PC | Real Dexie + Neon |
 
-Stages 0–3 are already a usable app. Stage 5 is where GRIT beats a paid one.
+Release = `git push origin main:release` when the user says "release". Vercel's instant
+rollback undoes a bad release.
+
+**Update bar** (`UpdateBar.tsx`): the app registers the service worker itself
+(`skipWaiting: false`). Checks run on open, on visibility and hourly. When a new worker
+is waiting, a bar shows "Update ready: GRIT x.y.z" + the top notes from `/api/version`
+(source: `src/lib/changelog.ts`). **Update** posts `SKIP_WAITING`, then reloads once the
+new worker controls the page. **Later** hides it until the next open. Nothing reloads
+mid-set. `/` is precached with the commit as its revision, so every deploy is an update.
+Bump `package.json` version + add a `changelog.ts` entry for each release.
+
+Step 6 Android shell loads the live web app, so this same bar updates it. Native changes
+ship as a GitHub Release APK (signing key in a GitHub secret, backup kept by the user).
 
 ---
 
-## 8. Honest risk register
+## 7. The engine — pure functions, zero I/O
+
+`src/lib/engine/`: data in, `Figure`s out (rule 4), no DB, no React, no fetch.
+
+| Module | Contents | EVIDENCE |
+|---|---|---|
+| `figure.ts` | `Figure`, provenance, bands | §13 |
+| `units.ts` | ft/in ↔ cm, age from ageYears + date | — |
+| `energy.ts` | Mifflin–St Jeor, TEF 10%, NEAT baseline, day burn, formula TDEE | §1, §2 |
+| `exercise.ts` | Net MET kcal `(MET−1)·3.5·kg/200`, steps kcal, typical gym day | §3 |
+| `targets.ts` | Goal kcal, floors, protein-first macros, rationale text | §4, §6, §11 |
+
+Later: `trend.ts` + `adaptive.ts` (Step 4, §5), `strength.ts` (Step 2/5, §7),
+`rules.ts` safety checks (§11, §13.8). Keytel stays type-guarded to cardio (rule 8).
+
+---
+
+## 8. Screens and the 60-second budget
+
+Six screens: **Setup** (once, editable) · **Today** · **Workout** · **Food** · **Weight** ·
+**Progress**, plus Settings behind the avatar. Phones get a bottom tab bar; PC (md+) a left rail.
+
+Daily logging must fit in **60 seconds total** (rule 11). Features that add taps to the
+daily path get rejected regardless of merit.
+
+---
+
+## 9. Build steps
+
+| Step | Deliverable | State |
+|---|---|---|
+| 1 | Setup, Today, weigh-ins, typed steps, sign-in, cloud copy, phone preview, update bar, CI | **Built 2026-12-10** |
+| 2 | Workout: exercise library, sets/reps/kg, rest timer, plates, other sports | |
+| 3 | Food: three tiers, Bangladesh table, barcode, dishes, copy yesterday | |
+| 4 | Weight prediction: trend + adaptive burn (needs ~21 days of data) | |
+| 5 | Progress graphs, personal bests, the extras (water, reminders, backup download) | |
+| 6 | Android: Capacitor, Health Connect steps, APK via GitHub Actions | Test Health Connect on the user's phone first |
+
+---
+
+## 10. Honest risk register
 
 | Risk | Mitigation |
 |---|---|
-| **You stop logging by week 3** — the real killer | §6.1 60-second budget; Tier 0 default; Quick-add path; no streak guilt mechanics |
-| Full-database logging is high friction | Tier 0 absorbs the daily case; Tier 2 is for discovery only |
-| Non-Western foods missing | Recipe builder in Stage 4, not backlog |
-| Local-only data loss | §5 export + backup nag |
-| Adaptive engine misleads on thin data | Blend weight `w`, ±10% caps, 14-day minimum, under-report guard |
-| Scope creep (this doc is already ambitious) | Stage gates. Nothing from Stage 5+ starts before 0–3 are in daily use. |
+| **The user stops logging by week 3** | 60-second budget; Tier 0 default; quick-add; no streak guilt |
+| Neon free plan changes or asks for a card | All data also lives on the phone; backup download in Step 5; sync route is plain SQL, portable |
+| Cloud asleep on first open | The app never waits for it: screens read Dexie, sync retries in the background |
+| Two devices edit the same day | Last write wins per row; rare for one user |
+| A bad release reaches the phone | Test link + preview first; release only on "release"; Vercel instant rollback |
+| Bangladeshi foods missing from big databases | Bundled Bangladesh table + saved dishes in Step 3 |
+| Adaptive burn misleads on thin data | Blend weight, ±10% caps, 14-day minimum, under-report guard (Step 4) |
 
 ---
 
-*Reviewed 2026-12-05 against docs/EVIDENCE.md*
+*Rewritten 2026-12-10 for Vercel + Neon and the six-step plan.*

@@ -1,15 +1,18 @@
 # GRIT
 
-Personal gym + nutrition tracker. **One user.** Free forever, offline-first, no server, no accounts.
-Plain-English overview: https://claude.ai/artifact/B8g9ZBb816FWwrGKcHFGjE
+Personal gym + nutrition tracker for an Android phone. **One user.** $0 a month, no card anywhere. Works online and offline.
+The plan the user chose: https://claude.ai/artifact/AycbaRGSwX486X5GLBSWqB (`artifacts/plan.html`).
 
 ## Locked decisions
 
-- Next.js 15 (App Router) · TypeScript strict · Tailwind v4
-- Installable PWA via Serwist. Phone-first, one thumb, works at zero signal.
+- Next.js 15 (App Router) · TypeScript strict · Tailwind v4 · Node ≥ 20.9
+- Installable PWA via Serwist. Phone-first, one thumb, works at zero signal. English UI, food names in Bangla and English.
 - **PC version = the same app**, not a second codebase: wide layouts at desktop breakpoints, installable from Edge/Chrome. The phone stays the main target; every screen ships phone layout first.
-- **Dexie 4 (IndexedDB) is the only source of truth.** No backend, no sync, no auth.
-- Food: full USDA + Open Food Facts, served through a three-tier cache (ARCHITECTURE §2).
+- **Dexie 4 (IndexedDB) is the phone's working copy**: every screen reads it, every write lands there first and goes in an outbox. **Neon Postgres** (free, created from Vercel's Storage tab) is the cloud copy. Sync is last-write-wins by `updatedAt` (ARCHITECTURE §3).
+- Sign-in is GitHub login written in `src/server/` (no auth library). Only `ALLOWED_GITHUB_LOGIN` gets in.
+- **Test first, then release.** Every push to `main` makes a Vercel test link that runs in sandbox mode (own browser database, never syncs). The phone app updates only when the user says "release" and `main` is pushed to the `release` branch. Updates reach the installed app as an "Update ready" bar; it never reloads by itself.
+- **$0 rule:** stop and ask if any step wants a card or a paid plan.
+- Food: Bangladesh food table bundled offline, then Open Food Facts + USDA online, through a three-tier cache (ARCHITECTURE §5).
 - Charts Recharts · dates date-fns · tests Vitest · ephemeral UI state Zustand.
 
 ## Rules that must never break
@@ -33,7 +36,7 @@ Violating any of these is silent and expensive. They are not style preferences.
 | When you need | Read | Cost |
 |---|---|---|
 | Current status, next task, open questions | `docs/STATE.md` | ~550 tok — **read this first each session** |
-| A structural or schema decision | `docs/ARCHITECTURE.md` | ~2.8k tok |
+| A structural or schema decision | `docs/ARCHITECTURE.md` | ~2.5k tok |
 | To implement or change a formula | `docs/EVIDENCE.md` | ~6.5k tok — **grep, do not read whole** |
 
 `docs/EVIDENCE.md` is the citation base (~45 sources) and is organised in numbered sections.
@@ -54,3 +57,5 @@ Section map: 1 REE · 2 TDEE · 3 exercise cost · 4 energy balance · 5 adaptiv
   - Commit as `mail6heatler <muzankibu977@gmail.com>`. If `git config user.name` is empty on this device, set both repo-locally before the first commit.
   - Never force-push. Never commit `.env*` or a `*.grit-export.json` data export.
 - Do not create new top-level docs. Extend the three that exist.
+- Before showing the user a build: `npm run check` and `npm run build`, then screenshot the screens in the phone preview (`/preview`, or `/?sandbox=1&seed=1&tab=weight`, `&open=settings`, `&reset=1`).
+- Node on the user's Windows PC is portable, at `C:\Users\Delta-PC\.local\node` (on the user PATH). In Git Bash, prefix `export PATH="/c/Users/Delta-PC/.local/node:$PATH"`.

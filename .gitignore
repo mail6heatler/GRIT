@@ -24,3 +24,12 @@ desktop.ini
 # personal data — never commit a real export
 *.grit-export.json
 /backups/
+
+# next / vercel / serwist build output
+next-env.d.ts
+.vercel
+/coverage
+*.pem
+public/sw.js
+public/sw.js.map
+public/swe-worker*.js

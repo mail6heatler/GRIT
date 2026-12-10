@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* GRIT app palette: teal + turmeric, light and dark from the plan page's phone screens. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f6f5, #0e1715);
+  --card: light-dark(#ffffff, #172320);
+  --ink: light-dark(#10201d, #e6efec);
+  --mute: light-dark(#4a5d58, #a1b5b0);
+  --line: light-dark(#dbe4e1, #263a35);
+  --brand: light-dark(#0f6b60, #26806f);
+  --brand-ink: light-dark(#0f6b60, #62c6b6);
+  --brand-soft: light-dark(#e3f0ed, #15302b);
+  --tur: #f2b134;
+  --tur-ink: light-dark(#9a5d00, #f6c661);
+  --tur-soft: light-dark(#fbefd6, #3a2e12);
+  --bad: light-dark(#b42318, #ff8f85);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-tur: var(--tur);
+  --color-tur-ink: var(--tur-ink);
+  --color-tur-soft: var(--tur-soft);
+  --color-bad: var(--bad);
+  --font-sans: var(--font-source), system-ui, sans-serif;
+  --font-display: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+.display {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+.ring-arc {
+  transition: stroke-dashoffset 0.9s ease;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.rise {
+  animation: rise 0.25s ease-out;
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+.sheet-in {
+  animation: sheet-in 0.22s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

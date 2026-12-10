@@ -1,0 +1,148 @@
+"use client";
+
+import { useLiveQuery } from "dexie-react-hooks";
+import { useState } from "react";
+import {
+  ageOn,
+  DEFAULT_STEPS,
+  dayBurn,
+  fig,
+  mifflinRee,
+  neatBaseline,
+  stepsKcal,
+} from "@/lib/engine";
+import { longDate, relativeDay, todayLocal } from "@/lib/dates";
+import type { Profile } from "@/lib/db";
+import { readDay, readLatestTarget, readLatestWeighIn, readTypicalSteps } from "@/lib/repo";
+import { useUi } from "@/lib/store";
+import { IconWifiOff } from "./icons";
+import { Avatar } from "./Setup";
+import { Bar, Button, Card, fmt, n0, Ring } from "./ui";
+
+export function OfflineChip() {
+  const offline = useUi((s) => s.forcedOffline || !s.online);
+  if (!offline) return null;
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-tur-soft px-2.5 py-1 text-[13px] font-bold text-tur-ink">
+      <IconWifiOff className="size-3.5" /> Offline, saved on phone
+    </span>
+  );
+}
+
+export default function Today({ profile }: { profile: Profile }) {
+  const today = todayLocal();
+  const target = useLiveQuery(readLatestTarget, [], null);
+  const weigh = useLiveQuery(readLatestWeighIn, [], null);
+  const day = useLiveQuery(() => readDay(today), [today], null);
+  const usual = useLiveQuery(() => readTypicalSteps(today), [today], undefined);
+  const { setSheet, setOverlay } = useUi();
+  const [why, setWhy] = useState(false);
+
+  const kg = weigh?.weightKg ?? 70;
+  const ree = mifflinRee({ sex: profile.sex, kg, cm: profile.heightCm, age: ageOn(profile.ageYears, profile.ageAsOf, today) });
+  const typed = typeof day?.steps === "number";
+  // Not typed yet today: guess from the last two weeks once there are a few days, else the default.
+  const steps = typed
+    ? fig(day!.steps!, "steps", "measured")
+    : fig(usual ?? DEFAULT_STEPS[profile.dayActivity], "steps", "estimated");
+  const stepK = stepsKcal(steps.value, kg);
+  const eaten = fig(0, "kcal", "measured");
+  const goal = target ? fig(target.kcal, "kcal", "modeled") : null;
+  // Food logging arrives in Step 3; until then digestion is estimated from the day's goal.
+  const burn = dayBurn({
+    reeKcal: ree.value,
+    neatBaselineKcal: neatBaseline(ree.value, profile.dayActivity).value,
+    stepsKcal: stepK.value,
+    exerciseKcal: 0,
+    intakeKcal: eaten.value > 0 ? eaten.value : (goal?.value ?? 0),
+  });
+  const left = goal ? Math.max(0, goal.value - eaten.value) : 0;
+
+  return (
+    <div className="rise flex flex-col gap-3">
+      <header className="flex items-center justify-between gap-2">
+        <div>
+          <p className="text-[14px] text-mute">{longDate(today)}</p>
+          <h1 className="display text-[26px] font-extrabold leading-tight">Today</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <OfflineChip />
+          <button type="button" onClick={() => setOverlay("settings")} aria-label="Settings and profile">
+            <Avatar name={profile.name} photo={profile.photo} size={40} />
+          </button>
+        </div>
+      </header>
+
+      <Card>
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
+          <Ring value={eaten.value} max={goal?.value ?? 1}>
+            <span className="display num text-[28px] font-extrabold leading-none">{n0(left)}</span>
+            <span className="text-[13px] text-mute">kcal left</span>
+          </Ring>
+          <dl className="grid gap-1.5 text-[15px]">
+            <Row k="Eaten" v={n0(eaten.value)} />
+            <Row k="Goal" v={goal ? n0(goal.value) : "…"} />
+            <Row k="Burn today" v={fmt(burn, { unit: false })} />
+          </dl>
+        </div>
+        {target && (
+          <>
+            <button type="button" onClick={() => setWhy(!why)} className="mt-2 min-h-9 text-[14px] font-bold text-brand-ink" aria-expanded={why}>
+              {why ? "Hide" : `Why ${n0(target.kcal)}?`}
+            </button>
+            {why && <p className="text-[14px] leading-snug text-mute">{target.rationale}</p>}
+            {target.flags.includes("kcal-floor") && (
+              <p className="mt-1 text-[14px] font-semibold text-tur-ink">Safety check: GRIT will not set your goal lower than this.</p>
+            )}
+          </>
+        )}
+      </Card>
+
+      <div className="grid grid-cols-2 gap-3">
+        <Card>
+          <p className="text-[14px] text-mute">Protein</p>
+          <p className="num font-bold">
+            0 / {target ? n0(target.proteinG) : "…"} g
+          </p>
+          <Bar value={0} max={target?.proteinG ?? 1} />
+        </Card>
+        <Card onClick={() => setSheet({ kind: "steps" })}>
+          <p className="text-[14px] text-mute">Steps</p>
+          {typed ? (
+            <p className="num font-bold">{n0(steps.value)}</p>
+          ) : (
+            <p className="font-bold text-brand-ink">Add steps</p>
+          )}
+          <p className="text-[13px] text-mute">{typed ? fmt(stepK) : `guessing ${n0(steps.value)}`}</p>
+        </Card>
+      </div>
+
+      <Card className="flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[14px] text-mute">Weight</p>
+          {weigh ? (
+            <p className="num font-bold">
+              {weigh.weightKg.toFixed(1)} kg <span className="font-normal text-mute">· {relativeDay(weigh.date, today)}</span>
+            </p>
+          ) : (
+            <p className="font-bold">No weigh-in yet</p>
+          )}
+        </div>
+        <Button onClick={() => setSheet({ kind: "weighin" })} className="shrink-0">
+          Weigh in
+        </Button>
+      </Card>
+
+      <p className="px-1 text-[14px] text-mute">Workouts arrive in Step 2 and food in Step 3.</p>
+    </div>
+  );
+}
+
+function Row({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-2">
+      <dt className="text-mute">{k}</dt>
+      <dd className="num font-bold">{v}</dd>
+    </div>
+  );
+}

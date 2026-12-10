@@ -292,7 +292,7 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--acc)}
         <div class="fr">Your data <b>Yours to download</b></div>
       </div>
       <div class="k4"></div>
-      <p class="fn">* From Step 6, the Android app. Until then you type your steps. Nothing is built yet: this is the plan.</p>
+      <p class="fn">* From Step 6, the Android app. Until then you type your steps. Step 1 is being built now.</p>
     </aside>
   </div>
 </header>
@@ -375,15 +375,15 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--acc)}
 
 <section class="hero band sec" id="cost"><div class="wrap">
   <h2>It costs 0 taka a month</h2>
-  <p class="lead">Every tool here has a free plan that never asks for a card, and your use stays far below each limit.</p>
+  <p class="lead">Every tool here is free, and your use stays far below each limit. If any of them ever asks for a card, we stop and pick another.</p>
   <div class="tools" id="tools"></div>
   <div class="meters" id="meters"></div>
-  <p class="nt">Supabase pauses a free project after 7 days with no use. The daily backup keeps it awake.</p>
+  <p class="nt">Neon sleeps after 5 minutes with no use and wakes on the next tap, in about a second. No account besides Vercel and GitHub.</p>
 </div></section>
 
 <section class="band sec" id="steps"><div class="wrap">
   <h2>Built in six steps, usable from the first</h2>
-  <p class="lead">Each step ends with something you can use. Every screen gets its phone layout first, then its PC layout.</p>
+  <p class="lead">Each step ends with something you can use. You check every change in a phone preview first. When you say "release", your installed app shows an update bar. Every screen gets its phone layout first, then its PC layout.</p>
   <ol class="route" id="route"></ol>
 </div></section>
 
@@ -396,7 +396,7 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--acc)}
       <li>A phone's step counter misses steps when the phone isn't on you.</li>
       <li>Portions are guesses unless you weigh. "1 plate of bhaat" can be 300 or 600 kcal.</li>
       <li>Many local packets aren't in the barcode database yet. Add one once and it's saved.</li>
-      <li>If GRIT goes unused for 7 days, Supabase's free plan pauses it. The daily backup keeps it awake, and a paused project keeps your data.</li>
+      <li>The cloud copy sleeps when nobody uses it, so the first sync after a quiet spell takes a second longer. Your phone never waits for it.</li>
       <li>It isn't medical advice.</li>
     </ul>
   </div>
@@ -404,13 +404,13 @@ input[type=range]{flex:1;height:44px;margin:0;accent-color:var(--acc)}
     <h2>Decided, and what's next</h2>
     <div class="dec" id="dec"></div>
     <p><b>Left out to keep it plain:</b> the weekly coach, journal, AI, year in review, links to other apps, three design looks and Ramadan mode.</p>
-    <div class="gobox"><b>Say "go"</b> and I start Step 1: sign-in, the offline copy, Setup and Today.</div>
+    <div class="gobox"><b>Step 1 is being built:</b> sign-in, the offline copy, Setup and Today, with a phone preview to check it and an update bar for later changes.</div>
   </div>
 </div></section>
 
 <footer class="hero band ft"><div class="wrap ftr">
   <span class="brand"><svg class="mk s" viewBox="0 0 64 64" aria-hidden="true"><path d="M48.09 18.5A21 21 0 1 0 53 32"/><path d="M53 32H32"/><circle class="hub" cx="32" cy="32" r="5.2"/></svg><span class="wm">GRIT</span></span>
-  <p>The plan, updated 10 December 2026. Every number on this page is a sample, and nothing is built yet.</p>
+  <p>The plan, updated 10 December 2026. Every number on this page is a sample. Step 1 is being built.</p>
 </div></footer>
 
 <script>
@@ -499,16 +499,16 @@ const EX=[
 ['<path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>','Safety check','Warns you if a calorie goal is dangerously low, and never sets one below a safe floor.']];
 document.getElementById('ex').innerHTML=EX.map(([ic,t,d])=>`<div><span class="ib">${ic.startsWith('<')?`<svg viewBox="0 0 24 24">${ic}</svg>`:`<span>${ic}</span>`}</span><div><h3>${t}</h3><p>${d}</p></div></div>`).join('');
 
-const LOGO={android:'M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z',chrome:'M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z',next:'M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z',supabase:'M11.9 1.036c-.015-.986-1.26-1.41-1.874-.637L.764 12.05C-.33 13.427.65 15.455 2.409 15.455h9.579l.113 7.51c.014.985 1.259 1.408 1.873.636l9.262-11.653c1.093-1.375.113-3.403-1.645-3.403h-9.642z',vercel:'M24 22.525H0l12-21.05 12 21.05z',github:'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'};
-const GEN={barcode:'<path d="M4 6v12M7 6v12M10.5 6v12M14 6v12M16.5 6v12M20 6v12"/>',table:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>'};
-const TOOLS=[['android','Android',"Your phone. Android's Health Connect gives GRIT your steps.",'Free'],['chrome','Google Chrome','Installs GRIT on your phone and on your PC. No Play Store.','Free'],['next','Next.js','What the app is built with: one app for phone and PC.','Free, open source'],['supabase','Supabase','Keeps your data and your sign-in, so phone and PC match.','Free plan: 500 MB'],['vercel','Vercel','Puts GRIT online at its own web address.','Free plan: 100 GB a month'],['github','GitHub','Holds the code, makes a daily backup and builds the Android app file.','Free: 2,000 minutes a month'],['barcode','Open Food Facts','Packet barcodes from around the world, Bangladeshi products first.','Free, no account'],['table','Food tables',"Bangladesh's food composition table, plus USDA's food database.",'Free']];
+const LOGO={android:'M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z',chrome:'M12 0C8.21 0 4.831 1.757 2.632 4.501l3.953 6.848A5.454 5.454 0 0 1 12 6.545h10.691A12 12 0 0 0 12 0zM1.931 5.47A11.943 11.943 0 0 0 0 12c0 6.012 4.42 10.991 10.189 11.864l3.953-6.847a5.45 5.45 0 0 1-6.865-2.29zm13.342 2.166a5.446 5.446 0 0 1 1.45 7.09l.002.001h-.002l-5.344 9.257c.206.01.413.016.621.016 6.627 0 12-5.373 12-12 0-1.54-.29-3.011-.818-4.364zM12 16.364a4.364 4.364 0 1 1 0-8.728 4.364 4.364 0 0 1 0 8.728Z',next:'M18.665 21.978C16.758 23.255 14.465 24 12 24 5.377 24 0 18.623 0 12S5.377 0 12 0s12 5.377 12 12c0 3.583-1.574 6.801-4.067 9.001L9.219 7.2H7.2v9.596h1.615V9.251l9.85 12.727Zm-3.332-8.533 1.6 2.061V7.2h-1.6v6.245Z',vercel:'M24 22.525H0l12-21.05 12 21.05z',github:'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'};
+const GEN={barcode:'<path d="M4 6v12M7 6v12M10.5 6v12M14 6v12M16.5 6v12M20 6v12"/>',table:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>',db:'<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8V6M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/>'};
+const TOOLS=[['android','Android',"Your phone. Android's Health Connect gives GRIT your steps.",'Free'],['chrome','Google Chrome','Installs GRIT on your phone and on your PC. No Play Store.','Free'],['next','Next.js','What the app is built with: one app for phone and PC.','Free, open source'],['db','Neon','The cloud copy of your data, made from your Vercel account, so phone and PC match.','Free plan: 1 GB'],['vercel','Vercel','Puts GRIT online, and gives every change its own test link.','Free plan: 100 GB a month'],['github','GitHub','Signs you in, holds the code, makes a daily backup and builds the Android app file.','Free: 2,000 minutes a month'],['barcode','Open Food Facts','Packet barcodes from around the world, Bangladeshi products first.','Free, no account'],['table','Food tables',"Bangladesh's food composition table, plus USDA's food database.",'Free']];
 document.getElementById('tools').innerHTML=TOOLS.map(([k,n,d,f])=>`<div class="tcard">${LOGO[k]?`<svg class="lg" viewBox="0 0 24 24" aria-hidden="true"><path d="${LOGO[k]}"/></svg>`:`<svg class="lg ln" viewBox="0 0 24 24" aria-hidden="true">${GEN[k]}</svg>`}<h3>${n}</h3><p>${d}</p><small>${f}</small></div>`).join('');
-const METERS=[['Supabase database','about 60 MB of 500 MB, after a year',12],['Supabase file storage','your photo: under 1 MB of 1 GB',.1],['Vercel data','about 1 GB of 100 GB a month',1],['GitHub Actions','about 300 of 2,000 minutes a month',15]];
+const METERS=[['Neon database','about 60 MB of 1 GB, after a year',6],['Vercel data','about 1 GB of 100 GB a month',1],['GitHub Actions','about 300 of 2,000 minutes a month',15]];
 document.getElementById('meters').innerHTML=METERS.map(([n,t,p])=>`<div class="mt"><b>${n}</b><div class="mb" role="img" aria-label="${p}% used"><i style="width:${Math.max(p,1.5)}%"></i></div><span class="mv">${t}</span></div>`).join('');
 
 const ROUTE=[['Base and Today','Sign-in, the offline copy, Setup and Today. You can log weigh-ins and steps from day one.'],['Workout','Exercise library with pictures, the gym logger, rest timer, plates and other sports.'],['Food','Bangladeshi list, online search, barcode, your own dishes, copy yesterday.'],['Weight','The prediction, and how it learns from your weigh-ins.'],['Progress and extras','Graphs, personal bests, water, reminders and the daily backup.'],['Android app','Automatic steps from Health Connect. Installed from a file, no Play Store.']];
 document.getElementById('route').innerHTML=ROUTE.map(([t,d],i)=>`<li><span class="dot">${i+1}</span><h3>${t}</h3><p>${d}</p></li>`).join('');
-const DEC=['Android phone','English, Bangla food names','0 taka, no card','Online and offline','No AI','Phone first, PC too'];
+const DEC=['Android phone','English, Bangla food names','0 taka, no card','Online and offline','Vercel + Neon','Test first, then release','No AI','Phone first, PC too'];
 document.getElementById('dec').innerHTML=DEC.map(d=>`<span><svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7"/></svg>${d}</span>`).join('');
 
 const wsv=document.getElementById('wsv'),wday=document.getElementById('wday'),wout=document.getElementById('wout'),wplay=document.getElementById('wplay');

@@ -87,6 +87,25 @@ TDEE = REE + TEF + NEAT + EAT
   Best Pract Res Clin Endocrinol Metab. 2002;16(4):679–702.
 - Westerterp KR. *Diet induced thermogenesis.* Nutr Metab (Lond). 2004;1:5.
 
+### 2.2 NEAT baseline and default steps (GRIT engineering choice, not a published constant)
+
+NEAT is split in two so steps can be typed (or read from Health Connect) without
+double-counting:
+
+```
+NEAT = baseline + steps (§3.5)
+  baseline = f × REE     f: sitting 0.10 · walking 0.15 · heavy work 0.30   ("most of my day")
+  steps    = typed 14-day average once ≥ 3 days exist, else the default:
+             sitting 5,000 · walking 9,000 · heavy work 8,000
+```
+
+The baseline covers standing, fidgeting and chores that a step count misses. Levine
+(2002) shows NEAT varies by up to ~2,000 kcal/day between people, so any fixed value
+is a guess: these are labelled **estimated**. A desk worker with 5,000 steps and three
+gym days lands near PAL 1.35–1.40, the low edge of the FAO sedentary band, on purpose:
+under-estimating burn is the safer error when losing fat. Step 4's adaptive burn (§5)
+replaces the guess with what the scale shows.
+
 ---
 
 ## 3. Exercise energy cost
@@ -157,6 +176,28 @@ doubly-labelled water. Label all §3 output as **Modeled**, never **Measured**.
 
 - Murakami H, Kawakami R, Nakae S, et al. *Accuracy of Wearable Devices for
   Estimating Total Energy Expenditure.* JAMA Intern Med. 2016;176(5):702–3.
+
+### 3.5 Steps → kcal
+
+A cadence of ~100 steps/min marks moderate intensity, ≈ 3 METs, in adults. Applying
+the net formula (§3.1) at that cadence:
+
+```
+net kcal per step = (3 − 1) × 3.5 × kg / 200 / 100 = 0.00035 × kg
+  78 kg × 5,000 steps ≈ 137 kcal
+```
+
+- Tudor-Locke C, Han H, Aguiar EJ, et al. *How fast is fast enough? Walking cadence
+  (steps/min) as a practical estimate of intensity in adults: a narrative review.*
+  Br J Sports Med. 2018;52(12):776–788.
+
+Slow incidental steps cost a little less per step and brisk walks a little more; the
+figure is **modeled**. Steps inside a logged walk or run are not added again: when
+Step 2 logs a walk, its steps come off the day's count.
+
+**Goal update rule:** the daily goal is recomputed (a new `targets` row, rule 6) when
+the 14-day step average moves ≥ 1,500 steps from the steps the current goal used.
+1,500 steps ≈ 40–50 kcal/day, so one busy day never moves the goal.
 
 ---
 
