@@ -36,9 +36,10 @@ the provenance tags and the dark/light app palettes are all settled there.
 
 **Wait for the user's "go"** on `site/atoz.html` (the proposal moves GRIT online-first).
 Their picks: look (A Logbook / B One button / C Ask GRIT), cloud (Supabase recommended),
-AI model (Claude Opus 5.5 default, Haiku 5.5 cheaper, or none), sign-in, gym equipment, days a week.
+AI (**none**: paid APIs break the $0 rule), sign-in, gym equipment, days a week.
+User said **do not start yet** (2026-12-10).
 
-On go: rewrite CLAUDE.md locked decisions + ARCHITECTURE.md for online-first (Supabase
+On go: rewrite CLAUDE.md locked decisions + ARCHITECTURE.md for online-first and $0 (Supabase
 Postgres as truth, Dexie as phone copy + outbox, rules 12–14, schema columns), then
 **Stage 0 (online):** Next.js + Supabase + sign-in + RLS schema + outbox + Serwist + CI + deploy.
 Stage list in the plan page supersedes ARCHITECTURE §7 once approved.
@@ -58,6 +59,11 @@ screen, so the engine is built generically and reads them from `profile`.
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
 
+- `2026-12-10` **Totally free is a hard rule:** $0 a month and no card on file anywhere. Supabase
+  Free, Vercel Hobby, GitHub Actions, USDA + Open Food Facts all qualify. Paid AI (Anthropic API)
+  is out, so Stages 5 and 7 lose their AI parts; the rules-based coach stays. The off-site backup
+  moves from Cloudflare R2 (asks for a card) to an encrypted dump in a private GitHub repo.
+  `site/atoz.html` still shows the old AI and R2 plan and needs updating before go.
 - `2026-12-10` PC version added as a secondary target: same Next.js PWA, desktop breakpoints,
   installable from Edge/Chrome. No second codebase. Phone remains the main goal.
 - `2026-12-10` Git: ask the user before every pull and push (commits stay automatic).
