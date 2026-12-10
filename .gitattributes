@@ -7,3 +7,8 @@
 *.webp binary
 *.woff2 binary
 *.pdf binary
+*.jar binary
+*.p12 binary
+
+# Windows batch files need CRLF to run
+*.bat text eol=crlf

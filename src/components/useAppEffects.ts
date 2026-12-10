@@ -1,7 +1,10 @@
 "use client";
 
+import { App as NativeApp } from "@capacitor/app";
 import { useEffect } from "react";
+import { api, getToken, isNativeApp, setToken } from "@/lib/api";
 import { isSandbox } from "@/lib/mode";
+import { listenForNativeSignIn } from "@/lib/nativeAuth";
 import { resetSandbox, seedSample } from "@/lib/sample";
 import { isOffline, useUi, type Tab } from "@/lib/store";
 import { syncNow } from "@/lib/sync";
@@ -10,13 +13,22 @@ export async function refreshAccount(): Promise<void> {
   const ui = useUi.getState();
   if (isSandbox() || isOffline()) return;
   try {
-    const r = await fetch("/api/auth/me", { cache: "no-store" });
+    const r = await api("/api/auth/me");
     const j = (await r.json()) as { login: string | null; signInReady: boolean; cloudReady: boolean };
+    // A token the server no longer accepts (new AUTH_SECRET, or older than 400 days): drop it.
+    if (r.status === 401 && isNativeApp() && getToken()) setToken(null);
     ui.setAccount(j);
     if (j.login) void syncNow();
   } catch {
     /* offline or server asleep: try again later */
   }
+}
+
+/** Sign out. The phone keeps its data; it just stops copying to the cloud. */
+export async function signOut(): Promise<void> {
+  if (isNativeApp()) setToken(null);
+  else await api("/api/auth/me", { method: "DELETE" }).catch(() => undefined);
+  await refreshAccount();
 }
 
 function applyTheme(t: string | null) {
@@ -31,13 +43,14 @@ const SIGNIN_NOTES: Record<string, string> = {
   "not-set-up": "Sign-in is not switched on yet.",
 };
 
-/** Online state, sync triggers, sign-in result, and the phone preview's remote control. */
+/** Online state, sync triggers, sign-in results, and the Android back button. */
 export function useAppEffects() {
   useEffect(() => {
     const ui = useUi.getState();
     const params = new URLSearchParams(window.location.search);
     applyTheme(params.get("theme"));
 
+    // Website sign-in comes back as ?signin=…
     const signin = params.get("signin");
     if (signin) {
       ui.setNote(SIGNIN_NOTES[signin] ?? null);
@@ -46,7 +59,7 @@ export function useAppEffects() {
       window.history.replaceState(null, "", window.location.pathname + (q ? `?${q}` : ""));
     }
 
-    // Sandbox-only shortcuts for checking screens: ?sandbox=1&seed=1&tab=weight
+    // Shortcuts for checking screens on a test copy only: ?sandbox=1&seed=1&tab=weight
     if (isSandbox()) {
       const tab = params.get("tab");
       const start = params.get("seed") === "1" ? seedSample() : params.get("reset") === "1" ? resetSandbox() : Promise.resolve();
@@ -68,42 +81,33 @@ export function useAppEffects() {
     document.addEventListener("visibilitychange", onVisible);
     const every5 = setInterval(() => void syncNow(), 5 * 60 * 1000);
 
-    // Remote control from /preview. Same origin and sandbox only, never the real database.
-    const onMessage = async (e: MessageEvent) => {
-      if (e.origin !== window.location.origin || !isSandbox()) return;
-      const m = e.data as { type?: string; value?: unknown };
-      switch (m?.type) {
-        case "grit:theme":
-          applyTheme(typeof m.value === "string" ? m.value : null);
-          break;
-        case "grit:offline":
-          ui.setForcedOffline(m.value === true);
-          break;
-        case "grit:seed":
-          await seedSample();
-          ui.setOverlay(null);
-          ui.setTab("today");
-          ui.setNote("Sample data added: four weeks of a sample user.");
-          break;
-        case "grit:reset":
-          await resetSandbox();
-          ui.setOverlay(null);
-          ui.setSheet(null);
-          ui.setTab("today");
-          break;
-        case "grit:tab":
-          if (typeof m.value === "string") ui.setTab(m.value as Tab);
-          break;
-      }
-    };
-    window.addEventListener("message", onMessage);
+    const cleanups: (() => void)[] = [];
+    if (isNativeApp()) {
+      // Android app sign-in comes back as io.github.mail6heatler.grit://auth?code=…
+      cleanups.push(
+        listenForNativeSignIn((r) => {
+          useUi.getState().setNote(SIGNIN_NOTES[r]);
+          void refreshAccount();
+        }),
+      );
+      // Back button: close what is open first, then go to Today, then leave the app.
+      const back = NativeApp.addListener("backButton", () => {
+        const s = useUi.getState();
+        if (s.sheet) s.setSheet(null);
+        else if (s.overlay === "edit-setup") s.setOverlay("settings");
+        else if (s.overlay) s.setOverlay(null);
+        else if (s.tab !== "today") s.setTab("today");
+        else void NativeApp.minimizeApp();
+      });
+      cleanups.push(() => void back.then((h) => h.remove()));
+    }
 
     return () => {
       window.removeEventListener("online", setOnline);
       window.removeEventListener("offline", setOnline);
       document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("message", onMessage);
       clearInterval(every5);
+      cleanups.forEach((c) => c());
     };
   }, []);
 }

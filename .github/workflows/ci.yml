@@ -2,12 +2,12 @@ name: CI
 
 on:
   push:
-    branches: [main, release]
+    branches: [main]
   pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -24,3 +24,84 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # A new version in package.json → signed APK → GitHub Release with the notes from
+  # src/lib/changelog.json. Installed apps find it there and offer the update.
+  android:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is this version new?
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
+            echo "v$V is already released. Nothing to build."
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.v.outputs.new == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        if: steps.v.outputs.new == 'true'
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build the app's web files
+        if: steps.v.outputs.new == 'true'
+        run: |
+          npm ci
+          npm run build:apk
+          node scripts/release-notes.mjs "${{ steps.v.outputs.version }}" > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - name: Build the signed APK
+        if: steps.v.outputs.new == 'true'
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          GRIT_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$GRIT_KEYSTORE_PASSWORD" ]; then
+            echo "::error::The signing secrets are missing (ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD)."
+            exit 1
+          fi
+          export GRIT_KEYSTORE="$RUNNER_TEMP/grit-release.p12"
+          echo "$KEYSTORE_B64" | base64 -d > "$GRIT_KEYSTORE"
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          rm -f "$GRIT_KEYSTORE"
+
+      - name: Check the signature
+        if: steps.v.outputs.new == 'true'
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | head -1
+
+      - name: Publish the release
+        if: steps.v.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk "grit-$V.apk"
+          gh release create "v$V" "grit-$V.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "GRIT $V" --notes-file "$RUNNER_TEMP/notes.md"

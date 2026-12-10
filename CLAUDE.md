@@ -10,7 +10,8 @@ The plan the user chose: https://claude.ai/artifact/AycbaRGSwX486X5GLBSWqB (`art
 - **PC version = the same app**, not a second codebase: wide layouts at desktop breakpoints, installable from Edge/Chrome. The phone stays the main target; every screen ships phone layout first.
 - **Dexie 4 (IndexedDB) is the phone's working copy**: every screen reads it, every write lands there first and goes in an outbox. **Neon Postgres** (free, created from Vercel's Storage tab) is the cloud copy. Sync is last-write-wins by `updatedAt` (ARCHITECTURE §3).
 - Sign-in is GitHub login written in `src/server/` (no auth library). Only `ALLOWED_GITHUB_LOGIN` gets in.
-- **Test first, then release.** Every push to `main` builds a Vercel deployment with its own test link; its `/preview` page runs in sandbox mode (own browser database, never syncs). Auto-assign of the production domain is off, so the phone app changes only when the user says "release" and that tested deployment is promoted. Updates reach the installed app as an "Update ready" bar; it never reloads by itself.
+- **Android app = Capacitor 9** around the static export (`npm run build:apk`), installed from an APK. App id `io.github.mail6heatler.grit` and the signing key are permanent: changing either breaks updates. The key lives outside the repo (user's Desktop folder "GRIT signing key - KEEP SAFE" + GitHub secrets).
+- **A release = a version bump.** Raise `package.json` `version` and add its `src/lib/changelog.json` entry (new / changed / removed / fixed). CI then builds + signs the APK and publishes a GitHub Release; the installed app shows an update box with those notes and installs on one tap (Android confirms). Vercel deploys the website (PC) only on a version change, or with `[deploy]` in the commit message. Pushes without a bump reach nobody. Bump when a piece of work is done, or when the user says "send update".
 - **$0 rule:** stop and ask if any step wants a card or a paid plan.
 - Food: Bangladesh food table bundled offline, then Open Food Facts + USDA online, through a three-tier cache (ARCHITECTURE §5).
 - Charts Recharts · dates date-fns · tests Vitest · ephemeral UI state Zustand.
@@ -57,5 +58,5 @@ Section map: 1 REE · 2 TDEE · 3 exercise cost · 4 energy balance · 5 adaptiv
   - Commit as `mail6heatler <muzankibu977@gmail.com>`. If `git config user.name` is empty on this device, set both repo-locally before the first commit.
   - Never force-push. Never commit `.env*` or a `*.grit-export.json` data export.
 - Do not create new top-level docs. Extend the three that exist.
-- Before showing the user a build: `npm run check` and `npm run build`, then screenshot the screens in the phone preview (`/preview`, or `/?sandbox=1&seed=1&tab=weight`, `&open=settings`, `&reset=1`).
+- Before a release: `npm run check`, `npm run build` and `npm run build:apk`, then screenshot the screens on a local `next start` with `/?sandbox=1&seed=1` (`&tab=weight`, `&open=settings`, `&reset=1`, `&theme=dark`). The user has no preview page; they test on the phone.
 - Node on the user's Windows PC is portable, at `C:\Users\Delta-PC\.local\node` (on the user PATH). In Git Bash, prefix `export PATH="/c/Users/Delta-PC/.local/node:$PATH"`.

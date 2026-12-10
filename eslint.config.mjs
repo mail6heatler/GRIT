@@ -21,6 +21,7 @@ const eslintConfig = [
       "public/sw.js",
       "public/swe-worker*.js",
       "artifacts/**",
+      "android/**",
     ],
   },
 ];

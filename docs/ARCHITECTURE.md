@@ -20,8 +20,8 @@ Science and formulas live in `docs/EVIDENCE.md`; this file is how they get imple
 | Charts | Recharts | From Step 4 |
 | Dates | date-fns | §4.3 |
 | Tests | Vitest + GitHub Actions CI | Engine tested against textbook values; CI runs typecheck, lint, test, build |
-| Hosting | Vercel Hobby | A deployment + test link per push; production changes only by promotion (§6) |
-| Android | Capacitor shell (Step 6) | Loads the live web app; Health Connect steps; APK from GitHub Actions, no Play Store |
+| Hosting | Vercel Hobby, functions in `sin1` | The website (PC) + the `/api` both builds call. Deploys only on a version bump (§6) |
+| Android | **Capacitor 9**, APK from GitHub Actions | The static export runs inside the app, so it opens offline. No Play Store; self-updates from GitHub Releases (§6) |
 
 **Non-goals:** no multi-user, no analytics, no telemetry, no paid API, no AI.
 
@@ -32,13 +32,29 @@ Science and formulas live in `docs/EVIDENCE.md`; this file is how they get imple
 ```
 src/lib/engine/     pure formulas, the only place math lives (rule 10). index.ts re-exports.
 src/lib/            client: db.ts (Dexie), repo.ts (every read/write), sync.ts, store.ts,
-                    mode.ts (sandbox / version), dates.ts, sample.ts (preview data), changelog.ts
-src/server/         server-only: session.ts (cookie, allowed login), db.ts (Neon, schema)
-src/app/api/        auth/login · auth/callback · auth/me · sync · version
-src/app/preview/    the phone-frame preview page
-src/app/sw.ts       service worker source (built to public/sw.js, gitignored)
-src/components/     screens: Setup, Today, WeightTab, Settings, Sheets, TabBar, UpdateBar
+                    api.ts (same call from web or app), nativeAuth.ts, appUpdate.ts,
+                    releaseNotes.ts, changelog.json, mode.ts, dates.ts, sample.ts
+src/server/         server-only: session.ts (cookie/Bearer, app codes), appReturn.ts, db.ts (Neon)
+src/app/api/        auth/login · auth/callback · auth/exchange · auth/me · sync · version
+src/middleware.ts   CORS for the app's origin https://localhost on /api
+src/app/sw.ts       service worker source, website only (built to public/sw.js, gitignored)
+src/components/     screens: Setup, Today, WeightTab, Settings, Sheets, TabBar,
+                    AppUpdate (Android), UpdateBar (website)
+android/            Capacitor project. Own code: ApkUpdaterPlugin.java, MainActivity.java,
+                    manifest (deep link, install permission), build.gradle (version, signing)
+scripts/            build-apk.mjs · release-notes.mjs · vercel-ignore-build.mjs
 ```
+
+**The two builds.** `npm run build` = website on Vercel (server routes, middleware, service
+worker). `npm run build:apk` = static export into `out/` → `cap sync android`; the script
+parks `src/app/api`, `src/middleware.ts` and `src/app/manifest.ts` during the export. In the
+app, `api()` calls `https://grit-pink.vercel.app/api/…` with a Bearer token.
+
+**Sign-in from the app** (`nativeAuth.ts`): PKCE-style. The app keeps a random verifier and
+opens `/api/auth/login?app=1&challenge=sha256(verifier)` in the phone's browser. The callback
+page jumps back to `io.github.mail6heatler.grit://auth?code=…` (a signed, 2-minute code bound to
+the challenge; a button covers browsers that block the jump). `POST /api/auth/exchange`
+{code, verifier} returns the session token. A caught link is useless without the verifier.
 
 ---
 
@@ -120,30 +136,44 @@ server route (`/api/usda/search`), never the client bundle. Saved dishes ("ma's 
 
 ---
 
-## 6. Test first, then release
+## 6. Releases and updates
 
-| Where | What runs | Data |
-|---|---|---|
-| `/preview` (any deploy) | The app in a phone frame: size, light/dark, no-internet switch, go-to-tab, sample data, start fresh | Sandbox: browser DB `grit-sandbox`, never syncs |
-| Deployment URL + `grit-git-main-muzan-vercel.vercel.app` (every push to `main`) | The test link. Built as production but **not** on the production domain (auto-assign off) | Sandbox on every host except `VERCEL_PROJECT_PRODUCTION_URL` (`mode.ts → sandboxFor`), with a "Test copy" strip |
-| Vercel preview (other branches) | `VERCEL_ENV=preview` forces sandbox everywhere | Sandbox only |
-| Production domain `grit-pink.vercel.app` | The real app on the phone and PC | Real Dexie + Neon |
+**A release is a version bump.** Raise `package.json` `version` and add the matching entry
+at the top of `src/lib/changelog.json` (`new` / `changed` / `removed` / `fixed`). A test
+fails if the two disagree. Push to `main`, then:
 
-Release = promote the tested deployment (`request_promote`, or Vercel dashboard →
-Deployments → Promote) when the user says "release". Instant rollback undoes a bad one.
-If Hobby ever refuses staged deployments, fall back to production branch `release` and
-`git push origin main:release`.
+| Who | What happens |
+|---|---|
+| GitHub Actions `check` | typecheck, lint, test, web build (every push) |
+| GitHub Actions `android` | Only if release `vX.Y.Z` does not exist yet: `build:apk` → Gradle `assembleRelease`, signed with the key from secrets `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` → GitHub Release `vX.Y.Z` with `grit-X.Y.Z.apk` and the notes (`scripts/release-notes.mjs`) |
+| Vercel | `scripts/vercel-ignore-build.mjs`: builds only when the live `/api/version` differs from `package.json`, or the commit message has `[deploy]`. Auto-assign is on, so a build goes straight to `grit-pink.vercel.app` |
 
-**Update bar** (`UpdateBar.tsx`): the app registers the service worker itself
-(`skipWaiting: false`). Checks run on open, on visibility and hourly. When a new worker
-is waiting, a bar shows "Update ready: GRIT x.y.z" + the top notes from `/api/version`
-(source: `src/lib/changelog.ts`). **Update** posts `SKIP_WAITING`, then reloads once the
-new worker controls the page. **Later** hides it until the next open. Nothing reloads
-mid-set. `/` is precached with the commit as its revision, so every deploy is an update.
-Bump `package.json` version + add a `changelog.ts` entry for each release.
+versionCode = major·10000 + minor·100 + patch (`android/app/build.gradle` reads
+`package.json`). Never reuse or lower a version.
 
-Step 6 Android shell loads the live web app, so this same bar updates it. Native changes
-ship as a GitHub Release APK (signing key in a GitHub secret, backup kept by the user).
+**Android update box** (`AppUpdate.tsx`, `appUpdate.ts`): checks
+`api.github.com/repos/mail6heatler/GRIT/releases/latest` 2.5 s after open, every 6 h, and on
+return if the last check is over 1 h old (60 unauthenticated calls/hour is plenty). A newer
+version with an `.apk` asset shows the box with its notes. **Update** → native
+`ApkUpdaterPlugin` downloads into `cache/updates/` (GitHub URLs only, progress bar) → Android's
+installer. The first time, Android asks to allow "Install unknown apps" for GRIT; the box
+waits and carries on when the user comes back. **Later** hides it for 24 h. Android itself
+refuses an APK signed with a different key, so a fake release cannot replace the app.
+
+**Website update bar** (`UpdateBar.tsx`, PC only): the service worker waits
+(`skipWaiting: false`); a bar shows the version + notes from `/api/version`; **Update**
+reloads into it. After any update, a one-time "Updated to x.y.z" toast.
+
+**Test copies.** Sandbox (own browser database, never syncs, "Test copy" strip) is on with
+`?sandbox=1`, on Vercel preview builds, and on every host except the production domain
+(`mode.ts → sandboxFor`). The sandbox URL shortcuts (`seed=1`, `reset=1`, `tab=`,
+`open=settings`, `theme=`) exist for screenshot checks before a release.
+
+**Signing key**: `grit-release.p12` (PKCS12, alias `grit`, RSA 4096, 40 years). Copies: the
+user's Desktop folder "GRIT signing key - KEEP SAFE" and the two GitHub secrets. Losing it
+means the phone must uninstall GRIT (export data first) to take a new key. SHA-256:
+`F7:84:8F:1E:D3:40:75:77:12:42:43:0B:C3:D7:70:10:4F:F7:53:54:B6:05:3C:56:5A:73:C0:4F:A7:24:8B:D5`
+(needed to register the app with Google's developer verification before 2027).
 
 ---
 
@@ -178,12 +208,13 @@ daily path get rejected regardless of merit.
 
 | Step | Deliverable | State |
 |---|---|---|
-| 1 | Setup, Today, weigh-ins, typed steps, sign-in, cloud copy, phone preview, update bar, CI | **Built 2026-12-10** |
+| 1 | Setup, Today, weigh-ins, typed steps, sign-in, cloud copy, update bar, CI | **Built 2026-12-10** |
+| 1b | Android APK (Capacitor), in-app update from GitHub Releases, app sign-in | **Built 2026-12-10** (0.2.0) |
 | 2 | Workout: exercise library, sets/reps/kg, rest timer, plates, other sports | |
 | 3 | Food: three tiers, Bangladesh table, barcode, dishes, copy yesterday | |
 | 4 | Weight prediction: trend + adaptive burn (needs ~21 days of data) | |
 | 5 | Progress graphs, personal bests, the extras (water, reminders, backup download) | |
-| 6 | Android: Capacitor, Health Connect steps, APK via GitHub Actions | Test Health Connect on the user's phone first |
+| 6 | Android extras: Health Connect steps (a Capacitor plugin in the app we already ship) | Test on the user's phone first |
 
 ---
 
@@ -195,10 +226,13 @@ daily path get rejected regardless of merit.
 | Neon free plan changes or asks for a card | All data also lives on the phone; backup download in Step 5; sync route is plain SQL, portable |
 | Cloud asleep on first open | The app never waits for it: screens read Dexie, sync retries in the background |
 | Two devices edit the same day | Last write wins per row; rare for one user |
-| A bad release reaches the phone | Test link + preview first; release only on "release"; Vercel instant rollback |
+| A bad release reaches the phone | Checks + screenshots before every bump; CI must pass before the APK builds; fix forward with the next version (Android cannot install a lower one) |
+| Signing key lost | Two copies (Desktop folder + GitHub secrets); user backs the folder up to Google Drive |
+| Google developer verification (global in 2027) | Free "limited distribution" account; register app id + key fingerprint before it applies in Bangladesh |
 | Bangladeshi foods missing from big databases | Bundled Bangladesh table + saved dishes in Step 3 |
 | Adaptive burn misleads on thin data | Blend weight, ±10% caps, 14-day minimum, under-report guard (Step 4) |
 
 ---
 
-*Rewritten 2026-12-10 for Vercel + Neon and the six-step plan.*
+*Rewritten 2026-12-10 for Vercel + Neon and the six-step plan; §6 rewritten the same day for
+the APK and GitHub Releases updates.*

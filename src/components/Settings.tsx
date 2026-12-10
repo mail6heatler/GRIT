@@ -2,22 +2,27 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { formatDistanceToNow } from "date-fns";
+import { isNativeApp } from "@/lib/api";
 import { CHANGELOG } from "@/lib/changelog";
 import type { Profile } from "@/lib/db";
 import { APP_VERSION, COMMIT, isSandbox } from "@/lib/mode";
+import { startNativeSignIn } from "@/lib/nativeAuth";
 import { readLatestTarget } from "@/lib/repo";
 import { useUi } from "@/lib/store";
 import { syncNow } from "@/lib/sync";
-import { refreshAccount } from "./useAppEffects";
+import { requestUpdateCheck } from "./AppUpdate";
+import { NotesList } from "./ReleaseNotes";
+import { signOut } from "./useAppEffects";
 import { IconBack, IconCloud } from "./icons";
 import { Avatar } from "./Setup";
 import { Button, Card, n0 } from "./ui";
 
 export default function Settings({ profile }: { profile: Profile }) {
-  const { setOverlay, sync, account, forcedOffline, online } = useUi();
+  const { setOverlay, sync, account, online } = useUi();
   const target = useLiveQuery(readLatestTarget, [], null);
-  const offline = forcedOffline || !online;
+  const offline = !online;
   const sandbox = isSandbox();
+  const native = isNativeApp();
 
   return (
     <div className="rise fixed inset-0 z-30 overflow-y-auto bg-bg">
@@ -79,13 +84,7 @@ export default function Settings({ profile }: { profile: Profile }) {
                 <Button kind="ghost" onClick={() => void syncNow()}>
                   Copy now
                 </Button>
-                <Button
-                  kind="quiet"
-                  onClick={async () => {
-                    await fetch("/api/auth/me", { method: "DELETE" });
-                    await refreshAccount();
-                  }}
-                >
+                <Button kind="quiet" onClick={() => void signOut()}>
                   Sign out
                 </Button>
               </div>
@@ -93,7 +92,10 @@ export default function Settings({ profile }: { profile: Profile }) {
           ) : account.signInReady ? (
             <>
               <p className="text-[15px] text-mute">Sign in with GitHub to copy your data to the cloud, so your PC sees it too. Your phone keeps working without it.</p>
-              <Button onClick={() => (window.location.href = "/api/auth/login")} className="mt-2">
+              <Button
+                onClick={() => (native ? void startNativeSignIn() : (window.location.href = "/api/auth/login"))}
+                className="mt-2"
+              >
                 Sign in with GitHub
               </Button>
             </>
@@ -103,20 +105,27 @@ export default function Settings({ profile }: { profile: Profile }) {
         </Card>
 
         <Card>
-          <p className="font-bold">GRIT {APP_VERSION}</p>
-          <p className="text-[13px] text-mute">Build {COMMIT}</p>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="font-bold">GRIT {APP_VERSION}</p>
+              <p className="text-[13px] text-mute">
+                {native ? "Android app" : "Website"} · build {COMMIT}
+              </p>
+            </div>
+            {native && !sandbox && (
+              <Button kind="ghost" onClick={() => requestUpdateCheck()} disabled={offline}>
+                Check for updates
+              </Button>
+            )}
+          </div>
           <p className="mt-3 text-[14px] font-bold">What&apos;s new</p>
-          <ul className="mt-1 space-y-3">
-            {CHANGELOG.map((r) => (
+          <ul className="mt-1 space-y-4">
+            {CHANGELOG.slice(0, 5).map((r) => (
               <li key={r.version}>
                 <p className="text-[14px] text-mute">
                   {r.version} · {r.date}
                 </p>
-                <ul className="list-disc pl-5 text-[15px]">
-                  {r.notes.map((n) => (
-                    <li key={n}>{n}</li>
-                  ))}
-                </ul>
+                <NotesList notes={r} />
               </li>
             ))}
           </ul>

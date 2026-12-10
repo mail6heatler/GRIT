@@ -1,3 +1,4 @@
+import { api } from "./api";
 import { getDb, getMeta, SYNCED_TABLES, type SyncedTable } from "./db";
 import { isSandbox } from "./mode";
 import { isOffline, useUi, type SyncStatus } from "./store";
@@ -82,11 +83,10 @@ async function syncRound(): Promise<boolean> {
     });
   }
   const cursor = (await getMeta<number>("cursor")) ?? 0;
-  const res = await fetch("/api/sync", {
+  const res = await api("/api/sync", {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ cursor, changes }),
-    cache: "no-store",
   });
   if (res.status === 401) throw new SyncStop("signed-out");
   if (res.status === 503) throw new SyncStop("not-set-up");

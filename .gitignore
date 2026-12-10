@@ -15,6 +15,7 @@ dist/
 *.png
 !public/**/*.png
 !artifacts/**/*.png
+!android/app/src/main/res/**/*.png
 
 # os
 Thumbs.db
@@ -30,6 +31,12 @@ next-env.d.ts
 .vercel
 /coverage
 *.pem
+# Android signing keys live outside the repo (and in GitHub secrets). Never commit one.
+*.p12
+*.jks
+*.keystore
+*.apk
+*.aab
 public/sw.js
 public/sw.js.map
 public/swe-worker*.js

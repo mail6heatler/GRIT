@@ -1,0 +1,27 @@
+[
+  {
+    "version": "0.2.0",
+    "date": "2026-12-10",
+    "new": [
+      "GRIT is now an Android app you install from an APK file.",
+      "Update box: when a new version is out, GRIT shows what changed and updates itself with one tap.",
+      "Sign in with GitHub from the phone app.",
+      "The phone's back button closes sheets and screens before leaving the app."
+    ],
+    "changed": [
+      "Steps: Today guesses from your own two-week average, not a fixed 5,000.",
+      "Your daily goal follows your usual steps once they change by 1,500 or more."
+    ],
+    "removed": ["The phone preview page."],
+    "fixed": ["The update bar started twice after finishing Setup."]
+  },
+  {
+    "version": "0.1.0",
+    "date": "2026-12-10",
+    "new": [
+      "First version: Setup, Today, weigh-ins and steps.",
+      "Works without internet and keeps your data on the phone.",
+      "Sign in with GitHub to copy your data to the cloud, so your PC sees it too."
+    ]
+  }
+]

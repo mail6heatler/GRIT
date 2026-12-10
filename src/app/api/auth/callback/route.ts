@@ -1,22 +1,29 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { allowed, SESSION_COOKIE, sessionCookieOptions, signSession, STATE_COOKIE } from "@/server/session";
+import { appReturnPage } from "@/server/appReturn";
+import { allowed, SESSION_COOKIE, sessionCookieOptions, signAppCode, signSession, STATE_COOKIE } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
-/** Step 2 of GitHub sign-in: check state, swap the code for a token, check the account, set the session. */
+/**
+ * Step 2 of GitHub sign-in: check state, swap the code for a token, check the account.
+ * Website: set the session cookie. Android app: hand back a one-time code (see nativeAuth.ts).
+ */
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const origin = url.origin;
-  const fail = (why: string) => {
-    const res = NextResponse.redirect(`${origin}/?signin=${why}`);
-    res.cookies.delete(STATE_COOKIE);
+  const [expected, challenge] = ((await cookies()).get(STATE_COOKIE)?.value ?? "").split("~");
+  const app = !!challenge;
+
+  const finish = (res: Response) => {
+    if (res instanceof NextResponse) res.cookies.delete(STATE_COOKIE);
+    else res.headers.append("set-cookie", `${STATE_COOKIE}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
     return res;
   };
+  const fail = (why: string) => finish(app ? appReturnPage({ error: why }) : NextResponse.redirect(`${origin}/?signin=${why}`));
 
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  const expected = (await cookies()).get(STATE_COOKIE)?.value;
   if (!code || !state || !expected || state !== expected) return fail("failed");
 
   const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
@@ -41,10 +48,14 @@ export async function GET(req: Request) {
   if (!user.id || !user.login) return fail("failed");
   if (!allowed(user.login)) return fail("not-allowed");
 
-  const value = signSession({ sub: String(user.id), login: user.login, iat: Math.floor(Date.now() / 1000) });
+  const session = { sub: String(user.id), login: user.login, iat: Math.floor(Date.now() / 1000) };
+  if (app) {
+    const appCode = signAppCode(session, challenge);
+    return appCode ? finish(appReturnPage({ code: appCode })) : fail("not-set-up");
+  }
+  const value = signSession(session);
   if (!value) return fail("not-set-up");
   const res = NextResponse.redirect(`${origin}/?signin=ok`);
   res.cookies.set(SESSION_COOKIE, value, sessionCookieOptions);
-  res.cookies.delete(STATE_COOKIE);
-  return res;
+  return finish(res);
 }

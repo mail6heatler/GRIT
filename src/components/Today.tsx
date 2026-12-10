@@ -20,7 +20,7 @@ import { Avatar } from "./Setup";
 import { Bar, Button, Card, fmt, n0, Ring } from "./ui";
 
 export function OfflineChip() {
-  const offline = useUi((s) => s.forcedOffline || !s.online);
+  const offline = useUi((s) => !s.online);
   if (!offline) return null;
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-tur-soft px-2.5 py-1 text-[13px] font-bold text-tur-ink">

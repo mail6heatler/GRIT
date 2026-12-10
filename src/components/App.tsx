@@ -2,6 +2,7 @@
 
 import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
+import { isNativeApp } from "@/lib/api";
 import { isSandbox } from "@/lib/mode";
 import { readLatestWeighIn, readProfile } from "@/lib/repo";
 import { useUi } from "@/lib/store";
@@ -13,7 +14,8 @@ import Setup from "./Setup";
 import { StepsSheet, WeighInSheet } from "./Sheets";
 import TabBar from "./TabBar";
 import Today from "./Today";
-import UpdateBar from "./UpdateBar";
+import AppUpdate from "./AppUpdate";
+import UpdateBar, { UpdatedToast } from "./UpdateBar";
 import { useAppEffects } from "./useAppEffects";
 import WeightTab from "./WeightTab";
 
@@ -35,8 +37,10 @@ export default function App() {
       <TestCopyStrip />
       <Main />
       <Toast />
-      {/* Mounted once for the whole app, so the service worker registers once. */}
-      <UpdateBar />
+      {/* Mounted once for the whole app. The Android app updates from GitHub Releases,
+          the website through its service worker. */}
+      {isNativeApp() ? <AppUpdate /> : <UpdateBar />}
+      <UpdatedToast />
     </>
   );
 }
