@@ -27,7 +27,19 @@ the provenance tags and the dark/light app palettes are all settled there.
 
 ## Next action
 
-**Wait for the user's "go"** on `artifacts/atoz.html` (the proposal moves GRIT online-first).
+**The user finds the plan too complicated (2026-12-10) and gave a simpler scope.** Their list:
+one-time profile setup (name, photo, weight, height, age, sex, gym questions; editable later);
+calorie burn from phone steps plus a workout library with the right fields per activity (sets/reps/kg
+for lifts, time/distance for running, time for boxing etc.); food logging by hand or online search,
+Bangladesh-aware; predicted weight from the equations, corrected by real weigh-ins; progress graph;
+$0; online and offline. Claude replied: agree, cut the extras (coach, journal, explain screen, year in
+review, integrations, 3 looks). Its notes: a web app can't count steps itself, so v1 types steps and
+v2 may wrap Android with Health Connect. Bundle the Bangladesh food composition table offline. Each
+weigh-in should teach the burn estimate, not just overwrite it. Its suggested extras: copy yesterday,
+water counter, rest timer + plates, PR badges, reminders, Bangla food names, Ramadan slots, export.
+**Waiting on:** Android or iPhone? Bangla UI? Rewrite the plan page to the simple version?
+
+Older: the user's "go" was pending on `artifacts/atoz.html` (the proposal moves GRIT online-first).
 Their picks: look (A Logbook / B One button / C Ask GRIT), cloud (Supabase recommended),
 sign-in, gym equipment, days a week. (AI is decided: none, under the $0 rule.)
 User said **do not start yet** (2026-12-10).
