@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.3.7",
+    "date": "2026-12-11",
+    "new": [
+      "GRIT holds its own opening screen for about two and a half seconds, so you can read it. The name arrives, then “Lift. Log. Repeat.” a word at a time, and a thin line fills underneath while it waits. Tap anywhere to go straight in.",
+      "A quiet line under the greeting: which day of GRIT this is, and how many days you have logged in a row.",
+      "The big numbers count up to where they belong instead of appearing finished, in step with the ring beside them.",
+      "A short buzz under your thumb when you press something. Settings → Look → Buzz on tap switches it off.",
+      "The weigh-in and steps boxes can be flicked down with your thumb to put them away."
+    ],
+    "changed": [
+      "Changing tab fades instead of snapping.",
+      "The Offline label has its own line under the greeting rather than sharing it, which is what was squeezing the greeting on a narrow phone."
+    ],
+    "fixed": [
+      "The flicker on the way in is gone. The white flash between Android’s start screen and GRIT was the app’s own window showing through before the page had drawn; the window and the page are now the same teal with the same dumbbell in the same place, so there is nothing to see in the handover.",
+      "The opening screen used to fade out, come back a second time while GRIT read its database, and then snap to the app. It now lifts once, when the data and the lettering are both ready, and fades into the screen behind it.",
+      "Android no longer zooms its own start icon away while GRIT’s identical one sits still behind it.",
+      "“Good afternoon, …” is no longer cut off. The greeting sizes itself to your phone and wraps to a second line, however long your name is, and the headings on the other screens do the same.",
+      "The phone’s clock and the icons beside it stay readable: light on the teal opening screen, then dark or light with your theme."
+    ]
+  },
+  {
     "version": "0.3.6",
     "date": "2026-12-11",
     "new": [

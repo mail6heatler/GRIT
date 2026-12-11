@@ -7,10 +7,9 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.3.6 pushed (2026-12-11): the greeting, the name on Today, and the motion pass.**
-0.3.5 released green (launch screen + light/dark switch). 0.3.0 was the look-and-goals release (dumbbell icon, recomp,
-pace, target weight, Hall forecast); 0.3.1–0.3.4 are update-box and layout fixes on top;
-0.3.5 adds the launch screen and the light/dark switch.
+**0.3.7 pushed (2026-12-11): the open, the fit and the feel.** 0.3.6 added the greeting and the
+motion pass; 0.3.5 the launch screen and light/dark; 0.3.0 was the look-and-goals release (dumbbell
+icon, recomp, pace, target weight, Hall forecast); 0.3.1–0.3.4 are update-box and layout fixes.
 
 **Two traps found releasing 0.3.5, both now fixed in CI and the mirror.**
 1. *A failed asset upload leaves a draft release.* `gh release create` makes the release a
@@ -31,16 +30,31 @@ only readable signal from outside is the run page's annotations, so CI steps tha
 should echo `::error::` with the reason. Run pages and `releases.atom` on github.com are
 not under the API's 60/hour cap; `api.github.com` is, and that cap is shared with the phone.
 
-**Identity and motion (0.3.6).** The app never said its own name between the launch screen
-and Settings, and never addressed its one user — that was why it read as a web page. The
-dumbbell and GRIT now share Today's date line (no extra height), the heading is
-`greeting()` + `firstName()` from `src/lib/dates.ts`, and "Today" is gone (the tab bar
-already says it). Motion: `.booted .stagger > *` in globals.css rises the cards 50ms apart;
-the `booted` class is added in `App.tsx` as the launch screen starts to fade, because the
-app mounts behind it and the entrance would otherwise play unseen. Press feedback on
-Button/Chip/Card, `Bar` fills from 0 like `Ring`, the chosen tab icon lifts.
-`prefers-reduced-motion` already blanket-disables animation; checked the cards are then
-fully visible rather than stuck on the entrance's first frame.
+**The open, finished in 0.3.7** (user: "a flick while opening the app… stay there 2–3 seconds…
+smooth like butter"). The flick had **three** causes, all now closed. (1) The launch screen faded on a
+750 ms timer while `Main` rendered a *second* `<Launch/>` at full strength until Dexie answered, then
+cut hard to the app. `App.tsx` now has one gate — held 2400 ms **and** data **and** `document.fonts.ready`
+(1500 ms cap) — and fades once over 450 ms; `Main` reports readiness through `onReady` and renders
+`null` until then. A tap anywhere skips the hold (never the loading), so rule 11 is safe. (2) A white
+frame: `AppTheme.NoActionBar` set `android:background`, which is not the window background, so
+AppCompat's white showed before the WebView painted. Now `android:windowBackground` =
+`@drawable/splash` **and** `android.backgroundColor` in `capacitor.config.ts`. (3) Android 12+ zoomed
+its own splash icon away while GRIT's identical one sat still: `MainActivity` removes the system
+splash with no exit animation. The launch screen itself now reveals its words after the logo (the
+logo stays frame-one identical to Android's), which also hides the display font swapping in.
+**Status bar**: `ShellPlugin.java` + `src/lib/shell.ts` + `useStatusBar` colour the bar icons —
+light over the teal, then with the theme. That closes 0.3.5's "needs `@capacitor/status-bar`" note;
+it needed three lines of androidx, not a plugin. Also 0.3.7: `CountUp`, a tab cross-fade, swipe-down
+on sheets, `navigator.vibrate(10)` on presses (VIBRATE permission; Settings → Look → Buzz on tap),
+the day line under the greeting (`dayNumber`/`streakOf`/`dayLine` in dates.ts, `readLoggedDays`),
+and every heading sized in `clamp()` so a long name or weekday cannot be cut — the greeting wraps to
+two lines and the offline chip no longer shares its row.
+
+**Identity and motion (0.3.6).** The dumbbell and GRIT share Today's date line, the heading is
+`greeting()` + `firstName()`, and "Today" is gone (the tab bar says it). `.booted .stagger > *` in
+globals.css rises the cards 50 ms apart; `booted` lands as the launch screen starts to fade, because
+the app mounts behind it. Everything animates *in* from a `from` frame, so `prefers-reduced-motion`
+(a blanket `animation: none`) leaves every screen complete rather than stuck on frame one.
 
 **Launch screen + theme (0.3.5).** Opening GRIT flipped from Android's teal start screen to
 a near-white page with a small logo, then the app — that flip was the reported "glitch".
@@ -50,9 +64,7 @@ the server-rendered HTML, and fades after 750 + 300 ms. Android gets its own
 `drawable-xxxhdpi/splash_icon.png` (art 0.52) so its circular mask cannot clip it.
 `src/lib/theme.ts` holds the system/light/dark choice; a script in `layout.tsx`'s head pins
 `data-theme` before the first paint (in React it flashes the phone's theme first). Settings
-→ **Look**. Still following the phone: the Android **status bar** — matching it needs
-`@capacitor/status-bar`, deliberately not added yet (new native dep, only CI can build it).
-v0.3.0, v0.3.1 and v0.3.2 released green.
+→ **Look**. v0.3.0, v0.3.1 and v0.3.2 released green.
 
 **Why the phone saw no update box — found, 2026-12-10.** GitHub caps unauthenticated
 api.github.com calls at **60 an hour per IP address**, shared by every device on the WiFi.
@@ -71,18 +83,18 @@ it causes the bug. Use the mirror, or `gh` (not installed on the ACER PC).
 - Functions in `sin1` (Singapore). Neon should be Singapore too.
 - Built: Setup, Today, weigh-ins, typed steps, GitHub sign-in (web + app), cloud copy (Neon),
   update box (APK) / update bar (website), CI that builds + signs + releases the APK.
-- `npm run check` = typecheck + lint + **78 tests**, all pass; `npm run build` passes.
+- `npm run check` = typecheck + lint + **99 tests**, all pass; `npm run build` passes.
   Gradle runs only in CI (no JDK / Android SDK on either PC).
-- **`npm run build:apk` would not run on the ACER PC**: it parks `src/app/api` with a rename,
-  and the editor's tsserver holds a handle on the folder, so Windows refuses with EPERM. Close
-  the editor, or let CI do it. Nothing is left parked when it fails.
+- **`npm run build:apk` sometimes refuses on the ACER PC**: it parks `src/app/api` with a rename,
+  and the editor's tsserver can hold a handle on the folder, so Windows answers EPERM. It ran fine
+  on 2026-12-11. If it refuses, close the editor or let CI do it; nothing is left parked either way.
 - Seen on the real phone: install, in-app update, GitHub sign-in from the app.
 
 Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/plan.html`.
 
 ## Next action
 
-1. **Get 0.3.6 onto the phone.** Versions up to 0.3.3 carry the rate-limit bug, so the box may
+1. **Get 0.3.7 onto the phone.** Versions up to 0.3.3 carry the rate-limit bug, so the box may
    still not appear by itself on those: install the APK from
    https://github.com/mail6heatler/GRIT/releases once, by hand, and updates look after
    themselves from then on. Settings → *Check for updates* forces a check and now names the
@@ -120,6 +132,11 @@ stored git credential works).
 ## Decision log
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
+
+- `2026-12-11` **The opening is a screen you read, not a flash** (user: "go with all of it, 2.4s is
+  fine"). 2400 ms hold, one gate, one fade, tap to skip; the three flicker causes above. With it:
+  count-up numbers, tab cross-fade, swipe-down sheets, buzz on tap, status-bar icons, the day line,
+  and `clamp()` headings so nothing is cut on a 320 px phone.
 
 - `2026-12-10` **Settings' version box folds, closed by default** (user, who meant this box rather
   than the floating update card in 0.3.2). Chevron toggles it, `grit:whatsNewOpen` remembers it,

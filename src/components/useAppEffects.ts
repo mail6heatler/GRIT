@@ -9,6 +9,7 @@ import { resetSandbox, seedSample } from "@/lib/sample";
 import { isOffline, useUi, type Tab } from "@/lib/store";
 import { applyTheme, choiceFrom, readTheme } from "@/lib/theme";
 import { syncNow } from "@/lib/sync";
+import { syncStatusBar, type Behind } from "@/lib/shell";
 
 export async function refreshAccount(): Promise<void> {
   const ui = useUi.getState();
@@ -109,4 +110,28 @@ export function useAppEffects() {
       cleanups.forEach((c) => c());
     };
   }, []);
+}
+
+/**
+ * Keeps the phone's status and navigation bar icons readable over whatever GRIT is
+ * drawing: light over the teal launch screen, then light or dark with the theme. GRIT
+ * draws edge to edge, so Android cannot work this out for itself.
+ *
+ * It re-runs when the theme is switched in Settings, and when the phone's own light/dark
+ * setting changes under a GRIT set to follow it.
+ */
+export function useStatusBar(behind: Behind): void {
+  useEffect(() => {
+    syncStatusBar(behind);
+    const again = () => syncStatusBar(behind);
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener("change", again);
+    // Settings pins the choice on <html data-theme>; nothing else touches it.
+    const watch = new MutationObserver(again);
+    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => {
+      media.removeEventListener("change", again);
+      watch.disconnect();
+    };
+  }, [behind]);
 }

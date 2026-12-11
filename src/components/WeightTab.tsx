@@ -5,7 +5,7 @@ import { relativeDay, todayLocal } from "@/lib/dates";
 import { readWeighIns } from "@/lib/repo";
 import { useUi } from "@/lib/store";
 import { OfflineChip } from "./Today";
-import { Button, Card } from "./ui";
+import { Button, Card, CountUp } from "./ui";
 
 export default function WeightTab() {
   const list = useLiveQuery(() => readWeighIns(60), [], []);
@@ -15,15 +15,23 @@ export default function WeightTab() {
 
   return (
     <div className="rise flex flex-col gap-3">
-      <header className="flex items-center justify-between">
-        <h1 className="display text-[26px] font-extrabold">Weight</h1>
+      <header className="flex items-start justify-between gap-2">
+        <h1 className="display text-[clamp(22px,6.6vw,28px)] leading-tight font-extrabold">Weight</h1>
         <OfflineChip />
       </header>
 
       <Card className="flex items-center justify-between gap-3">
         <div>
           <p className="text-[14px] text-mute">Latest</p>
-          <p className="display num text-[28px] font-extrabold leading-tight">{latest ? `${latest.weightKg.toFixed(1)} kg` : "None yet"}</p>
+          <p className="display num text-[28px] font-extrabold leading-tight">
+            {latest ? (
+              <>
+                <CountUp value={latest.weightKg} decimals={1} /> kg
+              </>
+            ) : (
+              "None yet"
+            )}
+          </p>
           {latest && <p className="text-[13px] text-mute">{relativeDay(latest.date, today)}</p>}
         </div>
         <Button onClick={() => setSheet({ kind: "weighin" })}>Weigh in</Button>

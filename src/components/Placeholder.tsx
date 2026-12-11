@@ -6,7 +6,7 @@ export default function Placeholder({ title, step, children, icon }: { title: st
   return (
     <div className="rise flex flex-col gap-3">
       <header className="flex items-center justify-between">
-        <h1 className="display text-[26px] font-extrabold">{title}</h1>
+        <h1 className="display text-[clamp(22px,6.6vw,28px)] leading-tight font-extrabold">{title}</h1>
         <OfflineChip />
       </header>
       <div className="flex flex-col items-center gap-3 rounded-2xl bg-card px-6 py-10 text-center">

@@ -1,5 +1,6 @@
 "use client";
 
+import { tap } from "@/lib/haptics";
 import { useUi, type Tab } from "@/lib/store";
 import { IconFood, IconProgress, IconToday, IconWeight, IconWorkout } from "./icons";
 import { Logo } from "./Logo";
@@ -28,7 +29,10 @@ export default function TabBar() {
           <li key={id}>
             <button
               type="button"
-              onClick={() => setTab(id)}
+              onClick={() => {
+                if (id !== tab) tap();
+                setTab(id);
+              }}
               aria-current={tab === id ? "page" : undefined}
               className={`flex h-full w-full flex-col items-center justify-center gap-0.5 text-[13px] font-semibold transition-colors md:h-16 ${
                 tab === id ? "text-brand-ink" : "text-mute"

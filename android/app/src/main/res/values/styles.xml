@@ -13,6 +13,13 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!--
+          The window Capacitor switches to once the activity is up. Its default is the
+          theme's white (or near-black) page, which showed for a frame or two before the
+          WebView painted. The start screen's own drawable instead: same teal, same
+          dumbbell, same place, so there is nothing to see in the handover.
+        -->
+        <item name="android:windowBackground">@drawable/splash</item>
     </style>
 
 

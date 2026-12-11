@@ -109,6 +109,43 @@ input[type="number"] {
 .sheet-in {
   animation: sheet-in 0.22s ease-out;
 }
+/*
+ * The opening.
+ *
+ * Everything here starts from the final state and animates *in* from a `from` frame, so
+ * switching animation off (the reduced-motion rule below) leaves the screen complete
+ * rather than stuck on an invisible first frame.
+ */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* No fill mode: the backdrop that uses this must be able to fade back out, and an
+   animation holding its last frame would win over the class that does it. */
+.fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+/* The launch screen's name and words, hung off a logo that never moves. */
+.fade-up {
+  animation: rise 0.34s ease-out both;
+}
+/* The hairline under "Lift. Log. Repeat.", filling across the hold so the wait reads as
+   deliberate rather than stuck. Scale, not width: it costs the phone nothing. */
+@keyframes line-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.line-fill {
+  transform-origin: left;
+  animation: line-fill 1.5s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+}
+/* Changing tab: the new screen fades up over the old one's place, so nothing snaps. */
+.tab-in {
+  animation: fade-in 0.14s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

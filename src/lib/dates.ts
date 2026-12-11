@@ -47,3 +47,38 @@ export function greeting(now: Date = new Date()): string {
 export function firstName(name: string | undefined | null): string {
   return (name ?? "").trim().split(/\s+/)[0] ?? "";
 }
+
+/** Which day of GRIT a date is, counting the day you set it up as day 1. */
+export function dayNumber(createdAt: number, today: string = todayLocal()): number {
+  const from = localDate(new Date(createdAt));
+  return Math.max(1, differenceInCalendarDays(parseISO(today), parseISO(from)) + 1);
+}
+
+/**
+ * Days logged in a row, counting back from today.
+ *
+ * Nothing written for today yet does **not** break the run: the day is not over, so the
+ * count runs back from yesterday instead. A streak that broke two days ago is 0.
+ */
+export function streakOf(days: Iterable<string>, today: string = todayLocal()): number {
+  const has = new Set(days);
+  let day = has.has(today) ? today : shiftDate(today, -1);
+  let n = 0;
+  while (has.has(day)) {
+    n++;
+    day = shiftDate(day, -1);
+  }
+  return n;
+}
+
+/**
+ * The quiet line under the greeting: how long you have had GRIT, and whether you are
+ * keeping it fed. Never scolds — an empty day says what is missing, not that you failed.
+ */
+export function dayLine({ day, streak, loggedToday }: { day: number; streak: number; loggedToday: boolean }): string {
+  const d = `Day ${day}`;
+  if (streak >= 2) return `${d} · ${streak} days in a row`;
+  if (streak === 1) return `${d} · logged ${loggedToday ? "today" : "yesterday"}`;
+  if (day === 1) return `${d} · your first numbers go in today`;
+  return `${d} · nothing logged yet`;
+}

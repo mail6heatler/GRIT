@@ -1,7 +1,7 @@
 "use client";
 
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { isNativeApp } from "@/lib/api";
 import { isSandbox } from "@/lib/mode";
 import { readLatestWeighIn, readProfile } from "@/lib/repo";
@@ -16,31 +16,75 @@ import TabBar from "./TabBar";
 import Today from "./Today";
 import AppUpdate from "./AppUpdate";
 import UpdateBar, { UpdatedToast } from "./UpdateBar";
-import { useAppEffects } from "./useAppEffects";
+import { useAppEffects, useStatusBar } from "./useAppEffects";
 import WeightTab from "./WeightTab";
 
 /**
- * How long GRIT's own launch screen is held after it is ready to go. Android's start
- * screen hands over the moment the WebView paints, which can be too quick to read, and a
- * screen that appears and vanishes in two frames is what reads as a glitch. Short enough
- * that it costs the 60-second logging path nothing: it only happens on a cold start.
+ * How long GRIT's own launch screen is held: long enough to read the name and the line
+ * under it, which is what it is for. Android's start screen hands over the moment the
+ * WebView paints, and a brand screen that appears and vanishes in two frames is exactly
+ * what reads as a glitch.
+ *
+ * It costs the 60-second logging path nothing: only a cold start sees it, and a tap
+ * anywhere skips the rest of the wait.
  */
-const LAUNCH_MS = 750;
-const FADE_MS = 300;
+const HOLD_MS = 2400;
+const FADE_MS = 450;
+/**
+ * The launch screen also waits for the database and the fonts, so the app is never
+ * revealed half-built — but neither may hold it hostage, hence the cap.
+ */
+const WAIT_CAP_MS = 1500;
 
 export default function App() {
   // The database lives in the browser, so render nothing data-dependent on the server.
   const [mounted, setMounted] = useState(false);
+  // The three things the launch screen waits for. It lifts once, when all of them are in.
+  const [held, setHeld] = useState(false);
+  const [fonts, setFonts] = useState(false);
+  const [data, setData] = useState(false);
   const [launch, setLaunch] = useState<"up" | "fading" | "gone">("up");
   useEffect(() => setMounted(true), []);
+
   useEffect(() => {
-    const out = setTimeout(() => setLaunch("fading"), LAUNCH_MS);
-    const gone = setTimeout(() => setLaunch("gone"), LAUNCH_MS + FADE_MS);
+    const id = setTimeout(() => setHeld(true), HOLD_MS);
+    return () => clearTimeout(id);
+  }, []);
+
+  /* The display font arriving late would re-draw "GRIT" under the reader's eyes, which is
+     its own small flick. Waiting for it costs nothing: the files are on the phone. */
+  useEffect(() => {
+    let live = true;
+    const done = () => live && setFonts(true);
+    const cap = setTimeout(done, WAIT_CAP_MS);
+    if (document.fonts) void document.fonts.ready.then(done, done);
+    else done();
     return () => {
-      clearTimeout(out);
-      clearTimeout(gone);
+      live = false;
+      clearTimeout(cap);
     };
   }, []);
+
+  /* A tap says "I have read it". It skips the hold, never the loading. */
+  useEffect(() => {
+    if (launch !== "up") return;
+    const skip = () => setHeld(true);
+    window.addEventListener("pointerdown", skip);
+    return () => window.removeEventListener("pointerdown", skip);
+  }, [launch]);
+
+  const dataIsIn = useCallback(() => setData(true), []);
+  const ready = mounted && held && fonts && data;
+  useEffect(() => {
+    if (!ready || launch !== "up") return;
+    setLaunch("fading");
+    const id = setTimeout(() => setLaunch("gone"), FADE_MS);
+    return () => clearTimeout(id);
+  }, [ready, launch]);
+
+  // While the teal screen is up it is what the phone's status bar sits over.
+  useStatusBar(launch === "up" ? "brand" : "page");
+
   // Server render and first frame: the same launch screen, so nothing flashes or moves.
   if (!mounted) return <Launch />;
   return (
@@ -50,7 +94,7 @@ export default function App() {
        screen begins to fade, so the two movements are one. */
     <div className={launch === "up" ? undefined : "booted"}>
       <TestCopyStrip />
-      <Main />
+      <Main onReady={dataIsIn} />
       <Toast />
       {/* Mounted once for the whole app. The Android app updates from GitHub Releases,
           the website through its service worker. */}
@@ -61,13 +105,24 @@ export default function App() {
   );
 }
 
-function Main() {
+function Main({ onReady }: { onReady: () => void }) {
   useAppEffects();
   const profile = useLiveQuery(readProfile, [], undefined);
   const latest = useLiveQuery(readLatestWeighIn, [], null);
   const { tab, overlay, sheet, setOverlay } = useUi();
 
-  if (profile === undefined) return <Launch />;
+  /* Tells the launch screen the database has answered — including "there is no profile
+     yet", which means setup. Nothing is shown until it has, so the first thing seen is
+     always a finished screen. */
+  const loaded = profile !== undefined;
+  useEffect(() => {
+    if (loaded) onReady();
+  }, [loaded, onReady]);
+
+  // Nothing to draw yet: the launch screen is still covering this, and will not lift
+  // until `onReady` has fired. Never a second launch screen — that one used to pop back
+  // in at full strength after the first had faded.
+  if (profile === undefined) return null;
   if (profile === null) return <Setup onDone={() => undefined} />;
   if (overlay === "edit-setup") {
     return <Setup initial={profile} initialWeightKg={latest?.weightKg} onDone={() => setOverlay("settings")} onCancel={() => setOverlay("settings")} />;
@@ -76,23 +131,26 @@ function Main() {
   return (
     <div className="md:pl-24">
       <main className="mx-auto max-w-xl px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-10">
-        {tab === "today" && <Today profile={profile} />}
-        {tab === "weight" && <WeightTab />}
-        {tab === "workout" && (
-          <Placeholder title="Workout" step={2} icon={<IconWorkout />}>
-            The exercise library, sets, reps and kg, the rest timer, plates, and other sports like running and boxing.
-          </Placeholder>
-        )}
-        {tab === "food" && (
-          <Placeholder title="Food" step={3} icon={<IconFood />}>
-            Bangladeshi foods with Bangla names, online search, barcode scan, your own dishes, and copy yesterday.
-          </Placeholder>
-        )}
-        {tab === "progress" && (
-          <Placeholder title="Progress" step={5} icon={<IconProgress />}>
-            Graphs of your weight, calories, lifts and steps, and personal bests.
-          </Placeholder>
-        )}
+        {/* Keyed on the tab so changing screens is a short fade, not a snap. */}
+        <div key={tab} className="tab-in">
+          {tab === "today" && <Today profile={profile} />}
+          {tab === "weight" && <WeightTab />}
+          {tab === "workout" && (
+            <Placeholder title="Workout" step={2} icon={<IconWorkout />}>
+              The exercise library, sets, reps and kg, the rest timer, plates, and other sports like running and boxing.
+            </Placeholder>
+          )}
+          {tab === "food" && (
+            <Placeholder title="Food" step={3} icon={<IconFood />}>
+              Bangladeshi foods with Bangla names, online search, barcode scan, your own dishes, and copy yesterday.
+            </Placeholder>
+          )}
+          {tab === "progress" && (
+            <Placeholder title="Progress" step={5} icon={<IconProgress />}>
+              Graphs of your weight, calories, lifts and steps, and personal bests.
+            </Placeholder>
+          )}
+        </div>
       </main>
       <TabBar />
       {sheet?.kind === "weighin" && <WeighInSheet date={sheet.date} />}

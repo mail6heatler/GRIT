@@ -54,6 +54,22 @@ export async function readWeighIns(limit = 60): Promise<BodyLog[]> {
     .toArray();
 }
 
+/**
+ * The days something was written for, newest first: a weigh-in or typed steps.
+ * Only used for the run of days on Today, so a few months is more than enough.
+ */
+export async function readLoggedDays(limit = 120): Promise<string[]> {
+  const db = getDb();
+  const [body, daily] = await Promise.all([
+    db.bodyLog.orderBy("date").reverse().filter((r) => !r.deleted).limit(limit).toArray(),
+    db.dailyLog.orderBy("date").reverse().filter((d) => !d.deleted && typeof d.steps === "number").limit(limit).toArray(),
+  ]);
+  const days = new Set<string>();
+  for (const r of body) days.add(r.date);
+  for (const d of daily) days.add(d.date);
+  return [...days].sort().reverse();
+}
+
 export async function readDay(date: string): Promise<DailyLog | null> {
   const d = await getDb().dailyLog.get(date);
   return d && !d.deleted ? d : null;

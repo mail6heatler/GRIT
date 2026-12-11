@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { isNativeApp } from "@/lib/api";
 import { CHANGELOG } from "@/lib/changelog";
 import type { Profile } from "@/lib/db";
+import { hapticsOn, setHaptics } from "@/lib/haptics";
 import { APP_VERSION, COMMIT, isSandbox } from "@/lib/mode";
 import { startNativeSignIn } from "@/lib/nativeAuth";
 import { readLatestTarget } from "@/lib/repo";
@@ -34,6 +35,13 @@ export default function Settings({ profile }: { profile: Profile }) {
   const pickTheme = (t: ThemeChoice) => {
     setTheme(t);
     setThemeChoice(t);
+  };
+  // Stored in localStorage, read on the client only, so it starts as its default here.
+  const [buzz, setBuzz] = useState(true);
+  useEffect(() => setBuzz(hapticsOn()), []);
+  const pickBuzz = (on: boolean) => {
+    setHaptics(on);
+    setBuzz(on);
   };
   // What's new is long, so the box starts closed and remembers how you left it.
   const [openNotes, setOpenNotes] = useState(false);
@@ -155,6 +163,22 @@ export default function Settings({ profile }: { profile: Profile }) {
                 {t.label}
               </Chip>
             ))}
+          </div>
+
+          {/* Same card, because Settings is meant to stay short. */}
+          <div className="mt-3 border-t border-line pt-3">
+            <p className="font-bold">Buzz on tap</p>
+            <p className="mt-0.5 text-[15px] text-mute">
+              {buzz ? "A short buzz under your thumb when you press something." : "Off. Nothing buzzes."}
+            </p>
+            <div className="mt-2 flex gap-2" role="radiogroup" aria-label="Buzz on tap">
+              <Chip on={buzz} onClick={() => pickBuzz(true)}>
+                On
+              </Chip>
+              <Chip on={!buzz} onClick={() => pickBuzz(false)}>
+                Off
+              </Chip>
+            </div>
           </div>
         </Card>
 

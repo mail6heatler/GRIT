@@ -11,20 +11,20 @@ import {
   neatBaseline,
   stepsKcal,
 } from "@/lib/engine";
-import { firstName, greeting, longDate, relativeDay, todayLocal } from "@/lib/dates";
+import { dayLine, dayNumber, firstName, greeting, longDate, relativeDay, streakOf, todayLocal } from "@/lib/dates";
 import type { Profile } from "@/lib/db";
-import { readDay, readLatestTarget, readLatestWeighIn, readTypicalSteps } from "@/lib/repo";
+import { readDay, readLatestTarget, readLatestWeighIn, readLoggedDays, readTypicalSteps } from "@/lib/repo";
 import { useUi } from "@/lib/store";
 import { IconWifiOff } from "./icons";
 import { Logo } from "./Logo";
 import { Avatar } from "./Setup";
-import { Bar, Button, Card, fmt, n0, Ring } from "./ui";
+import { Bar, Button, Card, CountUp, fmt, n0, Ring } from "./ui";
 
 export function OfflineChip() {
   const offline = useUi((s) => !s.online);
   if (!offline) return null;
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-tur-soft px-2.5 py-1 text-[13px] font-bold text-tur-ink">
+    <span className="inline-flex self-start items-center gap-1 rounded-full bg-tur-soft px-2.5 py-1 text-[13px] font-bold text-tur-ink">
       <IconWifiOff className="size-3.5" /> Offline, saved on phone
     </span>
   );
@@ -36,11 +36,15 @@ export default function Today({ profile }: { profile: Profile }) {
   const weigh = useLiveQuery(readLatestWeighIn, [], null);
   const day = useLiveQuery(() => readDay(today), [today], null);
   const usual = useLiveQuery(() => readTypicalSteps(today), [today], undefined);
+  const logged = useLiveQuery(readLoggedDays, [], undefined);
   const { setSheet, setOverlay } = useUi();
   const [why, setWhy] = useState(false);
   // Read once per mount: the heading must not change under you while you are reading it.
   const [hello] = useState(greeting);
   const who = firstName(profile.name);
+  const line = logged
+    ? dayLine({ day: dayNumber(profile.createdAt, today), streak: streakOf(logged, today), loggedToday: logged.includes(today) })
+    : "";
 
   const kg = weigh?.weightKg ?? 70;
   const ree = mifflinRee({ sex: profile.sex, kg, cm: profile.heightCm, age: ageOn(profile.ageYears, profile.ageAsOf, today) });
@@ -64,33 +68,38 @@ export default function Today({ profile }: { profile: Profile }) {
 
   return (
     <div className="stagger flex flex-col gap-3">
-      <header className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
+      {/* The greeting is the widest text on the screen, and a long name or a 15-letter
+          weekday must not cut it off: it is sized in vw, wraps to a second line, and the
+          only thing sharing its row is the 40px avatar. The offline chip used to sit here
+          too, which left the greeting about a third of a narrow phone. */}
+      <header className="flex items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
           {/* The one place in the app that says whose app this is. It shares the date's
               line so it costs no height on a screen meant to be read at a glance. */}
-          <p className="flex items-center gap-1.5 text-[14px] text-mute">
+          <p className="flex items-center gap-1.5 text-[clamp(12.5px,3.6vw,14px)] text-mute">
             <Logo size={22} color="var(--ink)" />
             <span className="display font-extrabold tracking-[0.06em] text-ink">GRIT</span>
             <span aria-hidden>·</span>
             <span className="truncate">{longDate(today)}</span>
           </p>
-          <h1 className="display truncate text-[26px] leading-tight font-extrabold">
+          <h1 className="display text-[clamp(21px,6.6vw,28px)] leading-[1.15] font-extrabold text-balance">
             {hello}
             {who && <>, {who}</>}
           </h1>
+          {line && <p className="mt-0.5 text-[clamp(12.5px,3.5vw,13.5px)] text-mute">{line}</p>}
         </div>
-        <div className="flex items-center gap-2">
-          <OfflineChip />
-          <button type="button" onClick={() => setOverlay("settings")} aria-label="Settings and profile">
-            <Avatar name={profile.name} photo={profile.photo} size={40} />
-          </button>
-        </div>
+        <button type="button" onClick={() => setOverlay("settings")} aria-label="Settings and profile" className="shrink-0">
+          <Avatar name={profile.name} photo={profile.photo} size={40} />
+        </button>
       </header>
+      <OfflineChip />
 
       <Card>
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
           <Ring value={eaten.value} max={goal?.value ?? 1}>
-            <span className="display num block text-[26px] leading-none font-extrabold tracking-tight">{n0(left)}</span>
+            <span className="display num block text-[26px] leading-none font-extrabold tracking-tight">
+              <CountUp value={left} />
+            </span>
             <span className="mt-1 block text-[12.5px] leading-none text-mute">kcal left</span>
           </Ring>
           <dl className="grid gap-1.5 text-[15px]">
