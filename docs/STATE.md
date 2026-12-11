@@ -7,9 +7,41 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.3.7 pushed (2026-12-11): the open, the fit and the feel.** 0.3.6 added the greeting and the
-motion pass; 0.3.5 the launch screen and light/dark; 0.3.0 was the look-and-goals release (dumbbell
-icon, recomp, pace, target weight, Hall forecast); 0.3.1–0.3.4 are update-box and layout fixes.
+**0.4.0 built (2026-12-12): Step 2, Workout.** The gym screen is done and the app now
+logs training. 0.3.5–0.3.7 were the opening, the theme and the fit; 0.3.0 the look-and-goals
+release; 0.3.1–0.3.4 update-box and layout fixes.
+
+**What Step 2 ships.** A live session screen (start → add exercise → log sets → finish),
+a **bundled library of 45 lifts and 21 sports** (`src/lib/exercises.ts`, data not formulas,
+works at zero signal), sets with weight / reps / **RIR**, a one-tap *repeat last set*, a rest
+timer that starts itself (120 s compound, 90 s isolation, EVIDENCE §7.3) and follows you to
+other tabs, the plate calculator, cardio priced from **quoted compendium METs with their
+activity codes**, hard sets per muscle over the last 7 days against §7.2's 10–20, and an
+estimated 1RM per exercise. Today gained a Training card, its burn now counts training, and
+**a logged run's steps come off the day's step count** (§3.5 — the same walking must never be
+paid for twice; verified in the browser: 7,046 steps − 4,800 covered moved burn 2,274 → 2,439).
+
+**New engine modules** (`strength.ts`, `plates.ts`), both pure and fully tested:
+RIR confidence by training age, Epley/Brzycki 1RM capped at 12 effective reps, hard-set
+counting, volume load, rest, the next-set suggestion, and what goes on the bar.
+`npm run check` = **159 tests** (was 99). Keytel is still **not implemented** on purpose:
+nothing reads heart rate, and an unused formula is a liability (ARCHITECTURE §7).
+
+**GRIT's own judgement calls are now written down** in **EVIDENCE §7.7** rather than buried
+in code: the 0.5 share for a helper muscle, the −1 rep novice RIR discount, a novice's
+10–14 set target, the walking/running cadences used only for step de-duplication, and
+pricing a session's lifting at elapsed time **less** logged cardio. §3.1 gained a second
+table of 27 other-sport METs, each with its 2024 Adult Compendium activity code.
+
+**Dexie is at schema v2** (`exercises`, `workoutSessions`, `setLogs`); all three sync, and
+the server route's table list was widened to match. A `setLog` snapshots the exercise name
+and muscles, a session its body weight and kcal — same reasoning as rule 5.
+
+**A gotcha that cost time twice this session:** on this PC, writing a source file and
+starting vitest **in the same shell command** makes the first run fail every test file with
+`TypeError: Cannot read properties of undefined (reading 'config')`. It is a transform-cache
+race, not a defect — the identical suite passes on the next run, and three consecutive
+`npm run check` runs were green. Do not go hunting for a circular import; just run it again.
 
 **Two traps found releasing 0.3.5, both now fixed in CI and the mirror.**
 1. *A failed asset upload leaves a draft release.* `gh release create` makes the release a
@@ -81,9 +113,10 @@ it causes the bug. Use the mirror, or `gh` (not installed on the ACER PC).
   Later versions arrive as an update box in the app (notes + one tap + Android's "Update?").
 - Website https://grit-pink.vercel.app: the phone's API (sign-in, sync). PC use is paused.
 - Functions in `sin1` (Singapore). Neon should be Singapore too.
-- Built: Setup, Today, weigh-ins, typed steps, GitHub sign-in (web + app), cloud copy (Neon),
-  update box (APK) / update bar (website), CI that builds + signs + releases the APK.
-- `npm run check` = typecheck + lint + **99 tests**, all pass; `npm run build` passes.
+- Built: Setup, Today, weigh-ins, typed steps, **Workout (Step 2)**, GitHub sign-in (web +
+  app), cloud copy (Neon), update box (APK) / update bar (website), CI that builds + signs
+  + releases the APK.
+- `npm run check` = typecheck + lint + **159 tests**, all pass; `npm run build` passes.
   Gradle runs only in CI (no JDK / Android SDK on either PC).
 - **`npm run build:apk` sometimes refuses on the ACER PC**: it parks `src/app/api` with a rename,
   and the editor's tsserver can hold a handle on the folder, so Windows answers EPERM. It ran fine
@@ -94,14 +127,22 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Next action
 
-1. **Get 0.3.7 onto the phone.** Versions up to 0.3.3 carry the rate-limit bug, so the box may
-   still not appear by itself on those: install the APK from
-   https://github.com/mail6heatler/GRIT/releases once, by hand, and updates look after
-   themselves from then on. Settings → *Check for updates* forces a check and now names the
-   reason when it fails. The launcher icon changes with 0.3.0.
-2. Then **Step 2: Workout** (exercise library, sets/reps/kg, rest timer, plates, other sports).
-3. Before 2027: free Google "limited distribution" developer account; register app id
+1. **Push 0.4.0 and get it on the phone.** CI builds + signs the APK and publishes the
+   release on the version bump; the installed app should offer it within minutes. Check
+   https://github.com/mail6heatler/GRIT/actions, then the mirror
+   (`curl -s https://grit-pink.vercel.app/api/release`) rather than api.github.com.
+2. **Use it in the gym for a week before building more.** Step 2's real test is whether a
+   set still takes two taps with cold hands and a rest timer running. Note anything that
+   slows it down — that is worth more than the next feature.
+3. Then **Step 3: Food** (three tiers, Bangladesh table bundled offline, barcode, saved
+   dishes, copy yesterday). The biggest step by far.
+4. Before 2027: free Google "limited distribution" developer account; register app id
    `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).
+
+**Deliberately not built in Step 2**, so it is a decision and not an oversight: workout
+templates / saved routines (the picker's most-used-first ordering and the next-set
+suggestion cover most of it), supersets, and per-exercise progress graphs — those belong
+with the other graphs in Step 5.
 
 Done 2026-12-10: Neon (`grit-db`, Singapore, free, created by Claude via the Vercel CLI already
 logged in on this PC: `npx vercel integration add neon … --billing-plan free_v3 -e production`
@@ -132,6 +173,15 @@ stored git credential works).
 ## Decision log
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
+
+- `2026-12-12` **Step 2 built: Workout** (user: "yes start step 2"). Library bundled as data
+  rather than seeded into the database, so it needs no migration and no network. Cardio METs
+  are **quoted with compendium codes**, and an activity with no published cost is left out
+  rather than guessed — swimming and outdoor cycling were added only after reading their
+  tables. Progression is plain double progression because the user is a beginner, and a
+  novice's reported RIR is read one rep closer to failure (§7.4), which makes both the 1RM
+  estimate and the load jump conservative. An exercise you have actually logged is never
+  hidden by the equipment filter: the Setup answer is a sketch, the history is fact.
 
 - `2026-12-11` **The opening is a screen you read, not a flash** (user: "go with all of it, 2.4s is
   fine"). 2400 ms hold, one gate, one fade, tap to skip; the three flicker causes above. With it:

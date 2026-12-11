@@ -1,15 +1,40 @@
-import { computeTargets, ageOn, DEFAULT_STEPS, type DayActivity, type Goal, type Pace, type Sex } from "./engine";
-import { getDb, KEY_FIELD, type BodyLog, type DailyLog, type Equipment, type Profile, type SyncedTable, type Target } from "./db";
+import {
+  computeTargets,
+  ageOn,
+  DEFAULT_STEPS,
+  netMetKcal,
+  RESISTANCE_MODERATE_MET,
+  stepsCovered,
+  type DayActivity,
+  type Goal,
+  type Pace,
+  type Sex,
+} from "./engine";
+import {
+  getDb,
+  KEY_FIELD,
+  type BodyLog,
+  type CustomExercise,
+  type DailyLog,
+  type Equipment,
+  type Profile,
+  type SetLog,
+  type SyncedTable,
+  type Target,
+  type WorkoutSession,
+} from "./db";
 import { shiftDate, todayLocal } from "./dates";
+import { findMovement, LIBRARY, type Effort, type Movement } from "./exercises";
 import { requestSync } from "./sync";
 
-type Row = Profile | BodyLog | DailyLog | Target;
+type Row = Profile | BodyLog | DailyLog | Target | CustomExercise | WorkoutSession | SetLog;
 
 /** Every write goes through here: stamp updatedAt, store, and queue it in the outbox. */
 async function writeRows(entries: { tbl: SyncedTable; row: Row }[]): Promise<void> {
   const db = getDb();
   const now = Date.now();
-  await db.transaction("rw", [db.profile, db.bodyLog, db.dailyLog, db.targets, db.outbox], async () => {
+  const tables = [db.profile, db.bodyLog, db.dailyLog, db.targets, db.exercises, db.workoutSessions, db.setLogs, db.outbox];
+  await db.transaction("rw", tables, async () => {
     for (const { tbl, row } of entries) {
       const stamped = { ...row, updatedAt: now };
       await db.table(tbl).put(stamped);
@@ -221,4 +246,293 @@ export async function refreshTargetsForSteps(): Promise<Target | null> {
   if (!profile || !target || typical === undefined) return null;
   const basis = target.basisSteps ?? DEFAULT_STEPS[profile.dayActivity];
   return Math.abs(typical - basis) >= RECOMPUTE_STEPS ? refreshTargets("steps") : null;
+}
+
+// ---------- workouts (Step 2) ----------
+
+/**
+ * Every movement available: the bundled library, plus anything the user added. A custom
+ * row with the same id as a bundled one wins, which is how a built-in gets corrected
+ * without touching the app.
+ */
+export async function readMovements(): Promise<Movement[]> {
+  const custom = await getDb().exercises.filter((e) => !e.deleted).toArray();
+  if (custom.length === 0) return LIBRARY;
+  const byId = new Map<string, Movement>(LIBRARY.map((m) => [m.id, m]));
+  for (const c of custom) byId.set(c.id, c);
+  return [...byId.values()];
+}
+
+/** A movement by id, custom rows included. Falls back to the bundled library. */
+export async function readMovement(id: string): Promise<Movement | undefined> {
+  const custom = await getDb().exercises.get(id);
+  return custom && !custom.deleted ? custom : findMovement(id);
+}
+
+export async function saveCustomExercise(m: Movement): Promise<void> {
+  const existing = await getDb().exercises.get(m.id);
+  const row: CustomExercise = { ...m, createdAt: existing?.createdAt ?? Date.now(), updatedAt: 0 };
+  await writeRows([{ tbl: "exercises", row }]);
+}
+
+/** The session being logged right now: today's, not yet finished. */
+export async function readOpenSession(today = todayLocal()): Promise<WorkoutSession | null> {
+  const s = await getDb()
+    .workoutSessions.where("date")
+    .equals(today)
+    .filter((r) => !r.deleted && !r.endedAt)
+    .first();
+  return s ?? null;
+}
+
+export async function readSession(id: string): Promise<WorkoutSession | null> {
+  const s = await getDb().workoutSessions.get(id);
+  return s && !s.deleted ? s : null;
+}
+
+export async function readSessionSets(sessionId: string): Promise<SetLog[]> {
+  const sets = await getDb().setLogs.where("sessionId").equals(sessionId).filter((r) => !r.deleted).toArray();
+  return sets.sort((a, b) => a.order - b.order);
+}
+
+export async function readRecentSessions(limit = 20): Promise<WorkoutSession[]> {
+  return getDb()
+    .workoutSessions.orderBy("startedAt")
+    .reverse()
+    .filter((r) => !r.deleted && !!r.endedAt)
+    .limit(limit)
+    .toArray();
+}
+
+/** Every set logged in a date range, for the week's volume (EVIDENCE §7.2). */
+export async function readSetsBetween(from: string, toInclusive: string): Promise<SetLog[]> {
+  return getDb()
+    .setLogs.where("date")
+    .between(from, toInclusive, true, true)
+    .filter((r) => !r.deleted)
+    .toArray();
+}
+
+/**
+ * The sets of one exercise the last time it was trained, newest session first and not
+ * counting the session in hand. This is what the next-set suggestion reads (EVIDENCE §7.3).
+ */
+export async function readLastSetsFor(exerciseId: string, exceptSessionId?: string): Promise<SetLog[]> {
+  const rows = await getDb()
+    .setLogs.where("exerciseId")
+    .equals(exerciseId)
+    .filter((r) => !r.deleted && r.sessionId !== exceptSessionId && (r.reps ?? 0) > 0)
+    .toArray();
+  if (rows.length === 0) return [];
+  const newest = rows.reduce((a, b) => (b.createdAt > a.createdAt ? b : a));
+  return rows
+    .filter((r) => r.sessionId === newest.sessionId)
+    .sort((a, b) => a.order - b.order);
+}
+
+export async function startSession(today = todayLocal()): Promise<WorkoutSession> {
+  const open = await readOpenSession(today);
+  if (open) return open;
+  const now = Date.now();
+  const row: WorkoutSession = {
+    id: crypto.randomUUID(),
+    date: today,
+    startedAt: now,
+    createdAt: now,
+    updatedAt: 0,
+  };
+  await writeRows([{ tbl: "workoutSessions", row }]);
+  return row;
+}
+
+/**
+ * Minutes of lifting a session should be priced at: the time it was open, less any cardio
+ * logged inside it. A 20-minute run during the session is already paid for by its own
+ * entry, and charging the clock for it as well would count it twice (EVIDENCE §3.1).
+ */
+export function liftingMinutes(session: WorkoutSession, sets: SetLog[], now = Date.now()): number {
+  const elapsed = ((session.endedAt ?? now) - session.startedAt) / 60000;
+  const cardio = sets.reduce((s, x) => s + (x.kind === "cardio" ? (x.minutes ?? 0) : 0), 0);
+  return Math.max(0, Math.round(elapsed - cardio));
+}
+
+/** True when the session has at least one set of lifting in it. */
+function hasLifting(sets: SetLog[]): boolean {
+  return sets.some((s) => s.kind === "resistance");
+}
+
+/**
+ * Close a session and price it. The lifting is charged once, net of resting (rule 1), at
+ * the body weight on the day (a snapshot, rule 5), and at the effort the user picked.
+ */
+export async function finishSession(
+  id: string,
+  opts: { minutes?: number; met?: number; note?: string } = {},
+): Promise<WorkoutSession | null> {
+  const session = await readSession(id);
+  if (!session) return null;
+  const sets = await readSessionSets(id);
+  const weigh = await readLatestWeighIn();
+  const now = Date.now();
+  const ended = { ...session, endedAt: now };
+  const minutes = opts.minutes ?? liftingMinutes(ended, sets, now);
+  const met = opts.met ?? RESISTANCE_MODERATE_MET;
+  const bodyKg = weigh?.weightKg;
+  const kcal = hasLifting(sets) && bodyKg ? Math.round(netMetKcal(met, bodyKg, minutes).value) : 0;
+  const row: WorkoutSession = {
+    ...ended,
+    minutes,
+    met,
+    bodyKg,
+    kcal,
+    note: opts.note?.trim() || undefined,
+    updatedAt: 0,
+  };
+  await writeRows([{ tbl: "workoutSessions", row }]);
+  return row;
+}
+
+/** Throw away a session and everything in it. */
+export async function deleteSession(id: string): Promise<void> {
+  const session = await readSession(id);
+  if (!session) return;
+  const sets = await readSessionSets(id);
+  await writeRows([
+    { tbl: "workoutSessions", row: { ...session, deleted: true } },
+    ...sets.map((s) => ({ tbl: "setLogs" as SyncedTable, row: { ...s, deleted: true } })),
+  ]);
+}
+
+export interface SetInput {
+  sessionId: string;
+  date: string;
+  movement: Movement;
+  order: number;
+  weightKg?: number;
+  reps?: number;
+  rir?: number;
+}
+
+/** Log one set of lifting. */
+export async function logSet(input: SetInput): Promise<SetLog> {
+  const m = input.movement;
+  const row: SetLog = {
+    id: crypto.randomUUID(),
+    sessionId: input.sessionId,
+    date: input.date,
+    exerciseId: m.id,
+    exerciseName: m.name,
+    kind: "resistance",
+    order: input.order,
+    primary: m.primary,
+    secondary: m.secondary,
+    compound: m.compound,
+    weightKg: input.weightKg,
+    reps: input.reps,
+    seconds: m.seconds,
+    rir: input.rir,
+    createdAt: Date.now(),
+    updatedAt: 0,
+  };
+  await writeRows([{ tbl: "setLogs", row }]);
+  return row;
+}
+
+export async function updateSet(row: SetLog): Promise<void> {
+  await writeRows([{ tbl: "setLogs", row }]);
+}
+
+export async function deleteSet(id: string): Promise<void> {
+  const row = await getDb().setLogs.get(id);
+  if (!row) return;
+  await writeRows([{ tbl: "setLogs", row: { ...row, deleted: true } }]);
+}
+
+export interface CardioInput {
+  sessionId: string;
+  date: string;
+  movement: Movement;
+  order: number;
+  minutes: number;
+  effort: Effort;
+}
+
+/**
+ * Log a bout of cardio or another sport. Priced at log time from the body weight then,
+ * net of resting (rule 1), and recording the steps it covers so the day does not pay for
+ * the same walking twice (EVIDENCE §3.5).
+ */
+export async function logCardio(input: CardioInput): Promise<SetLog> {
+  const weigh = await readLatestWeighIn();
+  const kg = weigh?.weightKg;
+  const { movement: m, effort, minutes } = input;
+  const row: SetLog = {
+    id: crypto.randomUUID(),
+    sessionId: input.sessionId,
+    date: input.date,
+    exerciseId: m.id,
+    exerciseName: m.name,
+    kind: "cardio",
+    order: input.order,
+    minutes,
+    met: effort.met,
+    effortLabel: effort.label,
+    kcal: kg ? Math.round(netMetKcal(effort.met, kg, minutes).value) : undefined,
+    stepsCovered: effort.cadenceSpm ? Math.round(stepsCovered(minutes, effort.cadenceSpm).value) : undefined,
+    cite: effort.cite,
+    createdAt: Date.now(),
+    updatedAt: 0,
+  };
+  await writeRows([{ tbl: "setLogs", row }]);
+  return row;
+}
+
+export interface DayExercise {
+  /** Net kcal from everything logged that day: finished lifting plus every cardio bout. */
+  kcal: number;
+  /** Steps already paid for by a logged walk or run, to come off the day's count. */
+  stepsCovered: number;
+  sessions: number;
+  /** A workout is running right now, so its lifting is not priced yet. */
+  open: boolean;
+}
+
+/**
+ * What the day's training costs, for Today's burn.
+ *
+ * A session still open contributes its cardio but not its lifting: the lifting is priced
+ * from how long it ran, which is not known until it is finished. The number therefore
+ * arrives when the session closes rather than creeping up all afternoon.
+ */
+export async function readDayExercise(date: string): Promise<DayExercise> {
+  const db = getDb();
+  const [sessions, sets] = await Promise.all([
+    db.workoutSessions.where("date").equals(date).filter((r) => !r.deleted).toArray(),
+    db.setLogs.where("date").equals(date).filter((r) => !r.deleted).toArray(),
+  ]);
+  const lifting = sessions.reduce((s, x) => s + (x.endedAt ? (x.kcal ?? 0) : 0), 0);
+  const cardio = sets.reduce((s, x) => s + (x.kind === "cardio" ? (x.kcal ?? 0) : 0), 0);
+  return {
+    kcal: lifting + cardio,
+    stepsCovered: sets.reduce((s, x) => s + (x.stepsCovered ?? 0), 0),
+    sessions: sessions.filter((x) => !!x.endedAt).length,
+    open: sessions.some((x) => !x.endedAt),
+  };
+}
+
+/**
+ * Movement ids used lately, most-used first. The picker opens on these: after a fortnight
+ * the same handful of lifts covers almost every session, which is the whole reason the
+ * picker is not an alphabetical list of ninety exercises.
+ */
+export async function readRecentExerciseIds(days = 30, today = todayLocal()): Promise<string[]> {
+  const sets = await readSetsBetween(shiftDate(today, -days), today);
+  const count = new Map<string, number>();
+  for (const s of sets) count.set(s.exerciseId, (count.get(s.exerciseId) ?? 0) + 1);
+  return [...count.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+}
+
+/** Hard sets per muscle over the last 7 days (EVIDENCE §7.2). */
+export async function readWeekSets(today = todayLocal()): Promise<SetLog[]> {
+  return readSetsBetween(shiftDate(today, -6), today);
 }

@@ -13,9 +13,9 @@ import {
 } from "@/lib/engine";
 import { dayLine, dayNumber, firstName, greeting, longDate, relativeDay, streakOf, todayLocal } from "@/lib/dates";
 import type { Profile } from "@/lib/db";
-import { readDay, readLatestTarget, readLatestWeighIn, readLoggedDays, readTypicalSteps } from "@/lib/repo";
+import { readDay, readDayExercise, readLatestTarget, readLatestWeighIn, readLoggedDays, readTypicalSteps } from "@/lib/repo";
 import { useUi } from "@/lib/store";
-import { IconWifiOff } from "./icons";
+import { IconWifiOff, IconWorkout } from "./icons";
 import { Logo } from "./Logo";
 import { Avatar } from "./Setup";
 import { Bar, Button, Card, CountUp, fmt, n0, Ring } from "./ui";
@@ -37,7 +37,8 @@ export default function Today({ profile }: { profile: Profile }) {
   const day = useLiveQuery(() => readDay(today), [today], null);
   const usual = useLiveQuery(() => readTypicalSteps(today), [today], undefined);
   const logged = useLiveQuery(readLoggedDays, [], undefined);
-  const { setSheet, setOverlay } = useUi();
+  const training = useLiveQuery(() => readDayExercise(today), [today], undefined);
+  const { setSheet, setOverlay, setTab } = useUi();
   const [why, setWhy] = useState(false);
   // Read once per mount: the heading must not change under you while you are reading it.
   const [hello] = useState(greeting);
@@ -53,7 +54,12 @@ export default function Today({ profile }: { profile: Profile }) {
   const steps = typed
     ? fig(day!.steps!, "steps", "measured")
     : fig(usual ?? DEFAULT_STEPS[profile.dayActivity], "steps", "estimated");
-  const stepK = stepsKcal(steps.value, kg);
+  /* Steps a logged walk or run already accounts for come off the day's count before it is
+     priced, or the same walking gets paid for twice (EVIDENCE §3.5). */
+  const covered = training?.stepsCovered ?? 0;
+  const netSteps = Math.max(0, steps.value - covered);
+  const stepK = stepsKcal(netSteps, kg);
+  const exerciseKcal = training?.kcal ?? 0;
   const eaten = fig(0, "kcal", "measured");
   const goal = target ? fig(target.kcal, "kcal", "modeled") : null;
   // Food logging arrives in Step 3; until then digestion is estimated from the day's goal.
@@ -61,7 +67,7 @@ export default function Today({ profile }: { profile: Profile }) {
     reeKcal: ree.value,
     neatBaselineKcal: neatBaseline(ree.value, profile.dayActivity).value,
     stepsKcal: stepK.value,
-    exerciseKcal: 0,
+    exerciseKcal,
     intakeKcal: eaten.value > 0 ? eaten.value : (goal?.value ?? 0),
   });
   const left = goal ? Math.max(0, goal.value - eaten.value) : 0;
@@ -136,9 +142,35 @@ export default function Today({ profile }: { profile: Profile }) {
           ) : (
             <p className="font-bold text-brand-ink">Add steps</p>
           )}
-          <p className="text-[13px] text-mute">{typed ? fmt(stepK) : `guessing ${n0(steps.value)}`}</p>
+          <p className="text-[13px] text-mute">
+            {typed ? fmt(stepK) : `guessing ${n0(steps.value)}`}
+            {covered > 0 && ` · ${n0(covered)} already in your session`}
+          </p>
         </Card>
       </div>
+
+      <Card onClick={() => setTab("workout")}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-[14px] text-mute">Training</p>
+            {training?.open ? (
+              <p className="font-bold text-brand-ink">Workout running — finish it</p>
+            ) : exerciseKcal > 0 ? (
+              <p className="num font-bold">
+                {n0(exerciseKcal)} kcal{" "}
+                <span className="font-normal text-mute">
+                  · {training!.sessions > 0 ? `${training!.sessions} ${training!.sessions === 1 ? "session" : "sessions"}` : "cardio"}
+                </span>
+              </p>
+            ) : (
+              <p className="font-bold text-brand-ink">Log a workout</p>
+            )}
+          </div>
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand-ink">
+            <IconWorkout className="size-5" />
+          </span>
+        </div>
+      </Card>
 
       <Card className="flex items-center justify-between gap-3">
         <div>
@@ -156,7 +188,7 @@ export default function Today({ profile }: { profile: Profile }) {
         </Button>
       </Card>
 
-      <p className="px-1 text-[14px] text-mute">Workouts arrive in Step 2 and food in Step 3.</p>
+      <p className="px-1 text-[14px] text-mute">Food arrives in Step 3.</p>
     </div>
   );
 }

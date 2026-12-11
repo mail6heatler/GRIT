@@ -4,7 +4,7 @@ import { getSession } from "@/server/session";
 
 export const dynamic = "force-dynamic";
 
-const TABLES = new Set(["profile", "bodyLog", "dailyLog", "targets"]);
+const TABLES = new Set(["profile", "bodyLog", "dailyLog", "targets", "exercises", "workoutSessions", "setLogs"]);
 const MAX_CHANGES = 500;
 const MAX_ROW_BYTES = 200_000;
 const PAGE = 500;

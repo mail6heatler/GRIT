@@ -35,3 +35,19 @@ export function typicalGymKcalPerDay(daysPerWeek: number, kg: number, minutes = 
     cite: "EVIDENCE §3.1",
   });
 }
+
+/** Resistance training, vigorous effort / free weights (EVIDENCE §3.1, compendium 02050). */
+export const RESISTANCE_VIGOROUS_MET = 6.0;
+
+/**
+ * Steps a logged walk or run already accounts for (EVIDENCE §3.5).
+ *
+ * The day's step count and a logged walk are the same walking, and adding both would pay
+ * for it twice. A cardio entry with a cadence reports the steps it covers, and the day
+ * subtracts them from the phone's count before pricing what is left.
+ */
+export function stepsCovered(minutes: number, cadenceSpm: number): Figure {
+  return fig(Math.max(0, minutes) * Math.max(0, cadenceSpm), "steps", "modeled", {
+    cite: "EVIDENCE §3.5",
+  });
+}

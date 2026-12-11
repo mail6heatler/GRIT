@@ -144,6 +144,44 @@ Representative METs (bundle the table locally — it is free and offline-safe):
 | Rowing ergometer, moderate (~100 W) | 7.0 |
 | Circuit training, vigorous | 8.0 |
 
+**Other sports, added for Step 2.** Quoted from the 2024 Adult Compendium with the
+activity code, so each one can be checked against the published table. Activities with no
+published cost are left out of the app rather than estimated.
+
+| Activity | MET | Code |
+|---|---|---|
+| Boxing, punching bag | 5.8 | 15110 |
+| Boxing, sparring | 7.8 | 15120 |
+| Football (soccer), casual | 7.0 | 15610 |
+| Football (soccer), competitive | 9.5 | 15605 |
+| Cricket, batting / bowling / fielding | 4.8 | 15150 |
+| Badminton, social | 5.5 | 15030 |
+| Badminton, competitive | 7.0 | 15020 |
+| Basketball, general | 7.5 | 15055 |
+| Basketball, game | 8.0 | 15040 |
+| Table tennis | 4.0 | 15660 |
+| Volleyball, non-competitive | 3.0 | 15720 |
+| Swimming, leisurely (not laps) | 6.0 | 18310 |
+| Swimming laps, freestyle, recreational | 5.8 | 18240 |
+| Swimming laps, freestyle, vigorous | 9.8 | 18230 |
+| Bicycling, 10–11.9 mph, light | 6.8 | 01020 |
+| Bicycling, 12–13.9 mph, moderate | 8.0 | 01030 |
+| Bicycling, 14–15.9 mph, vigorous | 10.0 | 01040 |
+| Rope skipping, general | 11.0 | 02068 |
+| Stair-treadmill ergometer, general | 9.3 | 02065 |
+| Elliptical, vigorous | 9.0 | 02049 |
+| Rowing ergometer, <100 W, moderate | 5.0 | 02071 |
+| Rowing ergometer, 100–149 W, vigorous | 7.5 | 02072 |
+| Circuit training, moderate | 5.0 | 02035 |
+| Calisthenics, moderate | 3.8 | 02022 |
+| Calisthenics, vigorous | 7.5 | 02020 |
+| Yoga, general | 2.3 | 02175 |
+| Stretching, mild | 2.3 | 02101 |
+
+Codes read from https://pacompendium.com on 2026-12-12. The Compendium prints estimated
+values in red rather than tagging them in the text, so a value taken from there should be
+re-checked on the page before being treated as measured.
+
 ### 3.2 Heart-rate method (if an HR strap/watch is available)
 
 Keytel et al. regression, kcal/min:
@@ -509,6 +547,20 @@ Adjust for RIR by treating reps as `reps + RIR` before applying the formula.
 `volume_load = Σ (sets × reps × load)` — useful per-muscle trend line, but it
 rewards high-rep light work. Never use it alone to judge progress.
 
+### 7.7 GRIT's own choices, where the literature does not reach
+Recorded here rather than buried in code, because each one is a judgement call and
+not a finding. All are implemented in `src/lib/engine/strength.ts`.
+
+| Choice | Value | Why |
+|---|---|---|
+| A helper muscle's share of a set | **0.5** | §7.2 counts sets per muscle but does not say what a triceps earns from a bench press. Half is the common practice; counting it as a whole set would double the apparent chest-and-triceps volume of any push day. |
+| Novice RIR discount | **−1 rep** | §7.4: novices systematically underestimate proximity to failure. Reading a reported RIR one rep closer to failure makes the 1RM estimate smaller and the load progression slower — conservative in both directions. |
+| Weekly target for a novice | **10–14 sets** | The bottom of §7.2's 10–20 band, built into rather than opened at. A default that starts at 20 buys fatigue before it buys muscle in someone who has been training a month. |
+| Walking cadence for step de-duplication | **100 / 120 steps·min⁻¹** | 100 is §3.5's cited moderate cadence; 120 is the brisk pace in the same row. Used only to subtract a logged walk's steps from the day's count, so the sensitivity is low. |
+| Running cadence | **160 / 175 steps·min⁻¹** | An assumption, not a citation. Same purpose and the same low sensitivity as above. |
+| How a lifting session is priced | elapsed time **less** logged cardio minutes | A run logged inside a gym session is already paid for by its own entry (§3.1); charging the session clock for it as well would count the same work twice. |
+| Default rest | **120 s compound, 90 s isolation** | §7.3 asks for ≥2 min on compound work for hypertrophy and strength, and does not require it of isolation work. |
+
 ---
 
 ## 8. Recovery
@@ -671,4 +723,4 @@ feature, not an afterthought.
 
 ---
 
-*Last reviewed: 2026-12-05*
+*Last reviewed: 2026-12-12. §3.1 other-sports table and §7.7 added for Step 2.*

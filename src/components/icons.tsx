@@ -86,3 +86,30 @@ export const IconTrash = (p: P) => (
     <path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
   </svg>
 );
+export const IconPlus = (p: P) => (
+  <svg {...base} strokeWidth={2.2} {...p}>
+    <path d="M12 5.5v13M5.5 12h13" />
+  </svg>
+);
+export const IconTimer = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="12" cy="13.5" r="7.5" />
+    <path d="M12 10v3.5l2.5 1.5M9.5 3h5" />
+  </svg>
+);
+export const IconFlag = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M6 21V4M6 4.5h11l-2 4 2 4H6" />
+  </svg>
+);
+export const IconRepeat = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M4 8.5A4.5 4.5 0 0 1 8.5 4H18l-2.5-2.5M20 15.5A4.5 4.5 0 0 1 15.5 20H6l2.5 2.5" />
+  </svg>
+);
+export const IconSearch = (p: P) => (
+  <svg {...base} {...p}>
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="M15.5 15.5L21 21" />
+  </svg>
+);

@@ -5,3 +5,5 @@ export * from "./energy";
 export * from "./exercise";
 export * from "./targets";
 export * from "./forecast";
+export * from "./strength";
+export * from "./plates";

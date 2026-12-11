@@ -82,3 +82,21 @@ export function dayLine({ day, streak, loggedToday }: { day: number; streak: num
   if (day === 1) return `${d} · your first numbers go in today`;
   return `${d} · nothing logged yet`;
 }
+
+/**
+ * A duration as "1:30" or "12:05", for the rest timer and a session's length.
+ * Seconds only; nothing in GRIT runs long enough to need hours.
+ */
+export function mmss(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** "45 min", or "1 h 20 min" once it is long enough for that to read better. */
+export function minutesLabel(minutes: number): string {
+  const m = Math.max(0, Math.round(minutes));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  return rest === 0 ? `${h} h` : `${h} h ${rest} min`;
+}

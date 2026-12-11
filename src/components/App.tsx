@@ -6,7 +6,7 @@ import { isNativeApp } from "@/lib/api";
 import { isSandbox } from "@/lib/mode";
 import { readLatestWeighIn, readProfile } from "@/lib/repo";
 import { useUi } from "@/lib/store";
-import { IconFood, IconProgress, IconWorkout } from "./icons";
+import { IconFood, IconProgress } from "./icons";
 import Launch from "./Launch";
 import Placeholder from "./Placeholder";
 import Settings from "./Settings";
@@ -14,6 +14,16 @@ import Setup from "./Setup";
 import { StepsSheet, WeighInSheet } from "./Sheets";
 import TabBar from "./TabBar";
 import Today from "./Today";
+import Workout, { RestPill } from "./Workout";
+import {
+  EditSetSheet,
+  ExercisePickerSheet,
+  FinishSheet,
+  LogCardioSheet,
+  LogSetSheet,
+  PlatesSheet,
+  SessionSheet,
+} from "./WorkoutSheets";
 import AppUpdate from "./AppUpdate";
 import UpdateBar, { UpdatedToast } from "./UpdateBar";
 import { useAppEffects, useStatusBar } from "./useAppEffects";
@@ -135,11 +145,7 @@ function Main({ onReady }: { onReady: () => void }) {
         <div key={tab} className="tab-in">
           {tab === "today" && <Today profile={profile} />}
           {tab === "weight" && <WeightTab />}
-          {tab === "workout" && (
-            <Placeholder title="Workout" step={2} icon={<IconWorkout />}>
-              The exercise library, sets, reps and kg, the rest timer, plates, and other sports like running and boxing.
-            </Placeholder>
-          )}
+          {tab === "workout" && <Workout profile={profile} />}
           {tab === "food" && (
             <Placeholder title="Food" step={3} icon={<IconFood />}>
               Bangladeshi foods with Bangla names, online search, barcode scan, your own dishes, and copy yesterday.
@@ -153,8 +159,18 @@ function Main({ onReady }: { onReady: () => void }) {
         </div>
       </main>
       <TabBar />
+      {/* Above the tab bar on every screen: resting is when people wander off to Today. */}
+      <RestPill />
       {sheet?.kind === "weighin" && <WeighInSheet date={sheet.date} />}
       {sheet?.kind === "steps" && <StepsSheet />}
+      {sheet?.kind === "pick-exercise" && <ExercisePickerSheet sport={false} />}
+      {sheet?.kind === "pick-sport" && <ExercisePickerSheet sport />}
+      {sheet?.kind === "log-set" && <LogSetSheet exerciseId={sheet.exerciseId} />}
+      {sheet?.kind === "edit-set" && <EditSetSheet setId={sheet.setId} />}
+      {sheet?.kind === "log-cardio" && <LogCardioSheet exerciseId={sheet.exerciseId} />}
+      {sheet?.kind === "finish-session" && <FinishSheet />}
+      {sheet?.kind === "plates" && <PlatesSheet weightKg={sheet.weightKg} />}
+      {sheet?.kind === "session" && <SessionSheet sessionId={sheet.sessionId} />}
       {overlay === "settings" && <Settings profile={profile} />}
     </div>
   );

@@ -33,13 +33,14 @@ Science and formulas live in `docs/EVIDENCE.md`; this file is how they get imple
 src/lib/engine/     pure formulas, the only place math lives (rule 10). index.ts re-exports.
 src/lib/            client: db.ts (Dexie), repo.ts (every read/write), sync.ts, store.ts,
                     api.ts (same call from web or app), nativeAuth.ts, appUpdate.ts,
-                    releaseNotes.ts, changelog.json, mode.ts, dates.ts, sample.ts
+                    releaseNotes.ts, changelog.json, mode.ts, dates.ts, sample.ts,
+                    exercises.ts (the bundled exercise library: data, not formulas)
 src/server/         server-only: session.ts (cookie/Bearer, app codes), appReturn.ts, db.ts (Neon)
 src/app/api/        auth/login · auth/callback · auth/exchange · auth/me · sync · version
 src/middleware.ts   CORS for the app's origin https://localhost on /api
 src/app/sw.ts       service worker source, website only (built to public/sw.js, gitignored)
-src/components/     screens: Setup, Today, WeightTab, Settings, Sheets, TabBar,
-                    AppUpdate (Android), UpdateBar (website)
+src/components/     screens: Setup, Today, Workout (+ WorkoutSheets), WeightTab, Settings,
+                    Sheets, TabBar, AppUpdate (Android), UpdateBar (website)
 android/            Capacitor project. Own code: ApkUpdaterPlugin.java, MainActivity.java,
                     manifest (deep link, install permission), build.gradle (version, signing)
 scripts/            build-apk.mjs · release-notes.mjs · vercel-ignore-build.mjs
@@ -79,8 +80,9 @@ records(owner, tbl, key, data jsonb, updated_at bigint, deleted bool, seq bigint
   Skipped when offline, signed out, or in sandbox mode. 401 → "signed out", 503 → "cloud not set up".
 - Server limits: known tables only, ≤ 500 changes a call, ≤ 200 KB a row.
 
-**Synced tables:** `profile`, `bodyLog`, `dailyLog`, `targets`. Later steps add their
-own tables to `SYNCED_TABLES` + `KEY_FIELD`; the server route needs only its table list.
+**Synced tables:** `profile`, `bodyLog`, `dailyLog`, `targets`, `exercises`,
+`workoutSessions`, `setLogs`. Later steps add their own tables to `SYNCED_TABLES` +
+`KEY_FIELD`; the server route needs only its table list.
 
 **Photo:** shrunk to a 256 px JPEG in the browser and stored in `profile.photo` (about
 20 KB). No blob storage.
@@ -96,18 +98,29 @@ bodyLog    // date(PK), weightKg
 dailyLog   // date(PK), steps?, stepsSource 'typed'|'health-connect'
 targets    // id, effectiveFrom, kcal, proteinG, fatG, carbG, source, basisKg, basisSteps?,
            //   rationale, citeRefs[], flags[], createdAt
+exercises  // id, …Movement: only what the user added. The library is bundled, not stored
+workoutSessions // id, date, startedAt, endedAt?, minutes?, met?, bodyKg?, kcal?, note?
+setLogs    // id, sessionId, date, exerciseId, exerciseName, kind, order, primary[],
+           //   secondary[], compound?, weightKg?, reps?, seconds?, rir?,
+           //   minutes?, met?, effortLabel?, stepsCovered?, kcal?, cite?
 outbox     // ++seq, tbl, key          (phone only)
 meta       // key → value: sync cursor (phone only)
 ```
 
-Planned: Step 2 `exercises`, `workoutSessions`, `setLogs` · Step 3 `foods`, `recipes`,
-`foodEntries` · Step 4 `tdeeEstimates`.
+Dexie schema **v2** adds the three workout tables; the v1 declaration stays so a phone
+that has been away upgrades through it.
+
+Planned: Step 3 `foods`, `recipes`, `foodEntries` · Step 4 `tdeeEstimates`.
 
 Every synced row carries `updatedAt` (epoch ms) and optional `deleted`.
 
 ### 4.1 `macrosSnapshot` is denormalised on purpose
 A food entry stores the macros **as computed at log time**. If a food's protein value
 is fixed later, history must not rewrite itself (rule 5).
+
+A `setLog` copies in the exercise's **name and muscles**, and a `workoutSession` its
+**body weight and kcal**, for the same reason: renaming a movement or stepping on the
+scale next month must not re-write a workout you already did.
 
 ### 4.2 `targets` is append-only, effective-dated
 Never mutate a row (rule 6). A new row is appended, with its plain-English rationale,
@@ -188,9 +201,12 @@ means the phone must uninstall GRIT (export data first) to take a new key. SHA-2
 | `energy.ts` | Mifflin–St Jeor, TEF 10%, NEAT baseline, day burn, formula TDEE | §1, §2 |
 | `exercise.ts` | Net MET kcal `(MET−1)·3.5·kg/200`, steps kcal, typical gym day | §3 |
 | `targets.ts` | Goal kcal, floors, protein-first macros, rationale text | §4, §6, §11 |
+| `strength.ts` | RIR confidence, estimated 1RM, hard sets per muscle, volume load, rest, next-set suggestion | §7 |
+| `plates.ts` | Bars, what goes on each side, the smallest load jump available | — |
 
-Later: `trend.ts` + `adaptive.ts` (Step 4, §5), `strength.ts` (Step 2/5, §7),
-`rules.ts` safety checks (§11, §13.8). Keytel stays type-guarded to cardio (rule 8).
+Later: `trend.ts` + `adaptive.ts` (Step 4, §5), `rules.ts` safety checks (§11, §13.8).
+Keytel is **not implemented**: nothing in GRIT reads heart rate yet, and an unused formula
+is a liability. When it arrives it stays type-guarded to cardio (rule 8).
 
 ---
 
@@ -210,7 +226,7 @@ daily path get rejected regardless of merit.
 |---|---|---|
 | 1 | Setup, Today, weigh-ins, typed steps, sign-in, cloud copy, update bar, CI | **Built 2026-12-10** |
 | 1b | Android APK (Capacitor), in-app update from GitHub Releases, app sign-in | **Built 2026-12-10** (0.2.0) |
-| 2 | Workout: exercise library, sets/reps/kg, rest timer, plates, other sports | |
+| 2 | Workout: exercise library, sets/reps/kg, rest timer, plates, other sports | **Built 2026-12-12** (0.4.0) |
 | 3 | Food: three tiers, Bangladesh table, barcode, dishes, copy yesterday | |
 | 4 | Weight prediction: trend + adaptive burn (needs ~21 days of data) | |
 | 5 | Progress graphs, personal bests, the extras (water, reminders, backup download) | |
@@ -235,4 +251,5 @@ daily path get rejected regardless of merit.
 ---
 
 *Rewritten 2026-12-10 for Vercel + Neon and the six-step plan; §6 rewritten the same day for
-the APK and GitHub Releases updates.*
+the APK and GitHub Releases updates. §4 and §7 extended 2026-12-12 for Step 2's workout
+tables and the strength engine.*

@@ -1,6 +1,7 @@
-import { computeTargets, DEFAULT_STEPS, ftInToCm } from "./engine";
-import { getDb, type BodyLog, type DailyLog, type Profile, type Target } from "./db";
+import { computeTargets, DEFAULT_STEPS, ftInToCm, netMetKcal, RESISTANCE_MODERATE_MET, stepsCovered } from "./engine";
+import { getDb, type BodyLog, type DailyLog, type Profile, type SetLog, type Target, type WorkoutSession } from "./db";
 import { shiftDate, todayLocal } from "./dates";
+import { findMovement } from "./exercises";
 import { refreshTargetsForSteps } from "./repo";
 
 /**
@@ -25,7 +26,7 @@ export async function seedSample(): Promise<void> {
     heightCm: ftInToCm(5, 7),
     goal: "lose",
     dayActivity: "sitting",
-    equipment: ["dumbbells", "barbell"],
+    equipment: ["dumbbells", "barbell", "bench", "machines", "cables"],
     gymDaysPerWeek: 3,
     createdAt: now - 27 * 864e5,
     updatedAt: now,
@@ -69,12 +70,26 @@ export async function seedSample(): Promise<void> {
     updatedAt: now,
   };
 
-  await db.transaction("rw", [db.profile, db.bodyLog, db.dailyLog, db.targets, db.outbox, db.meta], async () => {
-    await Promise.all([db.profile.clear(), db.bodyLog.clear(), db.dailyLog.clear(), db.targets.clear(), db.outbox.clear()]);
+  const { sessions, sets } = sampleWorkouts(start, 78);
+
+  const tables = [db.profile, db.bodyLog, db.dailyLog, db.targets, db.exercises, db.workoutSessions, db.setLogs, db.outbox, db.meta];
+  await db.transaction("rw", tables, async () => {
+    await Promise.all([
+      db.profile.clear(),
+      db.bodyLog.clear(),
+      db.dailyLog.clear(),
+      db.targets.clear(),
+      db.exercises.clear(),
+      db.workoutSessions.clear(),
+      db.setLogs.clear(),
+      db.outbox.clear(),
+    ]);
     await db.profile.put(profile);
     await db.bodyLog.bulkPut(body);
     await db.dailyLog.bulkPut(days);
     await db.targets.put(target);
+    await db.workoutSessions.bulkPut(sessions);
+    await db.setLogs.bulkPut(sets);
   });
   // Four weeks of typed steps: the goal follows them, as it would for a real user.
   await refreshTargetsForSteps();
@@ -83,14 +98,136 @@ export async function seedSample(): Promise<void> {
 export async function resetSandbox(): Promise<void> {
   const db = getDb();
   if (!db.name.includes("sandbox")) throw new Error("reset is for the preview only");
-  await db.transaction("rw", [db.profile, db.bodyLog, db.dailyLog, db.targets, db.outbox, db.meta], async () => {
+  const tables = [db.profile, db.bodyLog, db.dailyLog, db.targets, db.exercises, db.workoutSessions, db.setLogs, db.outbox, db.meta];
+  await db.transaction("rw", tables, async () => {
     await Promise.all([
       db.profile.clear(),
       db.bodyLog.clear(),
       db.dailyLog.clear(),
       db.targets.clear(),
+      db.exercises.clear(),
+      db.workoutSessions.clear(),
+      db.setLogs.clear(),
       db.outbox.clear(),
       db.meta.clear(),
     ]);
   });
+}
+
+/**
+ * Four weeks of a three-day rotation, loads creeping up a plate at a time, plus a run in
+ * the last week so the step de-duplication on Today has something to subtract.
+ */
+function sampleWorkouts(start: string, kg: number): { sessions: WorkoutSession[]; sets: SetLog[] } {
+  const rotation: { id: string; startKg: number; stepKg: number; reps: number }[][] = [
+    [
+      { id: "bench-press", startKg: 40, stepKg: 2.5, reps: 8 },
+      { id: "db-shoulder-press", startKg: 12, stepKg: 2, reps: 10 },
+      { id: "triceps-pushdown", startKg: 20, stepKg: 2.5, reps: 12 },
+    ],
+    [
+      { id: "lat-pulldown", startKg: 35, stepKg: 2.5, reps: 10 },
+      { id: "barbell-row", startKg: 35, stepKg: 2.5, reps: 8 },
+      { id: "db-curl", startKg: 10, stepKg: 2, reps: 12 },
+    ],
+    [
+      { id: "back-squat", startKg: 45, stepKg: 5, reps: 8 },
+      { id: "romanian-deadlift", startKg: 40, stepKg: 2.5, reps: 8 },
+      { id: "machine-calf-raise", startKg: 50, stepKg: 5, reps: 15 },
+    ],
+  ];
+
+  const sessions: WorkoutSession[] = [];
+  const sets: SetLog[] = [];
+  let n = 0;
+
+  for (let i = 0; i < 27; i++) {
+    if (![0, 2, 4].includes(i % 7)) continue;
+    const date = shiftDate(start, i);
+    const week = Math.floor(i / 7);
+    const plan = rotation[n % rotation.length]!;
+    const startedAt = new Date(`${date}T18:00:00`).getTime();
+    const minutes = 48;
+    const id = `sample-session-${n}`;
+    sessions.push({
+      id,
+      date,
+      startedAt,
+      endedAt: startedAt + minutes * 60_000,
+      minutes,
+      met: RESISTANCE_MODERATE_MET,
+      bodyKg: kg,
+      kcal: Math.round(netMetKcal(RESISTANCE_MODERATE_MET, kg, minutes).value),
+      createdAt: startedAt,
+      updatedAt: Date.now(),
+    });
+
+    let order = 0;
+    for (const ex of plan) {
+      const m = findMovement(ex.id)!;
+      const weightKg = ex.startKg + week * ex.stepKg;
+      for (let setNo = 0; setNo < 3; setNo++) {
+        sets.push({
+          id: `sample-set-${n}-${order}`,
+          sessionId: id,
+          date,
+          exerciseId: m.id,
+          exerciseName: m.name,
+          kind: "resistance",
+          order,
+          primary: m.primary,
+          secondary: m.secondary,
+          compound: m.compound,
+          weightKg,
+          // The last set of the day is the one that slips a rep, as it does in a gym.
+          reps: setNo === 2 ? ex.reps - 1 : ex.reps,
+          rir: setNo === 2 ? 1 : 2,
+          createdAt: startedAt + order * 180_000,
+          updatedAt: Date.now(),
+        });
+        order++;
+      }
+    }
+
+    // One easy run, in the last week, inside its own session.
+    if (i === 25) {
+      const run = findMovement("run")!;
+      const effort = run.efforts![0]!;
+      const runMin = 28;
+      const runId = `sample-session-run`;
+      const runStart = new Date(`${date}T07:00:00`).getTime();
+      sessions.push({
+        id: runId,
+        date,
+        startedAt: runStart,
+        endedAt: runStart + runMin * 60_000,
+        minutes: 0,
+        met: effort.met,
+        bodyKg: kg,
+        kcal: 0,
+        createdAt: runStart,
+        updatedAt: Date.now(),
+      });
+      sets.push({
+        id: "sample-set-run",
+        sessionId: runId,
+        date,
+        exerciseId: run.id,
+        exerciseName: run.name,
+        kind: "cardio",
+        order: 0,
+        minutes: runMin,
+        met: effort.met,
+        effortLabel: effort.label,
+        kcal: Math.round(netMetKcal(effort.met, kg, runMin).value),
+        stepsCovered: Math.round(stepsCovered(runMin, effort.cadenceSpm!).value),
+        cite: effort.cite,
+        createdAt: runStart,
+        updatedAt: Date.now(),
+      });
+    }
+    n++;
+  }
+
+  return { sessions, sets };
 }

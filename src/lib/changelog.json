@@ -1,5 +1,25 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-12",
+    "new": [
+      "The Workout screen is here. Start a workout, add an exercise, and log sets as you go. GRIT fills in what you lifted last time, so most sets take two taps and a repeat takes one.",
+      "An exercise library that works with no signal: 45 lifts and 21 sports, built into the app. It shows what your gym can do first, and everything else behind one tap.",
+      "Every set records the weight, the reps and how many reps you had left in the tank. That last one is what makes two sessions comparable, and it is one tap.",
+      "A rest timer that starts itself when you log a set — two minutes on the big lifts, ninety seconds on the small ones. It follows you to the other screens and can be pushed on by 30 seconds.",
+      "GRIT tells you what to do this session, from what you did last session: one more rep, more weight, or a step back when a weight stopped short.",
+      "What goes on the bar, worked out for you: ask for 87.5 kg and GRIT says 25 + 5 + 2.5 + 1.25 a side, or tells you when the gym cannot load the weight exactly.",
+      "Runs, football, cricket, badminton, boxing, swimming and fourteen more, each priced from a published energy cost rather than a guess.",
+      "Hard sets per muscle over the last seven days, against the 10 to 20 that the research says builds muscle. A helper muscle counts half a set.",
+      "Your best estimated one-rep max shows beside each exercise as you lift, without ever testing a max.",
+      "Today has a Training card: what you burned, and a way into the workout screen."
+    ],
+    "changed": [
+      "Today's burn now counts your training instead of assuming none.",
+      "A logged walk or run takes its own steps off the day's step count, so the same walking is never paid for twice."
+    ]
+  },
+  {
     "version": "0.3.7",
     "date": "2026-12-11",
     "new": [

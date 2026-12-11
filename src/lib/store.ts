@@ -3,7 +3,19 @@ import { create } from "zustand";
 /** Ephemeral UI state only. Data lives in Dexie. */
 export type Tab = "today" | "workout" | "food" | "weight" | "progress";
 export type Overlay = null | "settings" | "edit-setup";
-export type Sheet = null | { kind: "weighin"; date?: string } | { kind: "steps" };
+export type Sheet =
+  | null
+  | { kind: "weighin"; date?: string }
+  | { kind: "steps" }
+  /** Step 2's sheets. */
+  | { kind: "pick-exercise" }
+  | { kind: "pick-sport" }
+  | { kind: "log-set"; exerciseId: string }
+  | { kind: "edit-set"; setId: string }
+  | { kind: "log-cardio"; exerciseId: string }
+  | { kind: "finish-session" }
+  | { kind: "plates"; weightKg: number; barbell: boolean }
+  | { kind: "session"; sessionId: string };
 export type SyncStatus =
   | "idle"
   | "syncing"
@@ -14,10 +26,22 @@ export type SyncStatus =
   | "offline"
   | "sandbox";
 
+/**
+ * The rest timer between sets. Ephemeral by design: it lives for one session and must not
+ * survive a reload — a countdown resumed from last night is noise, not data.
+ */
+export interface Rest {
+  /** Epoch ms the rest is up. */
+  until: number;
+  totalSec: number;
+  label: string;
+}
+
 interface UiState {
   tab: Tab;
   overlay: Overlay;
   sheet: Sheet;
+  rest: Rest | null;
   online: boolean;
   sync: { status: SyncStatus; at?: number; login?: string };
   note: string | null;
@@ -27,6 +51,7 @@ interface UiState {
   setTab: (tab: Tab) => void;
   setOverlay: (o: Overlay) => void;
   setSheet: (s: Sheet) => void;
+  setRest: (r: Rest | null) => void;
   setOnline: (v: boolean) => void;
   setSync: (s: Partial<UiState["sync"]>) => void;
   setNote: (n: string | null) => void;
@@ -36,6 +61,7 @@ export const useUi = create<UiState>((set) => ({
   tab: "today",
   overlay: null,
   sheet: null,
+  rest: null,
   online: true,
   sync: { status: "idle" },
   note: null,
@@ -44,6 +70,7 @@ export const useUi = create<UiState>((set) => ({
   setTab: (tab) => set({ tab }),
   setOverlay: (overlay) => set({ overlay }),
   setSheet: (sheet) => set({ sheet }),
+  setRest: (rest) => set({ rest }),
   setOnline: (online) => set({ online }),
   setSync: (s) => set((st) => ({ sync: { ...st.sync, ...s } })),
   setNote: (note) => set({ note }),
