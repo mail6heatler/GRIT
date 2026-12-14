@@ -53,7 +53,7 @@ Section map: 1 REE · 2 TDEE · 3 exercise cost · 4 energy balance · 5 adaptiv
 - Update `docs/STATE.md` at the end of any session that changed something. That file is how the next session resumes.
 - **Git across devices.** The user works from more than one machine, so this repo is the only memory that travels.
   - **Do not ask permission for anything routine** (user's standing instruction, 2026-12-10): bash, edits, pull, commit, push and publishing artifacts, all without asking. The committed `.claude/settings.json` allows every tool so no prompts appear on any device; it denies force-push.
-  - Session start: `git fetch`, then fast-forward `main` if `origin/main` is ahead. Stop and ask only if it cannot fast-forward.
+  - **Session start, every device, before anything else** (user's rule, 2026-12-14): pull everything from GitHub (`git fetch`, then fast-forward `main`). A `SessionStart` hook in `.claude/settings.json` does this automatically; if its message says it failed, or no message appears, run it by hand before any work. Stop and ask only if it cannot fast-forward.
   - Task end: commit with a real message (git history is free memory, so use it instead of writing status into new files), then push.
   - Commit as `mail6heatler <muzankibu977@gmail.com>`. If `git config user.name` is empty on this device, set both repo-locally before the first commit.
   - Never force-push. Never commit `.env*` or a `*.grit-export.json` data export.

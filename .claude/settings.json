@@ -23,5 +23,18 @@
       "PowerShell(git push * --force*)",
       "PowerShell(git push * -f*)"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git fetch --quiet && git pull --ff-only --quiet && echo \"GRIT: pulled latest from GitHub ($(git log -1 --format=%h))\" || echo \"GRIT: could NOT pull from GitHub. Fix this (git status) before any work, and ask the user if it cannot fast-forward.\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
   }
 }
