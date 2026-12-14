@@ -698,6 +698,36 @@ cooked dishes. Any non-Western user needs a **custom recipe/food library** —
 plan for a "define my own dish once, reuse forever" flow as a first-class
 feature, not an afterthought.
 
+### 12.1 The bundled Bangladesh food table, and how sure a food number is (dated 2026-12-14)
+
+**Source.** `src/lib/foods.ts` holds 42 foods carried over from the user's own meal-plan
+page (artifact "Recomp meal plan"). Each row is tagged:
+`usda` = matches USDA FoodData Central SR Legacy for that ingredient (raw chicken, cooked
+white rice, dry lentils, eggs…); `label` = a typical pack label (whey, protein bar, soya
+chunks, brown bread) — brands differ; `estimate` = a home-cooked or regional average with
+no single reference (ruti, chira, muri, paneer, mixed sabji, shak, salad, lean beef,
+1.5% milk). **To do:** cross-check the `estimate` rows against the *Food Composition
+Table for Bangladesh* (INFS, University of Dhaka / FAO, 2013) and correct row by row.
+A unit test checks every non-vegetable row's kcal against Atwater 4/4/9 within 15%,
+which catches a typo in a column; vegetables are exempt because their carbs are mostly
+fibre, which 4 kcal/g overstates.
+
+**Band: ±20% on every logged food (GRIT choice).** Anchor: US food labels may legally
+understate energy by up to 20% (21 CFR 101.9(g)(5), Class II nutrients). A home plate is
+weighed by eye and its oil guessed from the pot, so a band no tighter than a label's is
+honest. Carried as `intakeFigure()`, provenance `estimated` (rule 4).
+
+**Day verdict (GRIT choice).** "On target" = within ±10% of the calorie goal with at least
+90% of the protein target. Tighter would be false precision when every entry is ±20%.
+`over` / `under` / `protein-low` otherwise. Shown as a word and a dot, never a score.
+
+**The plan's balancer (engine `balanceAmounts`).** Scales protein, starch and fat foods
+by one factor each (exact 3×3 solve, factors clamped to 0.35×–3.5× of the menu amount),
+then nudges single portions by their own step; error weights protein ×3, fat ×2, carbs ×1,
+so carbs give way first. It aims at targets `computeTargets` already floored, so it cannot
+plan under a floor (rule 9). Tested: all seven menu days land within ±5% of P, C and F for
+both the page's targets and a GRIT cut.
+
 ---
 
 ## 13. Non-negotiable design rules derived from the above

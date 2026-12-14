@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from "dexie";
-import type { DayActivity, ExerciseKind, Gear, Goal, Muscle, Pace, Sex } from "./engine";
+import type { DayActivity, ExerciseKind, Gear, Goal, Macros, Muscle, Pace, Sex } from "./engine";
 import type { Movement } from "./exercises";
+import type { MealTimes, Slot } from "./meals";
 import { isSandbox } from "./mode";
 
 /** Every synced row carries updatedAt (epoch ms) and may be soft-deleted. */
@@ -29,6 +30,8 @@ export interface Profile extends Synced {
   dayActivity: DayActivity;
   equipment: Equipment[];
   gymDaysPerWeek: number;
+  /** The eating window and training days. Rows from before 0.5.0 have none: read the defaults. */
+  meals?: MealTimes;
   createdAt: number;
 }
 
@@ -130,6 +133,33 @@ export interface SetLog extends Synced {
   createdAt: number;
 }
 
+/**
+ * One food eaten: a planned meal ticked, or something added by hand. Day-keyed by `date`
+ * (rule 7), and placed in one of the day's five meals.
+ */
+export interface FoodEntry extends Synced {
+  id: string;
+  date: string;
+  slot: Slot;
+  /** The bundled food it came from. Kept for "eat it again", never to re-price it. */
+  foodId: string;
+  /** Copied in at log time, like a set's exercise name: renaming a food rewrites nothing. */
+  name: string;
+  nameBn?: string;
+  amount: number;
+  unit: string;
+  /**
+   * The macros as worked out when it was logged, denormalised on purpose (rule 5). A food's
+   * numbers corrected next month must not change what you ate in December.
+   */
+  macrosSnapshot: Macros;
+  /** Ticked from the plan, rather than added by hand. */
+  fromPlan: boolean;
+  /** Order within its meal. */
+  order: number;
+  createdAt: number;
+}
+
 export interface OutboxItem {
   seq?: number;
   tbl: SyncedTable;
@@ -149,6 +179,7 @@ export const SYNCED_TABLES = [
   "exercises",
   "workoutSessions",
   "setLogs",
+  "foodEntries",
 ] as const;
 export type SyncedTable = (typeof SYNCED_TABLES)[number];
 
@@ -160,6 +191,7 @@ export const KEY_FIELD: Record<SyncedTable, string> = {
   exercises: "id",
   workoutSessions: "id",
   setLogs: "id",
+  foodEntries: "id",
 };
 
 export type GritDb = Dexie & {
@@ -170,6 +202,7 @@ export type GritDb = Dexie & {
   exercises: EntityTable<CustomExercise, "id">;
   workoutSessions: EntityTable<WorkoutSession, "id">;
   setLogs: EntityTable<SetLog, "id">;
+  foodEntries: EntityTable<FoodEntry, "id">;
   outbox: EntityTable<OutboxItem, "seq">;
   meta: EntityTable<Meta, "key">;
 };
@@ -197,6 +230,19 @@ export function getDb(): GritDb {
     exercises: "id, createdAt",
     workoutSessions: "id, date, startedAt",
     setLogs: "id, sessionId, date, exerciseId",
+    outbox: "++seq",
+    meta: "key",
+  });
+  // v3 adds Step 3's food log. Earlier declarations stay, for the same reason as above.
+  db.version(3).stores({
+    profile: "id",
+    bodyLog: "date",
+    dailyLog: "date",
+    targets: "id, createdAt",
+    exercises: "id, createdAt",
+    workoutSessions: "id, date, startedAt",
+    setLogs: "id, sessionId, date, exerciseId",
+    foodEntries: "id, date",
     outbox: "++seq",
     meta: "key",
   });

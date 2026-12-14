@@ -7,3 +7,4 @@ export * from "./targets";
 export * from "./forecast";
 export * from "./strength";
 export * from "./plates";
+export * from "./nutrition";

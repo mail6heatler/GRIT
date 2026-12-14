@@ -21,6 +21,20 @@ export function fmt(f: Figure, opts: { decimals?: number; unit?: boolean; about?
 
 export const n0 = (v: number) => Math.round(v).toLocaleString("en-US");
 
+/** The minute of the day, kept current: meal times move on while a screen stays open. */
+export function useMinuteNow(): number {
+  const read = () => {
+    const d = new Date();
+    return d.getHours() * 60 + d.getMinutes();
+  };
+  const [m, setM] = useState(read);
+  useEffect(() => {
+    const id = setInterval(() => setM(read()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  return m;
+}
+
 /** How long a number takes to run up to its value: in step with the ring beside it. */
 const COUNT_MS = 650;
 
@@ -123,7 +137,7 @@ export function Chip({ on, children, onClick }: { on: boolean; children: ReactNo
         onClick();
       }}
       aria-pressed={on}
-      className={`min-h-9 rounded-full border px-3.5 text-[15px] font-semibold transition-transform duration-100 active:scale-[0.94] ${
+      className={`min-h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-[15px] font-semibold transition-transform duration-100 active:scale-[0.94] ${
         on ? "border-brand bg-brand text-white" : "border-line bg-card text-ink"
       }`}
     >

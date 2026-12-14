@@ -7,41 +7,44 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
-**0.4.0 built (2026-12-12): Step 2, Workout.** The gym screen is done and the app now
-logs training. 0.3.5–0.3.7 were the opening, the theme and the fit; 0.3.0 the look-and-goals
-release; 0.3.1–0.3.4 update-box and layout fixes.
+**0.5.0 built (2026-12-14): Step 3a, Food — plan + tick. Workout is parked.**
+The user changed direction (2026-12-14): Workout shows **Coming soon**, Food comes first,
+built from their own meal-plan page (https://claude.ai/artifact/WZ4wLQHPKaaPM8nDP5NR9K,
+"Recomp meal plan": 7 Bangladeshi menus, no fish, 5 meals in a 1 PM – midnight window).
+User's choices: keep the app, **plan with tick**, **GRIT's targets** (not the page's
+2,207 kcal). The fasting window was not confirmed; it starts at the page's 1 PM – 12 AM
+and is editable in Settings → Meal times. **Ask the user if that window is right.**
 
-**What Step 2 ships.** A live session screen (start → add exercise → log sets → finish),
-a **bundled library of 45 lifts and 21 sports** (`src/lib/exercises.ts`, data not formulas,
-works at zero signal), sets with weight / reps / **RIR**, a one-tap *repeat last set*, a rest
-timer that starts itself (120 s compound, 90 s isolation, EVIDENCE §7.3) and follows you to
-other tabs, the plate calculator, cardio priced from **quoted compendium METs with their
-activity codes**, hard sets per muscle over the last 7 days against §7.2's 10–20, and an
-estimated 1RM per exercise. Today gained a Training card, its burn now counts training, and
-**a logged run's steps come off the day's step count** (§3.5 — the same walking must never be
-paid for twice; verified in the browser: 7,046 steps − 4,800 covered moved burn 2,274 → 2,439).
+**What 3a ships.** Food tab: Sat–Fri week strip with Bangla day names and a dot per day,
+kcal ring + P/C/F bars, the day's menu (`mealPlan.ts`) fitted to the day's target by the
+engine balancer, five meal cards placed by `meals.ts` around the gym session, **Ate this**
+(one tap logs the planned meal), *Something else* (search 42 bundled foods in English,
+Bangla or transliteration, with amount steppers), tap an entry to change or remove it,
+*Untick*, *Copy yesterday*, and a This-week list. Today: Eaten and Protein are real, and a
+**Next meal** card with **Ate it** replaced the Training card — a planned day is five taps.
+Past days can be ticked; future days show the plan only.
 
-**New engine modules** (`strength.ts`, `plates.ts`), both pure and fully tested:
-RIR confidence by training age, Epley/Brzycki 1RM capped at 12 effective reps, hard-set
-counting, volume load, rest, the next-set suggestion, and what goes on the bar.
-`npm run check` = **159 tests** (was 99). Keytel is still **not implemented** on purpose:
-nothing reads heart rate, and an unused formula is a liability (ARCHITECTURE §7).
+**New code.** `engine/nutrition.ts` (macros, rescale-from-snapshot, intake ±20%, day
+verdict, `balanceAmounts`), `foods.ts`, `meals.ts`, `mealPlan.ts`, `Food.tsx`,
+`FoodSheets.tsx`. Dexie **v3** adds `foodEntries` (synced; server table list widened);
+`profile.meals` holds meal times, and `saveSetup` keeps it. The plan itself is never
+stored. EVIDENCE **§12.1** records the food sources (usda / label / estimate per row), the
+±20% band and the ±10% "on target" rule. `npm run check` = **206 tests** (was 159).
 
-**GRIT's own judgement calls are now written down** in **EVIDENCE §7.7** rather than buried
-in code: the 0.5 share for a helper muscle, the −1 rep novice RIR discount, a novice's
-10–14 set target, the walking/running cadences used only for step de-duplication, and
-pricing a session's lifting at elapsed time **less** logged cardio. §3.1 gained a second
-table of 27 other-sport METs, each with its 2024 Adult Compendium activity code.
+**Workout is parked, not deleted.** `Workout.tsx`, `WorkoutSheets.tsx`, the exercise
+library, the tables and every logged session are intact; `App.tsx` renders a Placeholder
+for the tab and the RestPill and workout sheets are unmounted. Past sessions still count in
+Today's burn. Bringing it back = restoring those lines in `App.tsx` and Today's card.
 
-**Dexie is at schema v2** (`exercises`, `workoutSessions`, `setLogs`); all three sync, and
-the server route's table list was widened to match. A `setLog` snapshots the exercise name
-and muscles, a session its body weight and kcal — same reasoning as rule 5.
+**0.4.0 (2026-12-12) was Step 2, Workout**: live sessions, 45 lifts + 21 sports bundled,
+RIR, rest timer, plates, quoted compendium METs, hard sets per muscle, e1RM; `strength.ts`
+and `plates.ts` in the engine; EVIDENCE §7.7 holds its judgement calls.
 
-**A gotcha that cost time twice this session:** on this PC, writing a source file and
-starting vitest **in the same shell command** makes the first run fail every test file with
-`TypeError: Cannot read properties of undefined (reading 'config')`. It is a transform-cache
-race, not a defect — the identical suite passes on the next run, and three consecutive
-`npm run check` runs were green. Do not go hunting for a circular import; just run it again.
+**Tests on this PC (Node 26):** writing files and then starting vitest can fail every file
+with `TypeError: Cannot read properties of undefined (reading 'config')`. It is transient:
+run it again (2026-12-14 it took a few runs). `npx vitest run --pool=vmThreads` passes
+straight away. Also on 2026-12-14 this PC's `node_modules` was missing packages after the
+pull; `npm ci` fixed it (6 min).
 
 **Two traps found releasing 0.3.5, both now fixed in CI and the mirror.**
 1. *A failed asset upload leaves a draft release.* `gh release create` makes the release a
@@ -113,10 +116,11 @@ it causes the bug. Use the mirror, or `gh` (not installed on the ACER PC).
   Later versions arrive as an update box in the app (notes + one tap + Android's "Update?").
 - Website https://grit-pink.vercel.app: the phone's API (sign-in, sync). PC use is paused.
 - Functions in `sin1` (Singapore). Neon should be Singapore too.
-- Built: Setup, Today, weigh-ins, typed steps, **Workout (Step 2)**, GitHub sign-in (web +
+- Built: Setup, Today, weigh-ins, typed steps, **Food 3a (plan + tick)**, Workout (parked),
+  GitHub sign-in (web +
   app), cloud copy (Neon), update box (APK) / update bar (website), CI that builds + signs
   + releases the APK.
-- `npm run check` = typecheck + lint + **159 tests**, all pass; `npm run build` passes.
+- `npm run check` = typecheck + lint + **206 tests**, all pass; `npm run build` passes.
   Gradle runs only in CI (no JDK / Android SDK on either PC).
 - **`npm run build:apk` sometimes refuses on the ACER PC**: it parks `src/app/api` with a rename,
   and the editor's tsserver can hold a handle on the folder, so Windows answers EPERM. It ran fine
@@ -127,17 +131,22 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Next action
 
-1. **Push 0.4.0 and get it on the phone.** CI builds + signs the APK and publishes the
-   release on the version bump; the installed app should offer it within minutes. Check
-   https://github.com/mail6heatler/GRIT/actions, then the mirror
-   (`curl -s https://grit-pink.vercel.app/api/release`) rather than api.github.com.
-2. **Use it in the gym for a week before building more.** Step 2's real test is whether a
-   set still takes two taps with cold hands and a rest timer running. Note anything that
-   slows it down — that is worth more than the next feature.
-3. Then **Step 3: Food** (three tiers, Bangladesh table bundled offline, barcode, saved
-   dishes, copy yesterday). The biggest step by far.
-4. Before 2027: free Google "limited distribution" developer account; register app id
+1. **Get 0.5.0 on the phone.** Pushed with the bump; CI builds, signs and releases. Check
+   https://github.com/mail6heatler/GRIT/actions, then `curl -s https://grit-pink.vercel.app/api/release`.
+2. **Ask the user** whether the eating window (1 PM – 12 AM) and training days are right, and
+   to log food for a few days. Their feedback decides what comes next in Food.
+3. **Step 3b: online food** — Open Food Facts (Bangladesh first) + USDA search through a
+   server route, barcode scan, first use written into Tier 1 (ARCHITECTURE §5).
+4. **Step 3c: my dishes** — save a meal once ("ma's dal, 1 bowl"), and let a changed meal
+   become that weekday's plan. Food rules from the page (no beef / no red meat / meat-free,
+   red rice) fit here too.
+5. Cross-check the `estimate` rows of `foods.ts` against the Bangladesh FCT 2013 (§12.1).
+6. Before 2027: free Google "limited distribution" developer account; register app id
    `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).
+
+**Deliberately not built in 3a:** the page's auto-balance button (the plan is already fitted
+to the target; a tracker records what you ate rather than re-planning it), the bazar list,
+food rules, and confetti. Online search, barcode and dishes are 3b/3c.
 
 **Deliberately not built in Step 2**, so it is a decision and not an oversight: workout
 templates / saved routines (the picker's most-used-first ordering and the next-set
@@ -154,8 +163,8 @@ version bump because the phone's sign-in and sync run on it.
 
 ## Blocked on the user
 
-Nothing. For **Step 2: Workout** it would help to know which days of the week suit training and
-whether the gym has a rack or a Smith machine, but setup already asks for both, so it is not a block.
+Nothing blocks. Open question for the user: is the eating window really 1 PM – 12 AM, and which
+days do they train? Both have working defaults and are editable in Settings → Meal times.
 
 Still unanswered, and worth a sentence when it next comes up: “duble” was read as **dumbbell**
 (G3 on the picker). If it meant the crossed **fork and dumbbell** (G5), say so and the icon swaps
@@ -174,6 +183,12 @@ stored git credential works).
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
 
+- `2026-12-14` **Food before Workout; Step 3a built** (user: "make the workout section coming
+  soon… we will work on food… keep the app, plan with tick, use GRIT targets, go"). The plan
+  is rebuilt from the bundled menu and the day's target on every read rather than stored, so
+  a goal change moves the plan with nothing to migrate; only what was eaten is stored, with
+  its own macros (rule 5). Ticking from Today keeps a planned day to five taps (rule 11).
+  Workout is parked with its code and data kept.
 - `2026-12-12` **Step 2 built: Workout** (user: "yes start step 2"). Library bundled as data
   rather than seeded into the database, so it needs no migration and no network. Cardio METs
   are **quoted with compendium codes**, and an activity with no published cost is left out

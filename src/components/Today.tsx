@@ -3,22 +3,36 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import {
+  addMacros,
   ageOn,
   DEFAULT_STEPS,
   dayBurn,
   fig,
+  intakeFigure,
   mifflinRee,
   neatBaseline,
   stepsKcal,
 } from "@/lib/engine";
 import { dayLine, dayNumber, firstName, greeting, longDate, relativeDay, streakOf, todayLocal } from "@/lib/dates";
 import type { Profile } from "@/lib/db";
-import { readDay, readDayExercise, readLatestTarget, readLatestWeighIn, readLoggedDays, readTypicalSteps } from "@/lib/repo";
+import { planFor } from "@/lib/mealPlan";
+import { bdWeekday, clockLabel, foodDay, mealToOffer, scheduleDay, type Slot } from "@/lib/meals";
+import {
+  logPlannedMeal,
+  mealTimesOf,
+  readDay,
+  readDayExercise,
+  readFoodDay,
+  readLatestTarget,
+  readLatestWeighIn,
+  readLoggedDays,
+  readTypicalSteps,
+} from "@/lib/repo";
 import { useUi } from "@/lib/store";
-import { IconWifiOff, IconWorkout } from "./icons";
+import { IconCheck, IconFood, IconWifiOff } from "./icons";
 import { Logo } from "./Logo";
 import { Avatar } from "./Setup";
-import { Bar, Button, Card, CountUp, fmt, n0, Ring } from "./ui";
+import { Bar, Button, Card, CountUp, fmt, n0, Ring, useMinuteNow } from "./ui";
 
 export function OfflineChip() {
   const offline = useUi((s) => !s.online);
@@ -38,6 +52,11 @@ export default function Today({ profile }: { profile: Profile }) {
   const usual = useLiveQuery(() => readTypicalSteps(today), [today], undefined);
   const logged = useLiveQuery(readLoggedDays, [], undefined);
   const training = useLiveQuery(() => readDayExercise(today), [today], undefined);
+  const minute = useMinuteNow();
+  const times = mealTimesOf(profile);
+  // The eating day: the same as today unless the window runs past midnight (rule 7).
+  const eatDay = foodDay(today, minute, times);
+  const food = useLiveQuery(() => readFoodDay(eatDay), [eatDay], undefined);
   const { setSheet, setOverlay, setTab } = useUi();
   const [why, setWhy] = useState(false);
   // Read once per mount: the heading must not change under you while you are reading it.
@@ -60,9 +79,10 @@ export default function Today({ profile }: { profile: Profile }) {
   const netSteps = Math.max(0, steps.value - covered);
   const stepK = stepsKcal(netSteps, kg);
   const exerciseKcal = training?.kcal ?? 0;
-  const eaten = fig(0, "kcal", "measured");
+  const eatenMacros = addMacros((food ?? []).map((e) => e.macrosSnapshot));
+  const eaten = intakeFigure(eatenMacros.kcal);
   const goal = target ? fig(target.kcal, "kcal", "modeled") : null;
-  // Food logging arrives in Step 3; until then digestion is estimated from the day's goal.
+  // Digestion (TEF) is priced from what was eaten once there is some, else from the goal.
   const burn = dayBurn({
     reeKcal: ree.value,
     neatBaselineKcal: neatBaseline(ree.value, profile.dayActivity).value,
@@ -131,9 +151,9 @@ export default function Today({ profile }: { profile: Profile }) {
         <Card>
           <p className="text-[14px] text-mute">Protein</p>
           <p className="num font-bold">
-            0 / {target ? n0(target.proteinG) : "…"} g
+            {n0(eatenMacros.proteinG)} / {target ? n0(target.proteinG) : "…"} g
           </p>
-          <Bar value={0} max={target?.proteinG ?? 1} />
+          <Bar value={eatenMacros.proteinG} max={target?.proteinG ?? 1} />
         </Card>
         <Card onClick={() => setSheet({ kind: "steps" })}>
           <p className="text-[14px] text-mute">Steps</p>
@@ -149,28 +169,19 @@ export default function Today({ profile }: { profile: Profile }) {
         </Card>
       </div>
 
-      <Card onClick={() => setTab("workout")}>
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-[14px] text-mute">Training</p>
-            {training?.open ? (
-              <p className="font-bold text-brand-ink">Workout running — finish it</p>
-            ) : exerciseKcal > 0 ? (
-              <p className="num font-bold">
-                {n0(exerciseKcal)} kcal{" "}
-                <span className="font-normal text-mute">
-                  · {training!.sessions > 0 ? `${training!.sessions} ${training!.sessions === 1 ? "session" : "sessions"}` : "cardio"}
-                </span>
-              </p>
-            ) : (
-              <p className="font-bold text-brand-ink">Log a workout</p>
-            )}
-          </div>
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand-ink">
-            <IconWorkout className="size-5" />
-          </span>
-        </div>
-      </Card>
+      {food !== undefined && (
+        <NextMeal
+          date={eatDay}
+          minute={minute}
+          weekday={bdWeekday(eatDay)}
+          training={times.trainingDays.includes(bdWeekday(eatDay))}
+          times={times}
+          target={target}
+          logged={new Set(food.map((e) => e.slot))}
+          eaten={eatenMacros.kcal}
+          onOpen={() => setTab("food")}
+        />
+      )}
 
       <Card className="flex items-center justify-between gap-3">
         <div>
@@ -187,8 +198,6 @@ export default function Today({ profile }: { profile: Profile }) {
           Weigh in
         </Button>
       </Card>
-
-      <p className="px-1 text-[14px] text-mute">Food arrives in Step 3.</p>
     </div>
   );
 }
@@ -199,5 +208,66 @@ function Row({ k, v }: { k: string; v: string }) {
       <dt className="text-mute">{k}</dt>
       <dd className="num font-bold">{v}</dd>
     </div>
+  );
+}
+
+/**
+ * The one meal worth acting on now, with the tick right here: logging a planned meal from
+ * Today is one tap, which is what keeps the day under a minute (rule 11).
+ */
+function NextMeal({
+  date,
+  minute,
+  weekday,
+  training,
+  times,
+  target,
+  logged,
+  eaten,
+  onOpen,
+}: {
+  date: string;
+  minute: number;
+  weekday: number;
+  training: boolean;
+  times: ReturnType<typeof mealTimesOf>;
+  target: { proteinG: number; carbG: number; fatG: number } | null;
+  logged: Set<Slot>;
+  eaten: number;
+  onOpen: () => void;
+}) {
+  const sched = scheduleDay(times, training);
+  const next = mealToOffer(sched, minute, logged);
+  const plan = planFor(weekday, target);
+  const meal = next ? plan.meals[next.slot] : null;
+
+  return (
+    <Card className="flex items-center gap-3">
+      <button type="button" onClick={onOpen} className="min-w-0 flex-1 text-left active:opacity-70">
+        <p className="text-[14px] text-mute">
+          {next ? (
+            <>
+              <span className="num font-semibold">{clockLabel(next.minute)}</span> · {next.label}
+            </>
+          ) : (
+            "Food"
+          )}
+        </p>
+        {meal ? (
+          <p className="font-bold leading-snug">{meal.dish}</p>
+        ) : (
+          <p className="font-bold leading-snug">All {sched.meals.length} meals in · about {n0(eaten)} kcal</p>
+        )}
+      </button>
+      {next && meal ? (
+        <Button onClick={() => void logPlannedMeal(date, next.slot, meal.items)} className="flex shrink-0 items-center gap-1.5 px-3">
+          <IconCheck className="size-5" /> Ate it
+        </Button>
+      ) : (
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand-ink">
+          <IconFood className="size-5" />
+        </span>
+      )}
+    </Card>
   );
 }

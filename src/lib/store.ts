@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { Slot } from "./meals";
 
 /** Ephemeral UI state only. Data lives in Dexie. */
 export type Tab = "today" | "workout" | "food" | "weight" | "progress";
@@ -15,7 +16,11 @@ export type Sheet =
   | { kind: "log-cardio"; exerciseId: string }
   | { kind: "finish-session" }
   | { kind: "plates"; weightKg: number; barbell: boolean }
-  | { kind: "session"; sessionId: string };
+  | { kind: "session"; sessionId: string }
+  /** Step 3's sheets. */
+  | { kind: "add-food"; date: string; slot: Slot }
+  | { kind: "edit-food"; entryId: string }
+  | { kind: "meal-times" };
 export type SyncStatus =
   | "idle"
   | "syncing"
@@ -39,6 +44,8 @@ export interface Rest {
 
 interface UiState {
   tab: Tab;
+  /** The day the Food tab is showing. null follows today. */
+  foodDate: string | null;
   overlay: Overlay;
   sheet: Sheet;
   rest: Rest | null;
@@ -49,6 +56,7 @@ interface UiState {
   account: { login: string | null; signInReady: boolean; cloudReady: boolean } | null;
   setAccount: (a: UiState["account"]) => void;
   setTab: (tab: Tab) => void;
+  setFoodDate: (d: string | null) => void;
   setOverlay: (o: Overlay) => void;
   setSheet: (s: Sheet) => void;
   setRest: (r: Rest | null) => void;
@@ -59,6 +67,7 @@ interface UiState {
 
 export const useUi = create<UiState>((set) => ({
   tab: "today",
+  foodDate: null,
   overlay: null,
   sheet: null,
   rest: null,
@@ -68,6 +77,7 @@ export const useUi = create<UiState>((set) => ({
   account: null,
   setAccount: (account) => set({ account }),
   setTab: (tab) => set({ tab }),
+  setFoodDate: (foodDate) => set({ foodDate }),
   setOverlay: (overlay) => set({ overlay }),
   setSheet: (sheet) => set({ sheet }),
   setRest: (rest) => set({ rest }),

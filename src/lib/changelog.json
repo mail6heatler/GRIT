@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-14",
+    "new": [
+      "The Food screen is here. Every day shows your five meals, planned from Bangladeshi home cooking with no fish, and sized to your daily goal. When you eat one, tap Ate this.",
+      "Ate something different? Change the amount, remove a food, or add one from 42 Bangladeshi foods. Search in English, in Bangla, or the way you say it: bhaat, deem, ডাল.",
+      "Today shows your next meal with an Ate it button, so logging a planned meal is one tap from the home screen.",
+      "The week runs Saturday to Friday, with Bangla day names. Each day you log gets a dot: green when you hit your goal.",
+      "Meal times in Settings: your eating window (1 PM to midnight to start), your training days and when you train. The meals before and after the gym move with your workout.",
+      "Copy yesterday's food in one tap.",
+      "Every day of the plan has its own menu: bhaat-jhol, khichuri, bhuna, soya and chola, ruti, jhol and bhaji, and Friday polao."
+    ],
+    "changed": [
+      "Today's Eaten and Protein numbers are now real, from what you log.",
+      "Workout is resting for now and shows Coming soon. Nothing you logged before is lost.",
+      "Food numbers say they are estimates, about 20% either way, because portions by eye never are exact."
+    ]
+  },
+  {
     "version": "0.4.0",
     "date": "2026-12-12",
     "new": [

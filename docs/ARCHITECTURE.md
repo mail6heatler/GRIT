@@ -34,12 +34,15 @@ src/lib/engine/     pure formulas, the only place math lives (rule 10). index.ts
 src/lib/            client: db.ts (Dexie), repo.ts (every read/write), sync.ts, store.ts,
                     api.ts (same call from web or app), nativeAuth.ts, appUpdate.ts,
                     releaseNotes.ts, changelog.json, mode.ts, dates.ts, sample.ts,
-                    exercises.ts (the bundled exercise library: data, not formulas)
+                    exercises.ts (the bundled exercise library: data, not formulas),
+                    foods.ts (the bundled Bangladesh food table), mealPlan.ts (the week's
+                    menu, fitted to targets), meals.ts (eating window, meal times, Sat–Fri week)
 src/server/         server-only: session.ts (cookie/Bearer, app codes), appReturn.ts, db.ts (Neon)
 src/app/api/        auth/login · auth/callback · auth/exchange · auth/me · sync · version
 src/middleware.ts   CORS for the app's origin https://localhost on /api
 src/app/sw.ts       service worker source, website only (built to public/sw.js, gitignored)
-src/components/     screens: Setup, Today, Workout (+ WorkoutSheets), WeightTab, Settings,
+src/components/     screens: Setup, Today, Food (+ FoodSheets), Workout (+ WorkoutSheets, parked),
+                    WeightTab, Settings,
                     Sheets, TabBar, AppUpdate (Android), UpdateBar (website)
 android/            Capacitor project. Own code: ApkUpdaterPlugin.java, MainActivity.java,
                     manifest (deep link, install permission), build.gradle (version, signing)
@@ -107,10 +110,22 @@ outbox     // ++seq, tbl, key          (phone only)
 meta       // key → value: sync cursor (phone only)
 ```
 
-Dexie schema **v2** adds the three workout tables; the v1 declaration stays so a phone
-that has been away upgrades through it.
+Dexie schema **v2** adds the three workout tables, **v3** (0.5.0) adds `foodEntries`
+(`id, date`); each earlier declaration stays so a phone that has been away upgrades
+through it.
 
-Planned: Step 3 `foods`, `recipes`, `foodEntries` · Step 4 `tdeeEstimates`.
+```ts
+foodEntries // id, date, slot ('b'|'pre'|'post'|'d'|'n'), foodId, name, nameBn?, amount, unit,
+            //   macrosSnapshot {kcal, proteinG, carbG, fatG}, fromPlan, order, createdAt
+profile.meals? // MealTimes: eatFrom, eatUntil, gymAt, gymMinutes, trainingDays (0 = Sat)
+```
+
+**The plan is not stored.** `planFor(weekday, target)` rebuilds a day from the bundled
+menu and the target in force, deterministically, so there is nothing to migrate when the
+goal moves. Only what was eaten is stored, and it carries its own macros (§4.1).
+A food entry's amount is edited by rescaling its snapshot, never by re-reading the table.
+
+Planned: Step 3b/3c custom `foods` and `recipes` · Step 4 `tdeeEstimates`.
 
 Every synced row carries `updatedAt` (epoch ms) and optional `deleted`.
 
@@ -141,6 +156,12 @@ Tier 1 — OFFLINE            Bangladesh food table (bundled) + every food ever 
 Tier 2 — NEEDS NETWORK      Open Food Facts (Bangladesh first) + USDA search, barcode
                             → first use writes the food into Tier 1 forever
 ```
+
+**Built first (3a, 0.5.0): the plan with a tick.** The Food tab shows the day's five
+meals from the user's 7-day menu, fitted to the day's target (EVIDENCE §12.1). "Ate this"
+logs a meal in one tap; Today offers the next meal with the same button, so a planned day
+is five taps. "Something else" opens Tier 1. The eating window and training days place the
+meals (`meals.ts`); a window that crosses midnight keeps its late meal on the day it began.
 
 Your diet is finite: after ~2 weeks Tier 0–1 cover 90%+ of logging. Barcode scans with
 no signal are saved as `pending` and filled in on reconnect. The USDA key lives in a
@@ -203,6 +224,7 @@ means the phone must uninstall GRIT (export data first) to take a new key. SHA-2
 | `targets.ts` | Goal kcal, floors, protein-first macros, rationale text | §4, §6, §11 |
 | `strength.ts` | RIR confidence, estimated 1RM, hard sets per muscle, volume load, rest, next-set suggestion | §7 |
 | `plates.ts` | Bars, what goes on each side, the smallest load jump available | — |
+| `nutrition.ts` | Macros of an amount, day totals, rescale from a snapshot (rule 5), intake as an estimate ±20%, the day verdict, the plan balancer | §12.1 |
 
 Later: `trend.ts` + `adaptive.ts` (Step 4, §5), `rules.ts` safety checks (§11, §13.8).
 Keytel is **not implemented**: nothing in GRIT reads heart rate yet, and an unused formula
@@ -227,7 +249,7 @@ daily path get rejected regardless of merit.
 | 1 | Setup, Today, weigh-ins, typed steps, sign-in, cloud copy, update bar, CI | **Built 2026-12-10** |
 | 1b | Android APK (Capacitor), in-app update from GitHub Releases, app sign-in | **Built 2026-12-10** (0.2.0) |
 | 2 | Workout: exercise library, sets/reps/kg, rest timer, plates, other sports | **Built 2026-12-12** (0.4.0) |
-| 3 | Food: three tiers, Bangladesh table, barcode, dishes, copy yesterday | |
+| 3 | Food: three tiers, Bangladesh table, barcode, dishes, copy yesterday | **3a built 2026-12-14** (0.5.0): plan + tick, Bangladesh table, copy yesterday, meal times. 3b: online search + barcode. 3c: my dishes |
 | 4 | Weight prediction: trend + adaptive burn (needs ~21 days of data) | |
 | 5 | Progress graphs, personal bests, the extras (water, reminders, backup download) | |
 | 6 | Android extras: Health Connect steps (a Capacitor plugin in the app we already ship) | Test on the user's phone first |

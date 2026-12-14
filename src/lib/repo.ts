@@ -1,6 +1,9 @@
 import {
   computeTargets,
   ageOn,
+  macrosFor,
+  rescaleMacros,
+  type Macros,
   DEFAULT_STEPS,
   netMetKcal,
   RESISTANCE_MODERATE_MET,
@@ -17,6 +20,7 @@ import {
   type CustomExercise,
   type DailyLog,
   type Equipment,
+  type FoodEntry,
   type Profile,
   type SetLog,
   type SyncedTable,
@@ -25,15 +29,17 @@ import {
 } from "./db";
 import { shiftDate, todayLocal } from "./dates";
 import { findMovement, LIBRARY, type Effort, type Movement } from "./exercises";
+import { findFood, type Food } from "./foods";
+import { defaultMealTimes, SLOTS, type MealTimes, type Slot } from "./meals";
 import { requestSync } from "./sync";
 
-type Row = Profile | BodyLog | DailyLog | Target | CustomExercise | WorkoutSession | SetLog;
+type Row = Profile | BodyLog | DailyLog | Target | CustomExercise | WorkoutSession | SetLog | FoodEntry;
 
 /** Every write goes through here: stamp updatedAt, store, and queue it in the outbox. */
 async function writeRows(entries: { tbl: SyncedTable; row: Row }[]): Promise<void> {
   const db = getDb();
   const now = Date.now();
-  const tables = [db.profile, db.bodyLog, db.dailyLog, db.targets, db.exercises, db.workoutSessions, db.setLogs, db.outbox];
+  const tables = [db.profile, db.bodyLog, db.dailyLog, db.targets, db.exercises, db.workoutSessions, db.setLogs, db.foodEntries, db.outbox];
   await db.transaction("rw", tables, async () => {
     for (const { tbl, row } of entries) {
       const stamped = { ...row, updatedAt: now };
@@ -146,6 +152,8 @@ export async function saveSetup(input: SetupInput): Promise<void> {
     dayActivity: input.dayActivity,
     equipment: input.equipment,
     gymDaysPerWeek: input.gymDaysPerWeek,
+    // Set in Settings, not in Setup: editing your body answers must not reset your meal times.
+    meals: existing?.meals,
     createdAt: existing?.createdAt ?? Date.now(),
     updatedAt: 0,
   };
@@ -535,4 +543,136 @@ export async function readRecentExerciseIds(days = 30, today = todayLocal()): Pr
 /** Hard sets per muscle over the last 7 days (EVIDENCE §7.2). */
 export async function readWeekSets(today = todayLocal()): Promise<SetLog[]> {
   return readSetsBetween(shiftDate(today, -6), today);
+}
+
+// ---------- food (Step 3) ----------
+
+/** The eating window and training days, or the meal-plan page's defaults until they are set. */
+export function mealTimesOf(p: Profile): MealTimes {
+  return p.meals ?? defaultMealTimes(p.gymDaysPerWeek);
+}
+
+export async function saveMealTimes(t: MealTimes): Promise<void> {
+  const p = await readProfile();
+  if (!p) return;
+  await writeRows([{ tbl: "profile", row: { ...p, meals: t } }]);
+}
+
+/**
+ * The targets in force on a day: the newest row that had taken effect by then (rule 6 keeps
+ * the old ones, which is what makes last Tuesday judged by last Tuesday's goal).
+ */
+export async function readTargetOn(date: string): Promise<Target | null> {
+  return targetOn(await readTargets(), date);
+}
+
+/** Every target row, newest first. */
+export async function readTargets(): Promise<Target[]> {
+  return getDb()
+    .targets.orderBy("createdAt")
+    .reverse()
+    .filter((r) => !r.deleted)
+    .toArray();
+}
+
+/** From rows newest first: the one in force on a day, or the oldest for a day before any. */
+export function targetOn(newestFirst: Target[], date: string): Target | null {
+  return newestFirst.find((t) => t.effectiveFrom <= date) ?? newestFirst[newestFirst.length - 1] ?? null;
+}
+
+const slotRank = (s: Slot) => SLOTS.indexOf(s);
+
+function sortEntries(rows: FoodEntry[]): FoodEntry[] {
+  return rows.sort((a, b) => slotRank(a.slot) - slotRank(b.slot) || a.order - b.order || a.createdAt - b.createdAt);
+}
+
+export async function readFoodDay(date: string): Promise<FoodEntry[]> {
+  const rows = await getDb().foodEntries.where("date").equals(date).filter((r) => !r.deleted).toArray();
+  return sortEntries(rows);
+}
+
+export async function readFoodBetween(from: string, toInclusive: string): Promise<FoodEntry[]> {
+  return getDb()
+    .foodEntries.where("date")
+    .between(from, toInclusive, true, true)
+    .filter((r) => !r.deleted)
+    .toArray();
+}
+
+const r1 = (x: number) => Math.round(x * 10) / 10;
+const tidy = (m: Macros): Macros => ({ kcal: r1(m.kcal), proteinG: r1(m.proteinG), carbG: r1(m.carbG), fatG: r1(m.fatG) });
+
+function entryOf(food: Food, amount: number, date: string, slot: Slot, order: number, fromPlan: boolean): FoodEntry {
+  const now = Date.now();
+  return {
+    id: crypto.randomUUID(),
+    date,
+    slot,
+    foodId: food.id,
+    name: food.name,
+    nameBn: food.bn,
+    amount,
+    unit: food.unit,
+    macrosSnapshot: tidy(macrosFor(food, amount)),
+    fromPlan,
+    order,
+    createdAt: now,
+    updatedAt: 0,
+  };
+}
+
+async function nextOrder(date: string, slot: Slot): Promise<number> {
+  const rows = await readFoodDay(date);
+  return rows.filter((r) => r.slot === slot).reduce((m, r) => Math.max(m, r.order + 1), 0);
+}
+
+/** "I ate this": the planned meal, as planned, in one write. */
+export async function logPlannedMeal(date: string, slot: Slot, items: { food: Food; amount: number }[]): Promise<void> {
+  const start = await nextOrder(date, slot);
+  await writeRows(items.map((it, i) => ({ tbl: "foodEntries" as SyncedTable, row: entryOf(it.food, it.amount, date, slot, start + i, true) })));
+}
+
+export async function addFoodEntry(date: string, slot: Slot, foodId: string, amount: number): Promise<FoodEntry | null> {
+  const food = findFood(foodId);
+  if (!food || !(amount > 0)) return null;
+  const row = entryOf(food, amount, date, slot, await nextOrder(date, slot), false);
+  await writeRows([{ tbl: "foodEntries", row }]);
+  return row;
+}
+
+/** A new amount, re-priced from the entry's own snapshot (rule 5), never the food table. */
+export async function setEntryAmount(id: string, amount: number): Promise<void> {
+  const row = await getDb().foodEntries.get(id);
+  if (!row || row.deleted || !(amount > 0)) return;
+  const macrosSnapshot = tidy(rescaleMacros(row.macrosSnapshot, row.amount, amount));
+  await writeRows([{ tbl: "foodEntries", row: { ...row, amount, macrosSnapshot } }]);
+}
+
+export async function deleteFoodEntry(id: string): Promise<void> {
+  const row = await getDb().foodEntries.get(id);
+  if (!row) return;
+  await writeRows([{ tbl: "foodEntries", row: { ...row, deleted: true } }]);
+}
+
+/** Untick a meal: everything logged in it goes. */
+export async function clearMeal(date: string, slot: Slot): Promise<void> {
+  const rows = (await readFoodDay(date)).filter((r) => r.slot === slot);
+  if (rows.length === 0) return;
+  await writeRows(rows.map((r) => ({ tbl: "foodEntries" as SyncedTable, row: { ...r, deleted: true } })));
+}
+
+/**
+ * Copy one day's food into another, meal by meal. A meal already logged on the target day
+ * is left alone, so copying twice never doubles anything. The snapshots travel as they are.
+ * Returns how many foods were copied.
+ */
+export async function copyFoodDay(from: string, to: string): Promise<number> {
+  const [src, dst] = await Promise.all([readFoodDay(from), readFoodDay(to)]);
+  const taken = new Set(dst.map((r) => r.slot));
+  const now = Date.now();
+  const rows: FoodEntry[] = src
+    .filter((r) => !taken.has(r.slot))
+    .map((r) => ({ ...r, id: crypto.randomUUID(), date: to, createdAt: now, updatedAt: 0 }));
+  if (rows.length) await writeRows(rows.map((row) => ({ tbl: "foodEntries" as SyncedTable, row })));
+  return rows.length;
 }

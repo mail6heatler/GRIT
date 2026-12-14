@@ -9,7 +9,8 @@ import type { Profile } from "@/lib/db";
 import { hapticsOn, setHaptics } from "@/lib/haptics";
 import { APP_VERSION, COMMIT, isSandbox } from "@/lib/mode";
 import { startNativeSignIn } from "@/lib/nativeAuth";
-import { readLatestTarget } from "@/lib/repo";
+import { clockLabel, toMinutes, WEEKDAYS } from "@/lib/meals";
+import { mealTimesOf, readLatestTarget } from "@/lib/repo";
 import { useUi } from "@/lib/store";
 import { syncNow } from "@/lib/sync";
 import { readTheme, setTheme, THEMES, type ThemeChoice } from "@/lib/theme";
@@ -23,7 +24,8 @@ import { Button, Card, Chip, n0 } from "./ui";
 const NOTES_OPEN_KEY = "grit:whatsNewOpen";
 
 export default function Settings({ profile }: { profile: Profile }) {
-  const { setOverlay, sync, account, online } = useUi();
+  const { setOverlay, setSheet, sync, account, online } = useUi();
+  const meals = mealTimesOf(profile);
   const target = useLiveQuery(readLatestTarget, [], null);
   const offline = !online;
   const sandbox = isSandbox();
@@ -102,6 +104,19 @@ export default function Settings({ profile }: { profile: Profile }) {
             <p className="mt-1 text-[14px] leading-snug text-mute">{target.rationale}</p>
           </Card>
         )}
+
+        <Card className="flex items-center gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="font-bold">Meal times</p>
+            <p className="text-[14px] leading-snug text-mute">
+              Eat {clockLabel(toMinutes(meals.eatFrom))} – {clockLabel(toMinutes(meals.eatUntil))} · train{" "}
+              {meals.trainingDays.length ? meals.trainingDays.map((d) => WEEKDAYS[d]).join(", ") : "no days"} at {clockLabel(toMinutes(meals.gymAt))}
+            </p>
+          </div>
+          <Button kind="ghost" onClick={() => setSheet({ kind: "meal-times" })}>
+            Edit
+          </Button>
+        </Card>
 
         <Card>
           <div className="mb-1 flex items-center gap-2">

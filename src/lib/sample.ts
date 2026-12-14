@@ -1,7 +1,9 @@
-import { computeTargets, DEFAULT_STEPS, ftInToCm, netMetKcal, RESISTANCE_MODERATE_MET, stepsCovered } from "./engine";
-import { getDb, type BodyLog, type DailyLog, type Profile, type SetLog, type Target, type WorkoutSession } from "./db";
+import { computeTargets, DEFAULT_STEPS, ftInToCm, macrosFor, netMetKcal, RESISTANCE_MODERATE_MET, roundToStep, stepsCovered } from "./engine";
+import { getDb, type BodyLog, type DailyLog, type FoodEntry, type Profile, type SetLog, type Target, type WorkoutSession } from "./db";
 import { shiftDate, todayLocal } from "./dates";
 import { findMovement } from "./exercises";
+import { planFor } from "./mealPlan";
+import { bdWeekday, SLOTS, type Slot } from "./meals";
 import { refreshTargetsForSteps } from "./repo";
 
 /**
@@ -71,8 +73,9 @@ export async function seedSample(): Promise<void> {
   };
 
   const { sessions, sets } = sampleWorkouts(start, 78);
+  const food = sampleFood(today, target, rnd);
 
-  const tables = [db.profile, db.bodyLog, db.dailyLog, db.targets, db.exercises, db.workoutSessions, db.setLogs, db.outbox, db.meta];
+  const tables = [db.profile, db.bodyLog, db.dailyLog, db.targets, db.exercises, db.workoutSessions, db.setLogs, db.foodEntries, db.outbox, db.meta];
   await db.transaction("rw", tables, async () => {
     await Promise.all([
       db.profile.clear(),
@@ -82,6 +85,7 @@ export async function seedSample(): Promise<void> {
       db.exercises.clear(),
       db.workoutSessions.clear(),
       db.setLogs.clear(),
+      db.foodEntries.clear(),
       db.outbox.clear(),
     ]);
     await db.profile.put(profile);
@@ -90,6 +94,7 @@ export async function seedSample(): Promise<void> {
     await db.targets.put(target);
     await db.workoutSessions.bulkPut(sessions);
     await db.setLogs.bulkPut(sets);
+    await db.foodEntries.bulkPut(food);
   });
   // Four weeks of typed steps: the goal follows them, as it would for a real user.
   await refreshTargetsForSteps();
@@ -98,7 +103,7 @@ export async function seedSample(): Promise<void> {
 export async function resetSandbox(): Promise<void> {
   const db = getDb();
   if (!db.name.includes("sandbox")) throw new Error("reset is for the preview only");
-  const tables = [db.profile, db.bodyLog, db.dailyLog, db.targets, db.exercises, db.workoutSessions, db.setLogs, db.outbox, db.meta];
+  const tables = [db.profile, db.bodyLog, db.dailyLog, db.targets, db.exercises, db.workoutSessions, db.setLogs, db.foodEntries, db.outbox, db.meta];
   await db.transaction("rw", tables, async () => {
     await Promise.all([
       db.profile.clear(),
@@ -108,6 +113,7 @@ export async function resetSandbox(): Promise<void> {
       db.exercises.clear(),
       db.workoutSessions.clear(),
       db.setLogs.clear(),
+      db.foodEntries.clear(),
       db.outbox.clear(),
       db.meta.clear(),
     ]);
@@ -230,4 +236,43 @@ function sampleWorkouts(start: string, kg: number): { sessions: WorkoutSession[]
   }
 
   return { sessions, sets };
+}
+
+/**
+ * Twelve days of the plan, ticked the way a real week goes: most meals as planned, a bigger
+ * plate of rice here, a closing meal skipped there, and today only part-way through.
+ */
+function sampleFood(today: string, target: Target, rnd: () => number): FoodEntry[] {
+  const out: FoodEntry[] = [];
+  const skip: Record<number, Slot> = { 3: "n", 7: "pre", 9: "n" };
+  for (let back = 11; back >= 0; back--) {
+    const date = shiftDate(today, -back);
+    const plan = planFor(bdWeekday(date), target);
+    const slots: Slot[] = back === 0 ? ["b", "pre"] : SLOTS.filter((x) => skip[back] !== x);
+    for (const slot of slots) {
+      plan.meals[slot].items.forEach((it, order) => {
+        // Now and then the plate is bigger or smaller than planned.
+        const wobble = rnd() < 0.25 ? 0.8 + rnd() * 0.45 : 1;
+        const amount = Math.max(it.food.step, roundToStep(it.amount * wobble, it.food.step));
+        const m = macrosFor(it.food, amount);
+        const r1 = (x: number) => Math.round(x * 10) / 10;
+        out.push({
+          id: `sample-food-${date}-${slot}-${order}`,
+          date,
+          slot,
+          foodId: it.food.id,
+          name: it.food.name,
+          nameBn: it.food.bn,
+          amount,
+          unit: it.food.unit,
+          macrosSnapshot: { kcal: r1(m.kcal), proteinG: r1(m.proteinG), carbG: r1(m.carbG), fatG: r1(m.fatG) },
+          fromPlan: wobble === 1,
+          order,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+        });
+      });
+    }
+  }
+  return out;
 }
