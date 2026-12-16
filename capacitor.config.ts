@@ -4,7 +4,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 const config: CapacitorConfig = {
   appId: "io.github.mail6heatler.grit",
   appName: "GRIT",
-  webDir: "out",
+  webDir: "www",
   android: {
     // Keep the web origin fixed at https://localhost: the phone's database belongs to it.
     allowMixedContent: false,

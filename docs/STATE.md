@@ -147,32 +147,69 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Next action
 
-**The Apex migration, in order. Steps 3b/3c below are superseded unless the user reverses.**
+**The Apex migration. Branch `apex` holds steps 2–5, built and checked 2026-12-17.**
+Steps 3b/3c below are superseded unless the user reverses.
+
+**Built on the branch** (`npm run check` = 258 tests, `npm run build`, `npm run build:apk`
+and a real headless render all pass): `phone/index.html` is the app, renamed GRIT
+throughout; `scripts/build-phone.mjs` packs it into `www/` with Vue, GSAP, confetti and the
+three Bengali font families copied in locally; `build:apk` is now build-phone + `cap sync`
+(no Next export, no parking — **the EPERM problem on the ACER PC is gone with it**);
+`capacitor.config.ts` points at `www`. The updater is ported in full (mirror first, then
+api.github.com, 90s × n retries up to 4, visible failure in Settings → About GRIT, a manual
+*Check for updates*, minimise-to-pill remembered per version, *Later* for 24 h, recheck on
+resume after 5 min and whenever it is stuck on "Waiting for Android"). The rules that decide
+whether a release is offered live in **`phone/update-rules.js`**, inlined into the page at
+build time and tested in `src/lib/phoneUpdate.test.ts` (17 tests) — one source, so the page
+and the tests cannot drift. **`phone/grit-import.js`** converts a 0.5.1 backup into the new
+app's shape (20 tests): profile, newest target, eating window, training days, weigh-ins onto
+their days, and every food entry as an *extra* carrying the macros exactly as snapshotted
+(rule 5) — extras always count as eaten, so totals, dots and streaks come out right. Food is
+**not** filed into meal roles on purpose: GRIT's slots and this app's roles are different
+sets and guessing would silently misfile history. Gym sessions are not imported (no gym
+screen) and the import says how many it left behind. Paste either backup into Settings →
+Data → Restore; it recognises which it has by the `app: "GRIT"` marker. The launch screen is
+rebuilt as `#boot`: the same teal and the same centred mark as `drawable/splash.xml`, held
+2400 ms, faded once over 450 ms, tap to skip — so the app still opens the way 0.3.7 left it.
+Status-bar icons follow the phone's light/dark setting through `GritShell`.
+
+**More is known about the `config` flake, but it is not cured.** `npm run check` failing
+every test file with `TypeError: Cannot read properties of undefined (reading 'config')` — on
+files with nothing to do with the change — behaves like this on the ACER PC:
+
+- It fires on the **first run after any file is written**, a markdown edit included, and
+  passes on the next run with nothing else changed. That part matches the original reading.
+- With the built `www/` folder present it fired on **four runs in a row**; moving `www/`
+  aside made it pass first time. So a second HTML entry in the repo makes it far worse, and
+  the Next export's `out/index.html` would have done the same before now.
+- `vitest.config.mts` therefore scopes Vite's pre-bundle scan with
+  `optimizeDeps.entries: ["src/**/*.{ts,tsx}"]` and excludes `www/**`. That took it back to
+  "fails once after an edit", which is liveable but still there.
+
+**So: run it twice before believing it, and do not go hunting for a circular import.**
+`npx vitest run --pool=vmThreads` still passes first time, every time, and is the quickest
+way to tell a real failure from this one. CI has never hit it: it runs `npm test` on a clean
+`npm ci` before anything builds `www/`.
+
+Also: **`npm ci` cannot run on the ACER PC while the editor is open** — Windows file locks,
+`EPERM`, and it has already deleted part of `node_modules` by then. `rm
+node_modules/.package-lock.json && npm install` repairs the tree in place instead.
+
+**Still to do:**
 
 1. **Get 0.5.1 on the phone and take a backup.** Then the user taps *Copy my data* and keeps
-   the text. Nothing else happens until that text exists.
-2. **Branch `apex`.** Bring in Apex's `src/index.html` (one file, 2,185 lines, Vue 3 from
-   local vendor copies), `scripts/prepare-web.mjs`, and the three deps (vue, gsap,
-   canvas-confetti) + three @fontsource Bengali families. **Keep GRIT's** `android/`
-   (ShellPlugin, splash, status-bar fixes), `capacitor.config.ts`, CI and the Vercel site.
-   Drop Apex's `com.shourobh.apex`, its `apex-release.p12` secrets and its `android/`.
-3. **Point `build:apk` at `www/`** instead of the Next export. The Next build stays for the
-   website: it still serves `/api/release` (the update mirror) and sign-in.
-4. **Port the updater into Apex's page.** This is the big one and the whole reason the swap
-   is not a copy. Apex asks `api.github.com` directly on every launch and **fails silently**
-   — exactly the 0.3.4 bug (60/hour per IP, shared with the PC). Rewrite GRIT's behaviour as
-   plain JS in the page: mirror first, api.github.com as fallback, retry 90s × n up to 4,
-   visible failure, minimise-to-pill, 5-minute recheck on resume. Keep `appUpdate.test.ts`
-   pointed at the ported logic.
-5. **Carry the data over.** Apex gains a "restore from GRIT" that reads 0.5.1's backup shape
-   (`src/lib/backup.ts`) and converts it to Apex's `{prof,st,plans,foods,logs}` localStorage
-   shape. Without this the user's log is orphaned, not lost.
-6. **Trial build under `io.github.mail6heatler.grit.next`**, installed beside GRIT so the
-   working app keeps running and keeps updating. Use both for a few days.
-7. **Then ship 1.0.0** on the real id and key. Both repos use the same versionCode formula
-   (major×10000 + minor×100 + patch), so 1.0.0 → **10000** installs cleanly over 0.5.1 → 501.
+   the text. **Nothing merges to main until that text exists** — 1.0.0 is what replaces the
+   app, and the phone's IndexedDB is the only copy of the old log.
+2. **Merge `apex` to main as 1.0.0** once the backup exists: bump the version, add the
+   changelog entry, push. CI signs and releases; versionCode 10000 installs over 0.5.1 (501),
+   and the same key means it installs straight over the top. **A branch push releases
+   nothing** — CI publishes only from `main`, so the branch can sit as long as it needs to.
+3. Optional, if the user would rather try it first: build it under
+   `io.github.mail6heatler.grit.next` so it installs *beside* GRIT instead of over it. The
+   working app then keeps running and keeps updating while both are on the phone. A trial
+   build cannot update itself, which does not matter for a trial.
 
-**Two Apex features do not work in an APK**, and the user should know before step 7. Apex was
+**Two Apex features do not work in an APK**, and the user knows. Apex was
 born as a Claude artifact and both depend on `window.claude`, which a Capacitor WebView has not
 got: (a) **"✨ Estimate with Claude"**, the food text parser — `aiOn` is gated on
 `window.claude.use('sample')`, so the tab is simply absent; making it work needs a paid LLM
@@ -181,9 +218,12 @@ key, which the **$0 rule forbids** without asking. (b) **"☁️ Synced to your 
 genuinely fix: re-point it at GRIT's existing `/api/sync` + Neon, which is free and already
 built.
 
-**What the swap costs**, decided and accepted by the user: 221 tests → 0 (rule 10 cannot
-survive math inlined in one HTML file), Dexie + the Neon cloud copy + GitHub sign-in become
-dead weight, `Figure` provenance (rule 4) and append-only targets (rule 6) go, and **rule 2 is
+**What the swap costs**, decided and accepted by the user. The engine and its tests stop
+being reachable from the app (the 258 that pass on the branch cover the website, the backup
+and the two new phone modules, not the phone's own arithmetic, which is inline in the page);
+Dexie + the Neon cloud copy + GitHub sign-in become dead weight — the phone is the only copy
+and *Copy my data* is the only backup; `Figure` provenance (rule 4) and append-only targets
+(rule 6) go; and **rule 2 is
 already broken in Apex's math** — its estimate is `bmr × (1.2 + 0.075 × gymDays)`, a PAL
 multiplier, where GRIT is component-model-only. It does not double-count today (Apex prices no
 workouts in METs) but it would the day Workout returns. Its recomp −5% and ~2 g/kg protein do
@@ -226,10 +266,26 @@ in one version bump — `scripts/make-icons.mjs` and `src/components/Logo.tsx` a
 
 ## How to check a build
 
-`npm run check && npm run build && npm run build:apk`, then `npx next start -p 3123` and open
-`/?sandbox=1&seed=1` (`&tab=weight`, `&open=settings`, `&reset=1`, `&theme=dark`).
-Headless Edge's `--virtual-time-budget` screenshots stop before IndexedDB answers (stuck on
-the splash): drive Edge over the DevTools protocol with real waits instead. Watch CI at
+`npm run check && npm run build && npm run build:apk`.
+
+**The phone app** (branch `apex`) is `www/index.html` after `npm run build:phone`, and it can
+be opened straight off disk — it uses localStorage, not IndexedDB, and every path in it is
+relative:
+
+```
+msedge --headless=new --disable-gpu --allow-file-access-from-files \
+       --virtual-time-budget=12000 --dump-dom "file:///E:/Grit/www/index.html"
+```
+
+A budget under ~2.4 s shows the launch screen; above it, the dashboard. `id="boot"` gone and
+`class="wrap dash"` present means it mounted. Two checks worth keeping: the inline script
+should pass `node --check` after extraction, and `www/index.html` should contain no
+`@inject`, no `cdn.jsdelivr` and no `fonts.googleapis` (the offline rule).
+
+**The website** is still the Next app: `npx next start -p 3123`, then `/?sandbox=1&seed=1`
+(`&tab=weight`, `&open=settings`, `&reset=1`, `&theme=dark`). Its screens wait on IndexedDB,
+so headless `--virtual-time-budget` stops on the splash — drive Edge over the DevTools
+protocol with real waits for those. Watch CI at
 https://github.com/mail6heatler/GRIT/actions (no `gh` CLI on this PC; the GitHub API with the
 stored git credential works).
 

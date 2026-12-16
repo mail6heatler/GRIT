@@ -10,24 +10,31 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "build:phone": "node scripts/build-phone.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.1",
     "@capacitor/app": "^9.0.2",
     "@capacitor/browser": "^9.0.2",
     "@capacitor/core": "^9.1.1",
+    "@fontsource/anek-bangla": "^5.3.1",
+    "@fontsource/baloo-da-2": "^5.3.1",
+    "@fontsource/hind-siliguri": "^5.3.1",
     "@neondatabase/serverless": "^1.2.2",
     "@serwist/next": "^9.6.0",
     "@serwist/window": "^9.6.0",
+    "canvas-confetti": "^1.9.2",
     "date-fns": "^4.4.0",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
+    "gsap": "^3.12.5",
     "next": "15.5.29",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "server-only": "^0.0.1",
     "serwist": "^9.6.0",
+    "vue": "^3.4.21",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
