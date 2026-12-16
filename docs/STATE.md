@@ -7,6 +7,22 @@ it is cheap context, not a changelog. Git history holds the detail.
 
 ## Status
 
+**0.5.1 built (2026-12-17): Your data — copy it out, put it back.** Settings → **Your data**
+has *Copy my data* (every row of the eight synced tables as one JSON blob, on the clipboard,
+with a count of what is in it) and *Put a copy back* (paste → replaces the phone's copy).
+`src/lib/backup.ts`, 15 tests. This ships **ahead of the Apex migration below**, because the
+data is on the phone: the button has to be in the user's hands before anything replaces the
+app. **Restored rows are stamped `updatedAt: now`** on purpose, so a restore wins
+last-write-wins and reaches Neon instead of being overwritten by the cloud copy.
+`exportAll`/`importAll` are **not covered by automation** — vitest runs in node with no
+IndexedDB, and installing `fake-indexeddb` was blocked on this PC. The export reports its own
+row counts in the UI, which is the check that matters; the restore half should be tried once
+on the phone (copy, put it straight back, confirm the numbers do not move).
+
+**The user has decided to replace GRIT's app with Apex** (`https://github.com/mail6heatler/apex`,
+2026-12-17), keeping GRIT's shell: app id, signing key, CI, release-by-version-bump, the
+Vercel release mirror and the $0 rule. See **Next action** and the decision log entry.
+
 **0.5.0 built (2026-12-14): Step 3a, Food — plan + tick. Workout is parked.**
 The user changed direction (2026-12-14): Workout shows **Coming soon**, Food comes first,
 built from their own meal-plan page (https://claude.ai/artifact/WZ4wLQHPKaaPM8nDP5NR9K,
@@ -131,18 +147,56 @@ Repo: https://github.com/mail6heatler/GRIT — `main`. Plan page: `artifacts/pla
 
 ## Next action
 
-1. **Get 0.5.0 on the phone.** Pushed with the bump; CI builds, signs and releases. Check
-   https://github.com/mail6heatler/GRIT/actions, then `curl -s https://grit-pink.vercel.app/api/release`.
-2. **Ask the user** whether the eating window (1 PM – 12 AM) and training days are right, and
-   to log food for a few days. Their feedback decides what comes next in Food.
-3. **Step 3b: online food** — Open Food Facts (Bangladesh first) + USDA search through a
-   server route, barcode scan, first use written into Tier 1 (ARCHITECTURE §5).
-4. **Step 3c: my dishes** — save a meal once ("ma's dal, 1 bowl"), and let a changed meal
-   become that weekday's plan. Food rules from the page (no beef / no red meat / meat-free,
-   red rice) fit here too.
-5. Cross-check the `estimate` rows of `foods.ts` against the Bangladesh FCT 2013 (§12.1).
-6. Before 2027: free Google "limited distribution" developer account; register app id
-   `io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).
+**The Apex migration, in order. Steps 3b/3c below are superseded unless the user reverses.**
+
+1. **Get 0.5.1 on the phone and take a backup.** Then the user taps *Copy my data* and keeps
+   the text. Nothing else happens until that text exists.
+2. **Branch `apex`.** Bring in Apex's `src/index.html` (one file, 2,185 lines, Vue 3 from
+   local vendor copies), `scripts/prepare-web.mjs`, and the three deps (vue, gsap,
+   canvas-confetti) + three @fontsource Bengali families. **Keep GRIT's** `android/`
+   (ShellPlugin, splash, status-bar fixes), `capacitor.config.ts`, CI and the Vercel site.
+   Drop Apex's `com.shourobh.apex`, its `apex-release.p12` secrets and its `android/`.
+3. **Point `build:apk` at `www/`** instead of the Next export. The Next build stays for the
+   website: it still serves `/api/release` (the update mirror) and sign-in.
+4. **Port the updater into Apex's page.** This is the big one and the whole reason the swap
+   is not a copy. Apex asks `api.github.com` directly on every launch and **fails silently**
+   — exactly the 0.3.4 bug (60/hour per IP, shared with the PC). Rewrite GRIT's behaviour as
+   plain JS in the page: mirror first, api.github.com as fallback, retry 90s × n up to 4,
+   visible failure, minimise-to-pill, 5-minute recheck on resume. Keep `appUpdate.test.ts`
+   pointed at the ported logic.
+5. **Carry the data over.** Apex gains a "restore from GRIT" that reads 0.5.1's backup shape
+   (`src/lib/backup.ts`) and converts it to Apex's `{prof,st,plans,foods,logs}` localStorage
+   shape. Without this the user's log is orphaned, not lost.
+6. **Trial build under `io.github.mail6heatler.grit.next`**, installed beside GRIT so the
+   working app keeps running and keeps updating. Use both for a few days.
+7. **Then ship 1.0.0** on the real id and key. Both repos use the same versionCode formula
+   (major×10000 + minor×100 + patch), so 1.0.0 → **10000** installs cleanly over 0.5.1 → 501.
+
+**Two Apex features do not work in an APK**, and the user should know before step 7. Apex was
+born as a Claude artifact and both depend on `window.claude`, which a Capacitor WebView has not
+got: (a) **"✨ Estimate with Claude"**, the food text parser — `aiOn` is gated on
+`window.claude.use('sample')`, so the tab is simply absent; making it work needs a paid LLM
+key, which the **$0 rule forbids** without asking. (b) **"☁️ Synced to your Claude account"** —
+`dbCol` stays null, so Settings reads "💾 Saved in this browser only". That second one GRIT can
+genuinely fix: re-point it at GRIT's existing `/api/sync` + Neon, which is free and already
+built.
+
+**What the swap costs**, decided and accepted by the user: 221 tests → 0 (rule 10 cannot
+survive math inlined in one HTML file), Dexie + the Neon cloud copy + GitHub sign-in become
+dead weight, `Figure` provenance (rule 4) and append-only targets (rule 6) go, and **rule 2 is
+already broken in Apex's math** — its estimate is `bmr × (1.2 + 0.075 × gymDays)`, a PAL
+multiplier, where GRIT is component-model-only. It does not double-count today (Apex prices no
+workouts in METs) but it would the day Workout returns. Its recomp −5% and ~2 g/kg protein do
+match EVIDENCE §4.4.
+
+*Superseded by the migration, kept in case the user reverses:*
+3b **online food** — Open Food Facts (Bangladesh first) + USDA through a server route, barcode,
+first use written into Tier 1 (ARCHITECTURE §5). 3c **my dishes** — save a meal once, let a
+changed meal become that weekday's plan. Also: cross-check the `estimate` rows of `foods.ts`
+against the Bangladesh FCT 2013 (§12.1).
+
+Before 2027, either way: free Google "limited distribution" developer account; register app id
+`io.github.mail6heatler.grit` + key SHA-256 (in ARCHITECTURE §6).
 
 **Deliberately not built in 3a:** the page's auto-balance button (the plan is already fitted
 to the target; a tracker records what you ate rather than re-planning it), the bazar list,
@@ -182,6 +236,18 @@ stored git credential works).
 ## Decision log
 
 Newest first. One line each. Reasons live in ARCHITECTURE and EVIDENCE.
+
+- `2026-12-17` **GRIT's app is being replaced by Apex, keeping GRIT's shell** (user: "just
+  replace the app, other things like the update function … and your rules remain same", then
+  picked *Apex as-is* over *Apex's screens on GRIT's engine* once the cost was laid out). What
+  stays: app id, signing key, CI, release-by-version-bump, the Vercel release mirror, $0,
+  offline-first. What goes: the engine, 221 tests, Dexie, the Neon copy, `Figure` provenance,
+  append-only targets. The deciding fact is that **"the update function works like before" is
+  a port, not a copy** — Apex's own updater is the silent-failure bug GRIT already paid for.
+- `2026-12-17` **A backup button ships before the migration, not with it** (0.5.1). The data
+  lives on the phone, so an export written after the swap is an export of nothing. A restore
+  stamps `updatedAt: now` so it wins last-write-wins; without that the cloud copy would
+  quietly undo it.
 
 - `2026-12-14` **Food before Workout; Step 3a built** (user: "make the workout section coming
   soon… we will work on food… keep the app, plan with tick, use GRIT targets, go"). The plan

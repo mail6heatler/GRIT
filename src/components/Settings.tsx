@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { formatDistanceToNow } from "date-fns";
 import { useEffect, useState } from "react";
 import { isNativeApp } from "@/lib/api";
+import { copyText, countRows, exportAll, importAll, parseBackup, totalRows, BackupError } from "@/lib/backup";
 import { CHANGELOG } from "@/lib/changelog";
 import type { Profile } from "@/lib/db";
 import { hapticsOn, setHaptics } from "@/lib/haptics";
@@ -73,6 +74,43 @@ export default function Settings({ profile }: { profile: Profile }) {
     read();
     return onUpdateChecked(read);
   }, [native]);
+
+  // ---- Your data: copy everything out, and put it back ----
+  const [backup, setBackup] = useState<string | null>(null);
+  const [dataMsg, setDataMsg] = useState<string | null>(null);
+  const [dataBad, setDataBad] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [paste, setPaste] = useState("");
+  const say = (msg: string, bad = false) => {
+    setDataMsg(msg);
+    setDataBad(bad);
+  };
+  const doExport = async () => {
+    try {
+      const b = await exportAll(APP_VERSION);
+      const text = JSON.stringify(b);
+      const counts = countRows(b);
+      setBackup(text);
+      const copied = await copyText(text);
+      say(
+        `${n0(totalRows(counts))} things · ${n0(counts.bodyLog)} weigh-ins, ${n0(counts.foodEntries)} foods, ${n0(counts.setLogs)} sets. ` +
+          (copied ? "Copied — paste it somewhere safe." : "Select the text below and copy it."),
+      );
+    } catch {
+      say("Could not read your data. Try again.", true);
+    }
+  };
+  const doRestore = async () => {
+    try {
+      const b = parseBackup(paste);
+      const counts = await importAll(b, { replace: true });
+      say(`Put back ${n0(totalRows(counts))} things from ${b.appVersion}. Close Settings to see them.`);
+      setPaste("");
+      setRestoring(false);
+    } catch (e) {
+      say(e instanceof BackupError ? e.message : "Could not put that back.", true);
+    }
+  };
 
   return (
     <div className="rise fixed inset-0 z-30 overflow-y-auto bg-bg">
@@ -195,6 +233,58 @@ export default function Settings({ profile }: { profile: Profile }) {
               </Chip>
             </div>
           </div>
+        </Card>
+
+        <Card>
+          <p className="font-bold">Your data</p>
+          <p className="mt-0.5 text-[15px] leading-snug text-mute">
+            Everything you have logged, as text you can keep. Uninstalling the app erases it, and no update can bring it back — so take a copy
+            before anything big.
+          </p>
+          <div className="mt-2 flex gap-2">
+            <Button kind="ghost" onClick={() => void doExport()}>
+              Copy my data
+            </Button>
+            <Button
+              kind="quiet"
+              onClick={() => {
+                setRestoring((was) => !was);
+                say("");
+              }}
+            >
+              {restoring ? "Cancel" : "Put a copy back"}
+            </Button>
+          </div>
+
+          {dataMsg && <p className={`mt-2 text-[14px] leading-snug ${dataBad ? "text-bad" : "text-mute"}`}>{dataMsg}</p>}
+
+          {backup && !restoring && (
+            <textarea
+              readOnly
+              value={backup}
+              onFocus={(e) => e.currentTarget.select()}
+              aria-label="Your data as text"
+              className="mt-2 h-32 w-full rounded-xl border border-line bg-card px-3 py-2 font-mono text-[11px] outline-none"
+            />
+          )}
+
+          {restoring && (
+            <>
+              <textarea
+                value={paste}
+                onChange={(e) => setPaste(e.target.value)}
+                placeholder="Paste the text you copied"
+                aria-label="Paste a copy of your data"
+                className="mt-2 h-32 w-full rounded-xl border border-line bg-card px-3 py-2 font-mono text-[11px] outline-none"
+              />
+              <p className="mt-1 text-[13px] leading-snug text-mute">
+                This replaces what is on the phone now with what you paste. Copy your data first if you are not sure.
+              </p>
+              <Button onClick={() => void doRestore()} disabled={!paste.trim()} className="mt-2 w-full">
+                Replace everything with this
+              </Button>
+            </>
+          )}
         </Card>
 
         <Card>

@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.5.1",
+    "date": "2026-12-17",
+    "new": [
+      "Settings now has Your data, with Copy my data: everything you have logged, handed to you as text you can paste somewhere safe. It says what is in it — weigh-ins, foods, sets.",
+      "Put a copy back pastes it in again and replaces what is on the phone, so a backup is something you can actually test rather than hope about."
+    ],
+    "changed": [
+      "Take a copy before anything big. Uninstalling the app erases what is on the phone, and no update can bring that back."
+    ]
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-14",
     "new": [
